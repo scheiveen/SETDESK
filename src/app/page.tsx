@@ -81,7 +81,7 @@ export default function Landing() {
         <p className="lp-fine">Vagas abrindo aos poucos · grátis para entrar na lista</p>
         <div className="lp-shot lp-shot-hero">
           {/* eslint-disable-next-line @next/next/no-img-element -- print do produto */}
-          <img src="/lp/painel.webp" alt="Painel do SETDESK com recebido do mês, gráfico dos últimos 12 meses e próximas entregas" width={1600} height={920} />
+          <img fetchPriority="high" decoding="async" src="/lp/painel.webp" alt="Painel do SETDESK com recebido do mês, gráfico dos últimos 12 meses e próximas entregas" width={1600} height={920} />
         </div>
       </section>
 
@@ -125,17 +125,17 @@ export default function Landing() {
         <div className="lp-showcase">
           <figure className="lp-shot">
             {/* eslint-disable-next-line @next/next/no-img-element -- print do produto */}
-            <img src="/lp/projetos.webp" alt="Quadro de projetos por etapa: briefing, pré-produção, captação, pós-produção e entrega" width={1600} height={920} />
+            <img loading="lazy" decoding="async" src="/lp/projetos.webp" alt="Quadro de projetos por etapa: briefing, pré-produção, captação, pós-produção e entrega" width={1600} height={920} />
             <figcaption>Projetos por etapa de audiovisual, do briefing à entrega.</figcaption>
           </figure>
           <figure className="lp-shot">
             {/* eslint-disable-next-line @next/next/no-img-element -- print do produto */}
-            <img src="/lp/financeiro.webp" alt="Financeiro do projeto com receita, recebido, custos e margem real" width={1600} height={920} />
+            <img loading="lazy" decoding="async" src="/lp/financeiro.webp" alt="Financeiro do projeto com receita, recebido, custos e margem real" width={1600} height={920} />
             <figcaption>Margem real do job, com diárias e aluguel descontados.</figcaption>
           </figure>
           <figure className="lp-shot lp-phone">
             {/* eslint-disable-next-line @next/next/no-img-element -- print do produto */}
-            <img src="/lp/celular.webp" alt="SETDESK no celular, instalado como app" width={390} height={844} />
+            <img loading="lazy" decoding="async" src="/lp/celular.webp" alt="SETDESK no celular, instalado como app" width={390} height={844} />
             <figcaption>No celular, como app.</figcaption>
           </figure>
         </div>
