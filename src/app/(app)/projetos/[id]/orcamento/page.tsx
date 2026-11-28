@@ -1,0 +1,146 @@
+import Link from "next/link";
+import { ExternalLink, Plus, Send, Trash2 } from "lucide-react";
+import { getProjectHead } from "@/lib/project";
+import { formatBRL } from "@/lib/format";
+import { PLAN_LABEL, QUOTE_STATUS, itemTotal, quoteTotal } from "@/lib/quote";
+import { Card, Empty, Field } from "@/components/page";
+import { CopyLink } from "@/components/copy-link";
+import { WhatsAppLink } from "@/components/whatsapp-link";
+import { addQuoteItem, createQuote, removeQuoteItem, saveQuoteTerms, setQuoteStatus } from "../../../orcamento-actions";
+
+const reais = (c: number) => (c ? (c / 100).toFixed(2).replace(".", ",") : "");
+
+export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orcamento">) {
+  const { id } = await params;
+  const { supabase, project } = await getProjectHead(id);
+  const [{ data: quote }, { data: catalog }] = await Promise.all([
+    supabase
+      .from("quotes")
+      .select("id, status, discount_cents, payment_plan, valid_until, notes, public_token, sent_at, approved_at, approved_by, quote_items(id, description, quantity, unit_price_cents, position)")
+      .eq("project_id", id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase.from("catalog_items").select("id, name, unit, price_cents").order("name"),
+  ]);
+
+  if (!quote) {
+    return (
+      <Card>
+        <Empty title="Nenhum orçamento ainda">
+          <form action={createQuote.bind(null, id)} className="mt-3"><button className="sd-btn sd-btn-primary"><Plus size={18} /> Criar orçamento</button></form>
+        </Empty>
+      </Card>
+    );
+  }
+
+  const items = [...quote.quote_items].sort((a, b) => a.position - b.position);
+  const total = quoteTotal(items, quote.discount_cents);
+  const locked = quote.status === "aprovado";
+  const draft = quote.status === "rascunho";
+  const path = `/o/${quote.public_token}`;
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+      <Card title="Itens" aside={<span className={`sd-tag ${locked ? "sd-tag-aprovado" : quote.status === "enviado" ? "sd-tag-revisao" : ""}`}>{QUOTE_STATUS[quote.status]}</span>}>
+        {items.length ? (
+          <table className="w-full">
+            <thead className="label uppercase text-ink-muted">
+              <tr className="border-b border-line"><th className="px-5 py-3 text-left">Item</th><th className="px-2 text-right">Qtd</th><th className="px-2 text-right">Unitário</th><th className="px-5 text-right">Total</th>{!locked && <th />}</tr>
+            </thead>
+            <tbody>
+              {items.map((i) => (
+                <tr key={i.id} className="border-b border-line">
+                  <td className="px-5 py-3">{i.description}</td>
+                  <td className="px-2 text-right font-mono">{String(i.quantity).replace(".", ",")}</td>
+                  <td className="px-2 text-right font-mono">{formatBRL(i.unit_price_cents)}</td>
+                  <td className="px-5 text-right font-mono">{formatBRL(itemTotal(i))}</td>
+                  {!locked && (
+                    <td className="pr-3">
+                      <form action={removeQuoteItem.bind(null, quote.id, i.id)}><button aria-label={`Remover ${i.description}`} className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon"><Trash2 size={14} /></button></form>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              {quote.discount_cents > 0 && <tr><td colSpan={3} className="px-5 pt-3 text-right text-ink-muted">Desconto</td><td className="px-5 pt-3 text-right font-mono">− {formatBRL(quote.discount_cents)}</td></tr>}
+              <tr><td colSpan={3} className="px-5 py-4 text-right body-strong">Total</td><td className="px-5 py-4 text-right font-mono text-xl">{formatBRL(total)}</td></tr>
+            </tfoot>
+          </table>
+        ) : (
+          <Empty title="Nenhum item">Adicione do seu catálogo ou um item avulso.</Empty>
+        )}
+
+        {!locked && (
+          <div className="grid gap-4 border-t border-line p-5">
+            {!!catalog?.length && (
+              <form action={addQuoteItem.bind(null, quote.id)} className="flex flex-wrap items-end gap-3">
+                <Field label="Do catálogo" className="flex-[3]">
+                  <select name="catalog_id" required className="sd-field-input">
+                    {catalog.map((c) => <option key={c.id} value={c.id}>{c.name} · {c.unit} · {formatBRL(c.price_cents)}</option>)}
+                  </select>
+                </Field>
+                <Field label="Qtd" className="w-20 flex-none"><input name="quantity" inputMode="decimal" defaultValue="1" className="sd-field-input" /></Field>
+                <button className="sd-btn sd-btn-secondary"><Plus size={18} /> Adicionar</button>
+              </form>
+            )}
+            <form action={addQuoteItem.bind(null, quote.id)} className="flex flex-wrap items-end gap-3">
+              <Field label="Item avulso" className="flex-[3]"><input name="description" required placeholder="Drone (meia diária)" className="sd-field-input" /></Field>
+              <Field label="Qtd" className="w-20 flex-none"><input name="quantity" inputMode="decimal" defaultValue="1" className="sd-field-input" /></Field>
+              <Field label="Valor (R$)" className="w-32 flex-none"><input name="unit_price" required inputMode="decimal" placeholder="0,00" className="sd-field-input" /></Field>
+              <button className="sd-btn sd-btn-secondary"><Plus size={18} /> Adicionar</button>
+            </form>
+            <p className="small text-ink-muted"><Link href="/orcamentos" className="underline">Gerenciar catálogo</Link></p>
+          </div>
+        )}
+      </Card>
+
+      <div className="flex flex-col gap-6">
+        <Card title="Condições">
+          <form action={saveQuoteTerms.bind(null, quote.id)} className="flex flex-col gap-4 p-5">
+            <fieldset disabled={locked} className="contents">
+              <Field label="Pagamento">
+                <select name="payment_plan" defaultValue={quote.payment_plan} className="sd-field-input">
+                  {Object.entries(PLAN_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+              </Field>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Desconto (R$)"><input name="discount" inputMode="decimal" defaultValue={reais(quote.discount_cents)} placeholder="0,00" className="sd-field-input" /></Field>
+                <Field label="Válido até"><input name="valid_until" type="date" defaultValue={quote.valid_until ?? ""} className="sd-field-input [color-scheme:dark]" /></Field>
+              </div>
+              <Field label="Observações para o cliente"><textarea name="notes" rows={3} defaultValue={quote.notes ?? ""} className="sd-field-input h-auto py-2" /></Field>
+              {!locked && <button className="sd-btn sd-btn-secondary self-start">Salvar condições</button>}
+            </fieldset>
+          </form>
+          <p className="small border-t border-line px-5 py-3 text-ink-muted">
+            Inclui {project.review_rounds_included} rodadas de revisão; extra a {formatBRL(project.extra_round_price_cents)}.
+          </p>
+        </Card>
+
+        <Card title="Enviar">
+          <div className="flex flex-col gap-3 p-5">
+            {draft && (
+              <form action={setQuoteStatus.bind(null, quote.id, "enviado")}>
+                <button className="sd-btn sd-btn-primary w-full justify-center"><Send size={18} /> Marcar como enviado e gerar link</button>
+              </form>
+            )}
+            {!draft && (
+              <>
+                {locked && <p className="small rounded-[var(--radius-xs)] bg-croma-soft px-3 py-2 text-croma-ink">Aprovado por {quote.approved_by} em {new Date(quote.approved_at!).toLocaleDateString("pt-BR")}. As parcelas foram para o Financeiro.</p>}
+                <div className="flex flex-wrap gap-2">
+                  <CopyLink path={path} label="Copiar link" className="sd-btn sd-btn-secondary sd-btn-sm" />
+                  <Link href={path} target="_blank" className="sd-btn sd-btn-secondary sd-btn-sm"><ExternalLink size={14} /> Ver / PDF</Link>
+                  <WhatsAppLink phone={project.clients?.phone} message={`Olá! Segue o orçamento de "${project.title}":`} path={path} />
+                </div>
+                {quote.status === "enviado" && (
+                  <form action={setQuoteStatus.bind(null, quote.id, "rascunho")}><button className="sd-btn sd-btn-ghost sd-btn-sm">Voltar para rascunho</button></form>
+                )}
+              </>
+            )}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
