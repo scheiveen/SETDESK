@@ -5,6 +5,7 @@ import { requireOrg } from "@/lib/org";
 import { asaas, ensureWebhook, type AsaasEnv } from "@/lib/asaas";
 import { optStr, str } from "@/lib/form";
 import { revoke, syncGoogle } from "@/lib/google";
+import { listAccounts } from "@/lib/zernio";
 
 type S = { error?: string; ok?: string };
 
@@ -99,6 +100,29 @@ export async function disconnectGoogle() {
   if (data) await revoke(data.refresh_token);
   // os eventos já enviados (diárias e entregas) ficam na agenda da pessoa
   const { error } = await supabase.from("google_connections").delete().eq("user_id", user.id);
+  if (error) throw new Error(error.message);
+  refresh();
+}
+
+export async function saveZernio(_: S, f: FormData): Promise<S> {
+  const { supabase, org } = await requireOrg();
+  const key = str(f, "zernio_key");
+  if (!/^sk_[0-9a-f]{64}$/i.test(key)) return { error: "A chave do Zernio começa com sk_ seguida de 64 letras e números." };
+  let n: number;
+  try {
+    n = (await listAccounts(key)).length;
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+  const { error } = await supabase.from("org_integrations").upsert({ org_id: org.id, zernio_api_key: key });
+  if (error) return { error: "Só o dono ou um admin pode conectar o Zernio." };
+  refresh();
+  return { ok: n ? `Zernio conectado com ${n} rede(s).` : "Zernio conectado. Conecte suas redes no painel do Zernio para elas aparecerem aqui." };
+}
+
+export async function disconnectZernio() {
+  const { supabase, org } = await requireOrg();
+  const { error } = await supabase.from("org_integrations").update({ zernio_api_key: null }).eq("org_id", org.id);
   if (error) throw new Error(error.message);
   refresh();
 }

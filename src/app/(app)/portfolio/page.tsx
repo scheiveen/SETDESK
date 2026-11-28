@@ -4,6 +4,7 @@ import { requireOrg } from "@/lib/org";
 import { Card, Empty, Field, PageHeader } from "@/components/page";
 import { EditRow } from "@/components/edit-row";
 import { CopyLink } from "@/components/copy-link";
+import { SocialPanel } from "@/components/social-panel";
 import { deletePortfolioItem, savePortfolioItem } from "../portfolio-actions";
 
 type I = { title?: string; client?: string | null; year?: number | null; video_url?: string; published?: boolean };
@@ -22,9 +23,10 @@ function ItemFields({ i = {} }: { i?: I }) {
 
 export default async function PortfolioAdmin() {
   const { supabase, org } = await requireOrg();
-  const [{ data: items }, { data: o }] = await Promise.all([
+  const [{ data: items }, { data: o }, { data: integ }] = await Promise.all([
     supabase.from("portfolio_items").select("id, title, client, year, video_url, published").order("position"),
     supabase.from("organizations").select("slug").eq("id", org.id).single(),
+    supabase.from("org_integrations").select("zernio_api_key").eq("org_id", org.id).maybeSingle(),
   ]);
 
   return (
@@ -41,9 +43,10 @@ export default async function PortfolioAdmin() {
       />
       {!o?.slug && (
         <p className="rounded-[var(--radius-md)] bg-alerta-soft px-5 py-4 text-alerta-ink">
-          Defina o endereço da sua página em <Link href="/configuracoes" className="underline">Configurações</Link> para publicar o portfólio.
+          Defina o endereço da sua página em <Link href="/configuracoes/produtora" className="underline">Configurações → Produtora</Link> para publicar o portfólio.
         </p>
       )}
+      <SocialPanel apiKey={integ?.zernio_api_key ?? null} />
       <Card title="Adicionar vídeo">
         <form action={savePortfolioItem.bind(null, null)} className="flex flex-col gap-4 p-5">
           <ItemFields />

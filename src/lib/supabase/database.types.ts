@@ -550,18 +550,21 @@ export type Database = {
           asaas_env: string
           asaas_webhook_token: string
           org_id: string
+          zernio_api_key: string | null
         }
         Insert: {
           asaas_api_key?: string | null
           asaas_env?: string
           asaas_webhook_token?: string
           org_id: string
+          zernio_api_key?: string | null
         }
         Update: {
           asaas_api_key?: string | null
           asaas_env?: string
           asaas_webhook_token?: string
           org_id?: string
+          zernio_api_key?: string | null
         }
         Relationships: [
           {

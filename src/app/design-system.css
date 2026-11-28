@@ -402,3 +402,4 @@ body { overscroll-behavior-y: none; }
 .sd-legal h2 { margin: 18px 0 0; font: 700 20px/28px var(--font-sans); font-stretch: 112%; }
 .sd-legal ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .sd-legal a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; }
+.sd-collapse > summary { list-style: none; } .sd-collapse > summary::-webkit-details-marker { display: none; } .sd-collapse > summary::before { content: "+ "; } .sd-collapse[open] > summary::before { content: "– "; }

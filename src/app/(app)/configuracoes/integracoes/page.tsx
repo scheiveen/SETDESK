@@ -1,11 +1,12 @@
-import { CalendarDays, CreditCard } from "lucide-react";
+import { CalendarDays, CreditCard, Share2 } from "lucide-react";
+import { accountLabel, listAccounts, PLATFORM_LABEL, type ZAccount } from "@/lib/zernio";
 import { requireOrg } from "@/lib/org";
 import { googleConfigured } from "@/lib/google";
 import { Card, Field, PageHeader } from "@/components/page";
 import { StateForm } from "@/components/state-form";
 import { CopyLink } from "@/components/copy-link";
 import { HowTo } from "@/components/how-to";
-import { disconnectAsaas, disconnectGoogle, saveAsaas, syncGoogleNow } from "../../config-actions";
+import { disconnectAsaas, disconnectGoogle, disconnectZernio, saveAsaas, saveZernio, syncGoogleNow } from "../../config-actions";
 
 const ext = (href: string, label: string) => <a href={href} target="_blank" rel="noreferrer" className="text-[var(--accent-ink)] underline underline-offset-2">{label}</a>;
 const GOOGLE_MSG: Record<string, { tone: string; text: string }> = {
@@ -18,12 +19,14 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
   const { google } = await searchParams;
   const { supabase, org } = await requireOrg();
   const [{ data: integ }, { data: admin }, { data: gconn }] = await Promise.all([
-    supabase.from("org_integrations").select("asaas_api_key, asaas_env, asaas_webhook_token").eq("org_id", org.id).maybeSingle(),
+    supabase.from("org_integrations").select("asaas_api_key, asaas_env, asaas_webhook_token, zernio_api_key").eq("org_id", org.id).maybeSingle(),
     supabase.rpc("is_admin", { org: org.id }),
     supabase.from("google_connections").select("email, synced_at").maybeSingle(),
   ]);
   const asaasOn = !!integ?.asaas_api_key;
   const googleOn = !!gconn;
+  const zernioOn = !!integ?.zernio_api_key;
+  const zAccounts: ZAccount[] | null = zernioOn ? await listAccounts(integ!.zernio_api_key!).catch(() => null) : null;
   const msg = typeof google === "string" ? GOOGLE_MSG[google] : undefined;
   const status = (on: boolean, text: string) => <span className={`sd-tag ${on ? "sd-tag-aprovado" : ""}`}>{on ? text : "Desconectado"}</span>;
 
@@ -33,11 +36,11 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
       {msg && <p role="status" className={`rounded-[var(--radius-sm)] px-5 py-4 ${msg.tone}`}>{msg.text}</p>}
       
 
-      <div className="grid gap-6 xl:grid-cols-2 [&>*]:min-w-0">
+      <div className="grid items-start gap-6 xl:grid-cols-2 [&>*]:min-w-0">
         {/* Google Calendar */}
         <Card title={<span className="flex items-center gap-2"><CalendarDays size={16} /> Google Calendar</span>} aside={status(googleOn, "Conectado")}>
-          <div className="flex flex-col gap-5 p-5">
-            <p className="text-ink-muted">Veja seus compromissos do Google na Agenda do SETDESK, crie e edite eventos por aqui, e as diárias e entregas aparecem no seu Google Calendar sozinhas.</p>
+          <div className={`flex flex-col p-5 ${googleOn ? "gap-3" : "gap-5"}`}>
+            {!googleOn && <p className="text-ink-muted">Veja seus compromissos do Google na Agenda do SETDESK, crie e edite eventos por aqui, e as diárias e entregas aparecem no seu Google Calendar sozinhas.</p>}
             {!googleConfigured() && process.env.NODE_ENV === "production" ? (
               <p className="rounded-[var(--radius-sm)] bg-surface-sunken px-4 py-3 text-ink-muted">A conexão com o Google Calendar ainda não está disponível. Volte em breve.</p>
             ) : !googleConfigured() ? (
@@ -53,16 +56,16 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
                 ]}
               />
             ) : googleOn ? (
-              <>
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-                  <span className="small text-ink-muted">Sua conta: <b className="text-ink">{gconn?.email ?? "—"}</b></span>
-                  <span className="small text-ink-muted">Última sincronização: {gconn?.synced_at ? new Date(gconn.synced_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "—"}</span>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="body-strong truncate">{gconn?.email ?? "Conta Google"}</p>
+                  <p className="small text-ink-muted">Sincronizado {gconn?.synced_at ? new Date(gconn.synced_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }) : "—"}</p>
                 </div>
                 <div className="flex flex-wrap items-start gap-2">
-                  <StateForm action={syncGoogleNow} className="flex flex-col gap-2"><button className="sd-btn sd-btn-secondary sd-btn-sm">Sincronizar agora</button></StateForm>
+                  <StateForm action={syncGoogleNow} className="flex flex-col gap-2"><button className="sd-btn sd-btn-secondary sd-btn-sm">Sincronizar</button></StateForm>
                   <form action={disconnectGoogle}><button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</button></form>
                 </div>
-              </>
+              </div>
             ) : (
               <>
                 <HowTo open steps={[
@@ -78,16 +81,27 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
 
         {/* Asaas */}
         <Card title={<span className="flex items-center gap-2"><CreditCard size={16} /> Cobrança · Asaas</span>} aside={status(asaasOn, integ?.asaas_env === "production" ? "Conectado · produção" : "Conectado · testes")}>
-          <div className="flex flex-col gap-5 p-5">
-            <p className="text-ink-muted">Gera cobrança por Pix, boleto ou cartão direto do Financeiro e dá baixa sozinho quando o cliente paga.</p>
-            <HowTo open={!asaasOn} steps={[
+          <div className={`flex flex-col p-5 ${asaasOn ? "gap-3" : "gap-5"}`}>
+            {asaasOn && integ && (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="body-strong">{integ.asaas_env === "production" ? "Conta real" : "Ambiente de testes"} · chave …{integ.asaas_api_key!.slice(-4)}</p>
+                  <p className="small text-ink-muted">Cobranças e baixa automática ligadas</p>
+                </div>
+                {admin && <form action={disconnectAsaas}><button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</button></form>}
+              </div>
+            )}
+            {!asaasOn && <><p className="text-ink-muted">Gera cobrança por Pix, boleto ou cartão direto do Financeiro e dá baixa sozinho quando o cliente paga.</p>
+            <HowTo open steps={[
               <>Entre na sua conta do {ext("https://www.asaas.com/login", "Asaas")} (ou crie uma, é grátis).</>,
               <>No menu, vá em <b>Integrações → Chaves de API</b>, clique em <b>Gerar chave</b> e copie.</>,
               <>Cole aqui embaixo e clique em <b>Conectar</b>. Pronto: o SETDESK testa a chave e liga a baixa automática sozinho.</>,
-            ]} />
+            ]} /></>}
             {!admin && <p className="small text-ink-muted">Só o dono ou um admin da produtora conecta o Asaas.</p>}
             {admin && (
-              <StateForm action={saveAsaas} className="flex flex-col gap-4">
+              <details className="sd-collapse" open={!asaasOn}>
+              {asaasOn ? <summary className="label cursor-pointer uppercase text-ink-muted">Trocar chave</summary> : <summary hidden />}
+              <StateForm action={saveAsaas} className={`flex flex-col gap-4 ${asaasOn ? "pt-3" : ""}`}>
                 <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
                   <Field label="Ambiente">
                     <select name="env" defaultValue={integ?.asaas_env ?? "production"} className="sd-field-input">
@@ -101,9 +115,10 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
                 </div>
                 <button className="sd-btn sd-btn-primary self-start">{asaasOn ? "Atualizar" : "Conectar"}</button>
               </StateForm>
+              </details>
             )}
             {admin && asaasOn && integ && (
-              <details className="flex flex-col gap-3 border-t border-line pt-5">
+              <details className="sd-collapse flex flex-col gap-3">
                 <summary className="label cursor-pointer uppercase text-ink-muted">Detalhes técnicos (webhook)</summary>
                 <p className="small text-ink-muted">O SETDESK cria este webhook no Asaas sozinho. Só use estes dados se o suporte pedir.</p>
                 <div className="flex flex-wrap items-center gap-2">
@@ -116,7 +131,39 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
                 </div>
               </details>
             )}
-            {admin && asaasOn && <form action={disconnectAsaas}><button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</button></form>}
+          </div>
+        </Card>
+
+        {/* Zernio */}
+        <Card title={<span className="flex items-center gap-2"><Share2 size={16} /> Redes sociais · Zernio</span>} aside={status(zernioOn, "Conectado")}>
+          <div className={`flex flex-col p-5 ${zernioOn ? "gap-3" : "gap-5"}`}>
+            {zernioOn ? (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="body-strong">{zAccounts === null ? "Não foi possível ler as redes agora" : zAccounts.length ? `${zAccounts.length} rede(s) conectada(s)` : "Nenhuma rede conectada no Zernio"}</p>
+                    <p className="small text-ink-muted">{zAccounts?.length ? zAccounts.map((a) => `${PLATFORM_LABEL[a.platform] ?? a.platform} ${accountLabel(a)}`).join(" · ") : <>Conecte Instagram, TikTok, YouTube… em {ext("https://zernio.com/dashboard", "zernio.com")}</>}</p>
+                  </div>
+                  {admin && <form action={disconnectZernio}><button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</button></form>}
+                </div>
+                <p className="small text-ink-muted">Para postar, vá em Portfólio → Publicar nas redes.</p>
+              </>
+            ) : (
+              <>
+                <p className="text-ink-muted">Publique e agende posts no Instagram, TikTok, YouTube, LinkedIn e outras redes direto do SETDESK.</p>
+                <HowTo open steps={[
+                  <>Crie sua conta no {ext("https://zernio.com", "Zernio")} (grátis para até 2 redes) e conecte suas redes por lá.</>,
+                  <>Abra {ext("https://zernio.com/dashboard/api-keys", "API keys")} e clique em <b>Create API key</b>. Copie a chave (começa com <code className="mono-sm">sk_</code>; ela só aparece uma vez).</>,
+                  <>Cole aqui embaixo e clique em <b>Conectar</b>. O SETDESK confere a chave e mostra suas redes.</>,
+                ]} />
+                {admin ? (
+                  <StateForm action={saveZernio} className="flex flex-col gap-4">
+                    <Field label="Chave de API do Zernio"><input name="zernio_key" type="password" autoComplete="off" required className="sd-field-input" /></Field>
+                    <button className="sd-btn sd-btn-primary self-start">Conectar</button>
+                  </StateForm>
+                ) : <p className="small text-ink-muted">Só o dono ou um admin da produtora conecta o Zernio.</p>}
+              </>
+            )}
           </div>
         </Card>
       </div>
