@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/auth/", "/r/", "/o/", "/c/", "/b/", "/e/", "/p/", "/api/asaas/", "/api/agenda/"];
+const PUBLIC_PATHS = ["/login", "/manifest.webmanifest", "/sw.js", "/offline.html", "/auth/", "/r/", "/o/", "/c/", "/b/", "/e/", "/p/", "/api/asaas/", "/api/agenda/"];
 
 // Renova a sessão do Supabase em toda request e manda quem não está logado para /login.
 export async function proxy(request: NextRequest) {
