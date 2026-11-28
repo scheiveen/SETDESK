@@ -1,0 +1,125 @@
+import { CalendarDays, CreditCard } from "lucide-react";
+import { requireOrg } from "@/lib/org";
+import { googleConfigured } from "@/lib/google";
+import { Card, Field, PageHeader } from "@/components/page";
+import { StateForm } from "@/components/state-form";
+import { CopyLink } from "@/components/copy-link";
+import { HowTo } from "@/components/how-to";
+import { disconnectAsaas, disconnectGoogle, saveAsaas, syncGoogleNow } from "../../config-actions";
+
+const ext = (href: string, label: string) => <a href={href} target="_blank" rel="noreferrer" className="text-[var(--accent-ink)] underline underline-offset-2">{label}</a>;
+const GOOGLE_MSG: Record<string, { tone: string; text: string }> = {
+  ok: { tone: "bg-croma-soft text-croma-ink", text: "Google Calendar conectado. Seus compromissos já aparecem na Agenda." },
+  cancelado: { tone: "bg-alerta-soft text-alerta-ink", text: "Conexão cancelada no Google. Nada mudou." },
+  erro: { tone: "bg-erro-soft text-erro-ink", text: "Não foi possível conectar. Tente de novo; se repetir, confira o passo a passo." },
+};
+
+export default async function IntegrationsSettings({ searchParams }: PageProps<"/configuracoes/integracoes">) {
+  const { google } = await searchParams;
+  const { supabase, org } = await requireOrg();
+  const [{ data: integ }, { data: admin }, { data: gconn }] = await Promise.all([
+    supabase.from("org_integrations").select("asaas_api_key, asaas_env, asaas_webhook_token").eq("org_id", org.id).maybeSingle(),
+    supabase.rpc("is_admin", { org: org.id }),
+    supabase.from("google_connections").select("email, synced_at").maybeSingle(),
+  ]);
+  const asaasOn = !!integ?.asaas_api_key;
+  const googleOn = !!gconn;
+  const msg = typeof google === "string" ? GOOGLE_MSG[google] : undefined;
+  const status = (on: boolean, text: string) => <span className={`sd-tag ${on ? "sd-tag-aprovado" : ""}`}>{on ? text : "Desconectado"}</span>;
+
+  return (
+    <div className="flex flex-col gap-8">
+      <PageHeader title="Integrações" crumbs={[{ href: "/configuracoes", label: "Configurações" }]} />
+      {msg && <p role="status" className={`rounded-[var(--radius-sm)] px-5 py-4 ${msg.tone}`}>{msg.text}</p>}
+      
+
+      <div className="grid gap-6 xl:grid-cols-2 [&>*]:min-w-0">
+        {/* Google Calendar */}
+        <Card title={<span className="flex items-center gap-2"><CalendarDays size={16} /> Google Calendar</span>} aside={status(googleOn, "Conectado")}>
+          <div className="flex flex-col gap-5 p-5">
+            <p className="text-ink-muted">Veja seus compromissos do Google na Agenda do SETDESK, crie e edite eventos por aqui, e as diárias e entregas aparecem no seu Google Calendar sozinhas.</p>
+            {!googleConfigured() && process.env.NODE_ENV === "production" ? (
+              <p className="rounded-[var(--radius-sm)] bg-surface-sunken px-4 py-3 text-ink-muted">A conexão com o Google Calendar ainda não está disponível. Volte em breve.</p>
+            ) : !googleConfigured() ? (
+              <HowTo
+                title="Só para o criador do SETDESK · configuração única (usuários nunca veem isto)"
+                open
+                steps={[
+                  <>No {ext("https://console.cloud.google.com/projectcreate", "Google Cloud Console")}, crie um projeto (ex.: “SETDESK”).</>,
+                  <>Ative a {ext("https://console.cloud.google.com/apis/library/calendar-json.googleapis.com", "Google Calendar API")} nesse projeto.</>,
+                  <>Em {ext("https://console.cloud.google.com/auth/branding", "Tela de consentimento OAuth")}, preencha nome do app e e-mail. Em Público-alvo, adicione o seu e-mail como usuário de teste.</>,
+                  <>Em {ext("https://console.cloud.google.com/auth/clients", "Clientes")}, crie um cliente OAuth do tipo <b>Aplicativo da Web</b> e, em URIs de redirecionamento, cole <code className="mono-sm">http://localhost:3000/api/google/callback</code> e <code className="mono-sm">{process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/callback</code> (este é o do “Entrar com Google”), e depois os do endereço publicado.</>,
+                  <>Copie o ID e a chave secreta para o <code className="mono-sm">.env.local</code> como <code className="mono-sm">GOOGLE_CLIENT_ID</code> e <code className="mono-sm">GOOGLE_CLIENT_SECRET</code> e reinicie o servidor.</>,
+                ]}
+              />
+            ) : googleOn ? (
+              <>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+                  <span className="small text-ink-muted">Sua conta: <b className="text-ink">{gconn?.email ?? "—"}</b></span>
+                  <span className="small text-ink-muted">Última sincronização: {gconn?.synced_at ? new Date(gconn.synced_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "—"}</span>
+                </div>
+                <div className="flex flex-wrap items-start gap-2">
+                  <StateForm action={syncGoogleNow} className="flex flex-col gap-2"><button className="sd-btn sd-btn-secondary sd-btn-sm">Sincronizar agora</button></StateForm>
+                  <form action={disconnectGoogle}><button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</button></form>
+                </div>
+              </>
+            ) : (
+              <>
+                <HowTo open steps={[
+                  <>Clique em <b>Conectar minha agenda Google</b>. Cada pessoa da equipe conecta a própria conta.</>,
+                  <>Escolha sua conta Google e clique em <b>Permitir</b>.</>,
+                  <>Pronto. Seus compromissos aparecem na Agenda do SETDESK, e diárias e entregas aparecem no seu Google Calendar (no celular também).</>,
+                ]} />
+                <a href="/api/google/connect" className="sd-btn sd-btn-primary self-start"><CalendarDays size={18} /> Conectar minha agenda Google</a>
+              </>
+            )}
+          </div>
+        </Card>
+
+        {/* Asaas */}
+        <Card title={<span className="flex items-center gap-2"><CreditCard size={16} /> Cobrança · Asaas</span>} aside={status(asaasOn, integ?.asaas_env === "production" ? "Conectado · produção" : "Conectado · testes")}>
+          <div className="flex flex-col gap-5 p-5">
+            <p className="text-ink-muted">Gera cobrança por Pix, boleto ou cartão direto do Financeiro e dá baixa sozinho quando o cliente paga.</p>
+            <HowTo open={!asaasOn} steps={[
+              <>Entre na sua conta do {ext("https://www.asaas.com/login", "Asaas")} (ou crie uma, é grátis).</>,
+              <>No menu, vá em <b>Integrações → Chaves de API</b>, clique em <b>Gerar chave</b> e copie.</>,
+              <>Cole aqui embaixo e clique em <b>Conectar</b>. Pronto: o SETDESK testa a chave e liga a baixa automática sozinho.</>,
+            ]} />
+            {!admin && <p className="small text-ink-muted">Só o dono ou um admin da produtora conecta o Asaas.</p>}
+            {admin && (
+              <StateForm action={saveAsaas} className="flex flex-col gap-4">
+                <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
+                  <Field label="Ambiente">
+                    <select name="env" defaultValue={integ?.asaas_env ?? "production"} className="sd-field-input">
+                      <option value="production">Conta real</option>
+                      <option value="sandbox">Testes (sandbox)</option>
+                    </select>
+                  </Field>
+                  <Field label="Chave de API" hint={asaasOn ? `Chave salva terminando em …${integ!.asaas_api_key!.slice(-4)}. Deixe vazio para manter.` : "Começa com $aact_"}>
+                    <input name="api_key" type="password" autoComplete="off" className="sd-field-input" />
+                  </Field>
+                </div>
+                <button className="sd-btn sd-btn-primary self-start">{asaasOn ? "Atualizar" : "Conectar"}</button>
+              </StateForm>
+            )}
+            {admin && asaasOn && integ && (
+              <details className="flex flex-col gap-3 border-t border-line pt-5">
+                <summary className="label cursor-pointer uppercase text-ink-muted">Detalhes técnicos (webhook)</summary>
+                <p className="small text-ink-muted">O SETDESK cria este webhook no Asaas sozinho. Só use estes dados se o suporte pedir.</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <code className="mono-sm rounded-[var(--radius-xs)] bg-surface-sunken px-2 py-1">/api/asaas/{org.id}</code>
+                  <CopyLink path={`/api/asaas/${org.id}`} label="Copiar URL" className="sd-btn sd-btn-secondary sd-btn-sm" />
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <code className="mono-sm rounded-[var(--radius-xs)] bg-surface-sunken px-2 py-1">{integ.asaas_webhook_token}</code>
+                  <span className="small text-ink-muted">token de autenticação</span>
+                </div>
+              </details>
+            )}
+            {admin && asaasOn && <form action={disconnectAsaas}><button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</button></form>}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
