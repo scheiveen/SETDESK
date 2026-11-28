@@ -21,7 +21,7 @@ function CatalogFields({ c }: { c?: { name: string; unit: string; price_cents: n
 }
 
 export default async function QuotesPage() {
-  const { supabase, org } = await requireOrg();
+  const { supabase } = await requireOrg();
   const [{ data: quotes }, { data: catalog }] = await Promise.all([
     supabase.from("quotes").select("id, status, discount_cents, created_at, projects(id, title, clients(name)), quote_items(quantity, unit_price_cents)").order("created_at", { ascending: false }),
     supabase.from("catalog_items").select("id, name, unit, price_cents").order("name"),
@@ -29,7 +29,7 @@ export default async function QuotesPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader kicker={org.name} title="Orçamentos" />
+      <PageHeader title="Orçamentos" />
       <Card title="Orçamentos">
         {quotes?.length ? (
           quotes.map((q) => (

@@ -1,3 +1,4 @@
+import { Loader } from "@/components/loader";
 import { Suspense } from "react";
 import { Upload } from "lucide-react";
 import { getProjectHead } from "@/lib/project";
@@ -50,10 +51,10 @@ async function Head({ params }: { params: LayoutProps<"/projetos/[id]">["params"
 export default function ProjectLayout({ children, params }: LayoutProps<"/projetos/[id]">) {
   return (
     <div className="flex flex-col gap-8">
-      <Suspense fallback={<p className="text-ink-muted">Carregando…</p>}>
+      <Suspense fallback={<Loader />}>
         <Head params={params} />
       </Suspense>
-      <Suspense fallback={<p className="text-ink-muted">Carregando…</p>}>{children}</Suspense>
+      <Suspense fallback={<Loader />}>{children}</Suspense>
     </div>
   );
 }

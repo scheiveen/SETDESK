@@ -26,12 +26,12 @@ function EquipmentFields({ e = {} }: { e?: E }) {
 }
 
 export default async function EquipmentPage() {
-  const { supabase, org } = await requireOrg();
+  const { supabase } = await requireOrg();
   const { data: items } = await supabase.from("equipment").select("id, name, category, owned, daily_cost_cents, notes").order("category").order("name");
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader kicker={org.name} title="Equipamentos" />
+      <PageHeader title="Equipamentos" crumbs={[{ href: "/configuracoes", label: "Configurações" }]} />
       <Card title="Adicionar equipamento">
         <form action={saveEquipment.bind(null, null)} className="flex flex-col gap-4 p-5">
           <EquipmentFields />

@@ -25,12 +25,12 @@ function PersonFields({ p = {} }: { p?: P }) {
 }
 
 export default async function TeamPage() {
-  const { supabase, org } = await requireOrg();
+  const { supabase } = await requireOrg();
   const { data: people } = await supabase.from("people").select("id, name, role, phone, email, day_rate_cents, is_core, notes").order("is_core", { ascending: false }).order("name");
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader kicker={org.name} title="Equipe" />
+      <PageHeader title="Equipe" crumbs={[{ href: "/configuracoes", label: "Configurações" }]} />
       <Card title="Adicionar pessoa">
         <form action={savePerson.bind(null, null)} className="flex flex-col gap-4 p-5">
           <PersonFields />

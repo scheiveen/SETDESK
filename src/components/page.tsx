@@ -23,9 +23,9 @@ export function PageHeader({ kicker, title, actions, crumbs }: {
         </nav>
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          {kicker && <p className="label uppercase text-ink-muted">{kicker}</p>}
-          <h1 className="display mt-1">{title}</h1>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h1 className="display">{title}</h1>
+          {kicker && <span className="sd-kicker">{kicker}</span>}
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
@@ -43,7 +43,7 @@ export function Card({ title, aside, children, className = "" }: {
     <section className={`rounded-[var(--radius-md)] border border-line bg-surface-raised ${className}`}>
       {title && (
         <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-          <h2 className="title-3">{title}</h2>
+          <h2 className="sd-panel-title">{title}</h2>
           {aside}
         </header>
       )}
@@ -77,10 +77,11 @@ export function Row({ children, className = "" }: { children: React.ReactNode; c
 
 export function Stat({ label, value, tone }: { label: string; value: string; tone?: "ok" | "warn" | "bad" }) {
   const color = tone === "ok" ? "text-croma-ink" : tone === "warn" ? "text-alerta-ink" : tone === "bad" ? "text-erro-ink" : "";
+  const bar = tone === "ok" ? "var(--croma)" : tone === "warn" ? "var(--alerta-ink)" : tone === "bad" ? "var(--erro)" : "var(--accent)";
   return (
-    <div className="flex flex-col gap-1 rounded-[var(--radius-md)] border border-line bg-surface-raised px-5 py-4">
+    <div className="sd-stat flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-line bg-surface-raised px-5 py-5 text-center" style={{ "--bar": bar } as React.CSSProperties}>
       <span className="label uppercase text-ink-muted">{label}</span>
-      <span className={`font-mono text-2xl ${color}`}>{value}</span>
+      <span className={`sd-stat-value ${color}`}>{value}</span>
     </div>
   );
 }

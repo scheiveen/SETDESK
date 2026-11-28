@@ -1,3 +1,4 @@
+import { Loader } from "@/components/loader";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -76,5 +77,5 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
 }
 
 export default function QuotePage({ params }: PageProps<"/o/[token]">) {
-  return <Suspense fallback={<p className="p-8 text-ink-muted">Carregando…</p>}><QuoteView params={params} /></Suspense>;
+  return <Suspense fallback={<Loader />}><QuoteView params={params} /></Suspense>;
 }

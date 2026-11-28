@@ -1,3 +1,4 @@
+import { Loader as Spinner } from "@/components/loader";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Upload } from "lucide-react";
@@ -66,7 +67,7 @@ async function Loader({ params }: { params: PageProps<"/revisao/[id]">["params"]
 
 export default function TeamReviewPage({ params }: PageProps<"/revisao/[id]">) {
   return (
-    <Suspense fallback={<p className="p-8 text-ink-muted">Carregando…</p>}>
+    <Suspense fallback={<Spinner />}>
       <Loader params={params} />
     </Suspense>
   );

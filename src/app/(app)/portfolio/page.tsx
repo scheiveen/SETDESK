@@ -30,7 +30,7 @@ export default async function PortfolioAdmin() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        kicker={org.name}
+       
         title="Portfólio"
         actions={o?.slug ? (
           <>

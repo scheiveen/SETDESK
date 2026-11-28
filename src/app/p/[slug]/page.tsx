@@ -1,3 +1,4 @@
+import { Loader } from "@/components/loader";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -78,5 +79,5 @@ async function PortfolioView({ params }: { params: PageProps<"/p/[slug]">["param
 }
 
 export default function PortfolioPage({ params }: PageProps<"/p/[slug]">) {
-  return <Suspense fallback={<p className="p-8 text-ink-muted">Carregando…</p>}><PortfolioView params={params} /></Suspense>;
+  return <Suspense fallback={<Loader />}><PortfolioView params={params} /></Suspense>;
 }

@@ -20,7 +20,7 @@ function ClientFields({ c = {} }: { c?: C }) {
 }
 
 export default async function ClientsPage() {
-  const { supabase, org } = await requireOrg();
+  const { supabase } = await requireOrg();
   const [{ data: clients }, { data: leads }] = await Promise.all([
     supabase.from("clients").select("id, name, email, phone, document, notes, projects(count)").order("name"),
     supabase.from("leads").select("id, name, email, phone, message, created_at").eq("handled", false).order("created_at", { ascending: false }),
@@ -28,7 +28,7 @@ export default async function ClientsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader kicker={org.name} title="Clientes" />
+      <PageHeader title="Clientes" />
 
       {!!leads?.length && (
         <Card title="Contatos novos" aside={<span className="sd-nav-count is-alert">{leads.length}</span>}>

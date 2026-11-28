@@ -5,7 +5,7 @@ import { Card, Empty, PageHeader, Row } from "@/components/page";
 import { CopyLink } from "@/components/copy-link";
 
 export default async function ReviewsPage() {
-  const { supabase, org } = await requireOrg();
+  const { supabase } = await requireOrg();
   const { data } = await supabase
     .from("deliverables")
     .select("id, title, review_token, approved_at, approved_by, projects(id, title, review_rounds_included), deliverable_versions(number, created_at, review_comments(resolved, from_client))")
@@ -20,7 +20,7 @@ export default async function ReviewsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader kicker={org.name} title="Revisões" />
+      <PageHeader title="Revisões" />
       <Card title={`Em revisão (${active.length})`}>
         {active.length ? active.map((r) => (
           <Row key={r.id}>

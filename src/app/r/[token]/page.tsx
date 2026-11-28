@@ -1,3 +1,4 @@
+import { Loader as Spinner } from "@/components/loader";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -27,7 +28,7 @@ async function Loader({ params }: { params: PageProps<"/r/[token]">["params"] })
 
 export default function ReviewPage({ params }: PageProps<"/r/[token]">) {
   return (
-    <Suspense fallback={<p className="p-8 text-ink-muted">Carregando…</p>}>
+    <Suspense fallback={<Spinner />}>
       <Loader params={params} />
     </Suspense>
   );

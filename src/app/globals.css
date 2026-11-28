@@ -24,14 +24,24 @@
   --font-mono: var(--font-jetbrains-mono);
 }
 
+/* Troca de tema: o que só aparece num dos modos. */
+html[data-theme="papel"] .sd-when-dark, html:not([data-theme="papel"]) .sd-when-light { display: none; }
+
+/* Painéis (Card, Stat e blocos soltos): borda tingida pela cor da seção, sombra suave. */
+.border-line.bg-surface-raised { background-image: var(--sheen); box-shadow: var(--shadow-card); border-color: color-mix(in srgb, var(--accent) 22%, var(--line)); }
+/* Textos secundários em mono, como legenda técnica. */
+.small.text-ink-muted { font-family: var(--font-mono); font-size: 12px; }
+
 body {
-  background: var(--surface);
+  background: radial-gradient(1000px 520px at 50% -12%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 70%) fixed, var(--surface);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
 
 /* Impressão (PDF de orçamento e contrato): papel claro. */
 @media print {
+  body { background: #fff; }
+  .border-line.bg-surface-raised { box-shadow: none; }
   :root { --surface: #fff; --surface-raised: #fff; --surface-sunken: #f4f0e8; --ink: #14120f; --ink-muted: #5c574e; --line: #ddd7cb; }
   @page { margin: 16mm; }
 }

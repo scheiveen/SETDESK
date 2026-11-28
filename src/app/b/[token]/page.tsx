@@ -1,3 +1,4 @@
+import { Loader } from "@/components/loader";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -29,5 +30,5 @@ async function BriefingView({ params }: { params: PageProps<"/b/[token]">["param
 }
 
 export default function BriefingPage({ params }: PageProps<"/b/[token]">) {
-  return <Suspense fallback={<p className="p-8 text-ink-muted">Carregando…</p>}><BriefingView params={params} /></Suspense>;
+  return <Suspense fallback={<Loader />}><BriefingView params={params} /></Suspense>;
 }

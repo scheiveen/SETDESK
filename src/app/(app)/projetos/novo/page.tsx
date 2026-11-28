@@ -8,7 +8,7 @@ export default async function NewProjectPage({ searchParams }: PageProps<"/proje
   const initialStage = COLUMNS.some((c) => c.stages[0] === stage) ? String(stage) : "orcamento";
 
   return (
-    <div className="flex max-w-2xl flex-col gap-8">
+    <div className="flex flex-col gap-8">
       <nav aria-label="Trilha" className="small flex items-center gap-2 text-ink-muted">
         <Link href="/projetos" className="hover:text-ink">Projetos</Link>
         <ChevronRight size={14} aria-hidden />

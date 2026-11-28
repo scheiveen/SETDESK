@@ -14,7 +14,7 @@ const shift = (m: string, d: number) => { const [y, mo] = m.split("-").map(Numbe
 
 export default async function FinancePage({ searchParams }: PageProps<"/financeiro">) {
   const { m } = await searchParams;
-  const { supabase, org } = await requireOrg(); // antes de ler a data: a página é por request
+  const { supabase } = await requireOrg(); // antes de ler a data: a página é por request
   const today = todaySP();
   const month = typeof m === "string" && /^\d{4}-\d{2}$/.test(m) ? m : today.slice(0, 7);
   const [{ data: tx }, { data: projects }] = await Promise.all([
@@ -44,7 +44,7 @@ export default async function FinancePage({ searchParams }: PageProps<"/financei
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        kicker={org.name}
+       
         title="Financeiro"
         actions={
           <div className="flex items-center gap-2">

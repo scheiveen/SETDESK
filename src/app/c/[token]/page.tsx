@@ -1,3 +1,4 @@
+import { Loader } from "@/components/loader";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -40,5 +41,5 @@ async function ContractView({ params }: { params: PageProps<"/c/[token]">["param
 }
 
 export default function ContractPage({ params }: PageProps<"/c/[token]">) {
-  return <Suspense fallback={<p className="p-8 text-ink-muted">Carregando…</p>}><ContractView params={params} /></Suspense>;
+  return <Suspense fallback={<Loader />}><ContractView params={params} /></Suspense>;
 }

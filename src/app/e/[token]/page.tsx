@@ -1,3 +1,4 @@
+import { Loader } from "@/components/loader";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -63,5 +64,5 @@ async function DeliveryView({ params }: { params: PageProps<"/e/[token]">["param
 }
 
 export default function DeliveryPage({ params }: PageProps<"/e/[token]">) {
-  return <Suspense fallback={<p className="p-8 text-ink-muted">Carregando…</p>}><DeliveryView params={params} /></Suspense>;
+  return <Suspense fallback={<Loader />}><DeliveryView params={params} /></Suspense>;
 }
