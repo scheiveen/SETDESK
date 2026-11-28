@@ -1,34 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WaitlistForm } from "@/components/waitlist-form";
-import { ArrowRight, Check, Clapperboard, FileSignature, MessageSquareText, PackageCheck, ReceiptText, Share2, X } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, FileSignature, FolderKanban, PackageCheck, ReceiptText, Users, X } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "SETDESK · Sistema para videomaker e produtora",
-  description: "Orçamento aprovado, contrato assinado, sinal no Pix e revisão no minuto exato do vídeo. O sistema de gestão do videomaker e da produtora pequena.",
+  description: "O sistema de gestão do videomaker e da produtora pequena: orçamentos, projetos, diárias, equipe, equipamento, agenda, entregas e financeiro num lugar só.",
 };
 
 const SIGNUP = "#lista";
 
 const PAINS = [
-  { t: "Ajuste perdido no WhatsApp", hoje: "O cliente manda um áudio: “no 1:32 muda a música”. Vira caça ao tesouro no chat.", nos: "Ele comenta no 1:32 da v2, no próprio vídeo. Você marca como resolvido." },
-  { t: "A sexta revisão de graça", hoje: "O contrato não dizia nada sobre rodadas. Você refaz calado.", nos: "O sistema mostra “rodada 3 de 3” e oferece a rodada extra com o preço do contrato." },
-  { t: "O sinal que ninguém conferiu", hoje: "Os 50% caíram? Alguém olhou o extrato? Ninguém sabe.", nos: "Cobrança por Pix, boleto ou cartão com baixa automática. Caiu, aparece pago." },
-  { t: "O job que não deu lucro", hoje: "A diária do freela saiu do seu bolso e sumiu da conta do projeto.", nos: "Diárias, aluguel e despesas entram no projeto. A margem real aparece pronta." },
+  { t: "Orçamento feito em cima do outro", hoje: "Você copia o último orçamento, troca o nome e torce para não sobrar o dado do cliente anterior.", nos: "Catálogo com seus serviços e preços. O orçamento sai pronto, com link para o cliente aprovar." },
+  { t: "Diária combinada no WhatsApp", hoje: "Horário, endereço e equipe espalhados em áudio. Alguém sempre chega no lugar errado.", nos: "Ordem do dia com horários, local, equipe e equipamento de cada diária, na agenda de todo mundo." },
+  { t: "O sinal que ninguém conferiu", hoje: "Os 50% caíram? Alguém olhou o extrato? Ninguém sabe ao certo.", nos: "Sinal e saldo gerados na aprovação, cobrança por Pix ou boleto e baixa automática quando cai." },
+  { t: "O job que não deu lucro", hoje: "A diária do freela e o aluguel saíram do seu bolso e sumiram da conta do projeto.", nos: "Diárias, aluguel e despesas entram no projeto. A margem real de cada job aparece pronta." },
 ];
 
 const MODULES = [
-  { Icon: FileSignature, t: "Briefing, orçamento e contrato", d: "Briefing por link, orçamento com seu catálogo e aprovação online, contrato com assinatura e cláusula de rodadas." },
-  { Icon: MessageSquareText, t: "Revisão no timecode", d: "O cliente assiste e comenta no segundo exato. Versões numeradas, checklist de ajustes e aprovação registrada." },
-  { Icon: Clapperboard, t: "Projetos e diárias", d: "Quadro por etapa de audiovisual, ordem do dia, equipe e equipamento de cada diária, agenda no Google." },
-  { Icon: PackageCheck, t: "Entrega com a sua marca", d: "Link de entrega com prazo de validade e download liberado só depois do pagamento final." },
-  { Icon: ReceiptText, t: "Cobrança e margem real", d: "Sinal e saldo (50/50, 30/70, parcelado), baixa automática pelo Asaas e margem por projeto." },
-  { Icon: Share2, t: "Portfólio e redes", d: "Página de portfólio com vídeo e captura de contato, e post agendado nas redes direto do sistema." },
+  { Icon: FolderKanban, t: "Projetos", d: "Cada job num quadro por etapa: briefing, pré-produção, captação, pós e entrega. Prazos e atrasos à vista." },
+  { Icon: ReceiptText, t: "Financeiro", d: "Receitas, despesas, sinal e saldo, cobrança com baixa automática e margem real por projeto e por tipo de serviço." },
+  { Icon: FileSignature, t: "Orçamento e contrato", d: "Briefing por link, orçamento com seu catálogo e aprovação online, contrato com modelos prontos e assinatura." },
+  { Icon: Users, t: "Equipe e equipamento", d: "Freelas e núcleo fixo com diária combinada, equipamento próprio e alugado, tudo somando no custo do job." },
+  { Icon: CalendarDays, t: "Agenda e diárias", d: "Captações e entregas no calendário, ordem do dia por diária e sincronização com o Google Calendar." },
+  { Icon: PackageCheck, t: "Revisão e entrega", d: "Cliente comenta no ponto exato do vídeo, você entrega por link com a sua marca e libera o download após o pagamento." },
 ];
 
 const AUDIENCE = [
   { t: "Casamento e eventos", d: "Contrato, sinal e entrega do filme sem perder data nem prazo." },
-  { t: "Institucional e publicidade", d: "Orçamento profissional, revisão com a agência e cobrança em dia." },
+  { t: "Institucional e publicidade", d: "Orçamento profissional, aprovação online e cobrança em dia." },
   { t: "Clipe e documentário", d: "Diárias, equipe e equipamento de cada gravação no mesmo lugar." },
   { t: "Social e reels", d: "Vários entregáveis por mês, cada um com sua versão e aprovação." },
   { t: "Videomaker solo", d: "Do primeiro contato à cobrança, sem planilha e sem caderno." },
@@ -40,9 +40,10 @@ const PLANS = [
   { n: "Produtora", who: "Para o núcleo fixo pequeno", people: "Até 3 pessoas", hi: true },
   { n: "Estúdio", who: "Para a produtora estruturada", people: "Até 10 pessoas" },
 ];
-const ALL_IN = ["Projetos e clientes ilimitados", "Revisão no timecode", "Orçamento, contrato e entrega", "Cobrança com baixa automática", "Google Calendar e app no celular", "Freelas não contam como usuário"];
+const ALL_IN = ["Projetos e clientes ilimitados", "Equipe, equipamento e agenda", "Orçamento, contrato e entrega", "Cobrança com baixa automática", "Google Calendar e app no celular", "Freelas não contam como usuário"];
 
 const FAQ = [
+  { q: "O que dá para gerenciar no SETDESK?", a: "Clientes, orçamentos, contratos, projetos por etapa, diárias com equipe e equipamento, agenda, entregas, cobranças, despesas e a margem de cada job. Também tem página de portfólio e publicação nas redes." },
   { q: "Onde ficam os vídeos da revisão?", a: "Onde você já hospeda: Vimeo, YouTube, Google Drive ou link direto do arquivo. O SETDESK guarda o link e os comentários no timecode." },
   { q: "O cliente precisa criar conta?", a: "Não. Ele recebe um link para aprovar o orçamento, assinar o contrato, comentar o vídeo ou baixar a entrega." },
   { q: "Como funciona a cobrança?", a: "Você conecta a sua conta do Asaas e gera Pix, boleto ou cartão a partir do financeiro. Quando o cliente paga, a parcela é baixada sozinha." },
@@ -71,8 +72,8 @@ export default function Landing() {
 
       <section className="lp-hero">
         <span className="lp-pill"><span className="sd-tc-dot" /> Feito para videomaker e produtora</span>
-        <h1>Orça. Grava. Revisa.<br /><em>Recebe.</em></h1>
-        <p className="lp-lead">Orçamento aprovado, contrato assinado, sinal no Pix e revisão no minuto exato do vídeo. Do briefing à entrega, num lugar só.</p>
+        <h1>Toda a produtora.<br /><em>Num lugar só.</em></h1>
+        <p className="lp-lead">O sistema de gestão do videomaker e da produtora pequena: orçamentos, projetos, diárias, equipe, equipamento, agenda, entregas e financeiro. Sem planilha, sem caderno, sem caçar coisa no WhatsApp.</p>
         <div className="lp-ctas">
           <a href={SIGNUP} className="sd-btn sd-btn-primary">Entrar na lista de espera <ArrowRight size={18} /></a>
           <a href="#por-dentro" className="sd-btn sd-btn-secondary">Ver por dentro</a>
@@ -87,12 +88,12 @@ export default function Landing() {
       <section className="lp-sec lp-narrow">
         <p className="lp-kicker">Em uma frase</p>
         <h2>O que é o SETDESK?</h2>
-        <p className="lp-lead">É o sistema de gestão de quem vive de vídeo. Não é editor e não é mais um CRM: ele foi feito em volta do jeito que um job anda, do orçamento à pré-produção, diária, edição, revisão do cliente e entrega, com o financeiro junto.</p>
+        <p className="lp-lead">É o sistema de gestão de quem vive de vídeo: o comercial, o operacional e o financeiro da produtora no mesmo lugar. Não é editor e não é um CRM genérico. Ele segue o caminho de um job de verdade, do orçamento à diária, à entrega e ao dinheiro na conta.</p>
       </section>
 
       <section className="lp-sec">
         <p className="lp-kicker">Perrengues</p>
-        <h2>Você filma bem.<br />O resto é que pesa.</h2>
+        <h2>Você filma bem.<br />A gestão é que pesa.</h2>
         <div className="lp-grid lp-grid-2">
           {PAINS.map((p) => (
             <article key={p.t} className="lp-card">
@@ -106,7 +107,7 @@ export default function Landing() {
 
       <section id="modulos" className="lp-sec">
         <p className="lp-kicker">Módulos</p>
-        <h2>O set inteiro,<br />sem planilha.</h2>
+        <h2>A produtora inteira,<br />sem planilha.</h2>
         <div className="lp-grid lp-grid-3">
           {MODULES.map(({ Icon, t, d }) => (
             <article key={t} className="lp-card">
@@ -182,7 +183,7 @@ export default function Landing() {
 
       <section id="lista" className="lp-final">
         <p className="lp-kicker">Lista de espera</p>
-        <h2>Cada revisão de graça<br />é lucro indo embora.</h2>
+        <h2>Chega de tocar a produtora<br />no improviso.</h2>
         <p className="lp-lead">O SETDESK está abrindo vagas aos poucos. Entre na lista e seja avisado primeiro.</p>
         <WaitlistForm />
       </section>

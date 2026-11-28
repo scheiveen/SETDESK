@@ -143,3 +143,4 @@ Essas funções são comuns em ferramentas de agência e não servem para esse p
 - **28/11/2026 — Vídeos de revisão:** ficam hospedados onde a pessoa já usa (Vimeo, YouTube, Google Drive ou link direto de arquivo). O SetDesk guarda só o link e os comentários no timecode. Upload próprio fica para um plano pago no futuro.
 - **28/11/2026 — Gateway de pagamento:** Asaas primeiro (Pix, boleto e cartão com baixa automática).
 - **28/11/2026 — Redes sociais:** integração com o Zernio (chave de API da produtora) para publicar e agendar posts do portfólio. Revê o item "agendamento de posts" da seção 6 só para esse uso: postar o trabalho entregue, sem calendário editorial.
+- **28/11/2026 — Posicionamento:** o SETDESK é vendido como sistema de gestão completo da produtora (comercial, operacional e financeiro). A revisão no timecode é um módulo entre outros, não a mensagem principal.
