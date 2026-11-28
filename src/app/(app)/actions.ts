@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
+import { syncLater } from "@/lib/google";
 import { requireOrg } from "@/lib/org";
 import { parseBRL } from "@/lib/format";
 import { KIND_LABEL, COLUMNS, type Kind, type Stage } from "@/lib/stages";
@@ -41,14 +42,16 @@ export async function createProject(form: FormData) {
     .select("id")
     .single();
   if (error) throw new Error(error.message);
+  if (due) syncLater(supabase, org.id);
   redirect(`/projetos/${data.id}`);
 }
 
 export async function moveProject(projectId: string, stage: string) {
   if (!STAGES.includes(stage as Stage)) throw new Error("Etapa inválida");
-  const { supabase } = await requireOrg();
+  const { supabase, org } = await requireOrg();
   const { error } = await supabase.from("projects").update({ stage: stage as Stage }).eq("id", projectId);
   if (error) throw new Error(error.message);
+  syncLater(supabase, org.id); // projeto pago/cancelado sai da agenda
   refresh();
 }
 

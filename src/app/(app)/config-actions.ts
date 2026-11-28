@@ -2,8 +2,9 @@
 
 import { refresh } from "next/cache";
 import { requireOrg } from "@/lib/org";
-import { asaas, type AsaasEnv } from "@/lib/asaas";
+import { asaas, ensureWebhook, type AsaasEnv } from "@/lib/asaas";
 import { optStr, str } from "@/lib/form";
+import { revoke, syncGoogle } from "@/lib/google";
 
 type S = { error?: string; ok?: string };
 
@@ -24,7 +25,7 @@ export async function saveProfile(_: S, f: FormData): Promise<S> {
 }
 
 export async function saveAsaas(_: S, f: FormData): Promise<S> {
-  const { supabase, org } = await requireOrg();
+  const { supabase, org, user } = await requireOrg();
   const env = str(f, "env") as AsaasEnv;
   if (env !== "sandbox" && env !== "production") return { error: "Ambiente inválido." };
   const key = str(f, "api_key");
@@ -36,15 +37,68 @@ export async function saveAsaas(_: S, f: FormData): Promise<S> {
   } catch (e) {
     return { error: `A chave não funcionou no ambiente ${env === "sandbox" ? "de testes" : "de produção"}: ${(e as Error).message}` };
   }
-  const { error } = await supabase.from("org_integrations").upsert({ org_id: org.id, asaas_api_key: apiKey, asaas_env: env });
+  const { data: saved, error } = await supabase.from("org_integrations").upsert({ org_id: org.id, asaas_api_key: apiKey, asaas_env: env }).select("asaas_webhook_token").single();
   if (error) return { error: "Só o dono ou um admin pode configurar o Asaas." };
+  let hook: "ok" | "sem-url" | "erro" = "erro";
+  try {
+    hook = await ensureWebhook(env, apiKey, org.id, saved.asaas_webhook_token, user.email ?? "");
+  } catch { /* a cobrança funciona mesmo assim; só a baixa automática fica pendente */ }
   refresh();
-  return { ok: "Asaas conectado." };
+  return { ok: hook === "ok" ? "Asaas conectado. A baixa automática já está ligada." : hook === "sem-url" ? "Asaas conectado. A baixa automática liga sozinha quando o app for publicado." : "Asaas conectado, mas não deu para ligar a baixa automática. Tente Atualizar de novo." };
 }
 
 export async function disconnectAsaas() {
   const { supabase, org } = await requireOrg();
   const { error } = await supabase.from("org_integrations").update({ asaas_api_key: null }).eq("org_id", org.id);
+  if (error) throw new Error(error.message);
+  refresh();
+}
+
+const AVATAR_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+export async function saveAvatar(_: S, f: FormData): Promise<S> {
+  const { supabase, user } = await requireOrg();
+  const file = f.get("avatar");
+  if (!(file instanceof File) || !file.size) return { error: "Escolha uma imagem." };
+  const ext = AVATAR_TYPES[file.type];
+  if (!ext) return { error: "Use JPG, PNG ou WebP." };
+  if (file.size > 2 * 1024 * 1024) return { error: "A imagem pode ter até 2 MB." };
+  const path = `${user.id}/avatar.${ext}`;
+  const { error } = await supabase.storage.from("avatars").upload(path, file, { upsert: true, contentType: file.type });
+  if (error) return { error: "Não foi possível enviar a foto." };
+  // ?v= força o navegador a buscar a foto nova no mesmo endereço
+  const url = `${supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
+  const { error: e2 } = await supabase.auth.updateUser({ data: { avatar_url: url } });
+  if (e2) return { error: "Foto enviada, mas não foi possível salvar no perfil." };
+  refresh();
+  return { ok: "Foto atualizada." };
+}
+
+export async function removeAvatar() {
+  const { supabase, user } = await requireOrg();
+  await supabase.storage.from("avatars").remove(Object.values(AVATAR_TYPES).map((e) => `${user.id}/avatar.${e}`));
+  await supabase.auth.updateUser({ data: { avatar_url: null } });
+  refresh();
+}
+
+export async function syncGoogleNow(): Promise<S> {
+  const { supabase, org } = await requireOrg();
+  try {
+    const r = await syncGoogle(supabase, org.id);
+    if (!r.ok) return { error: "Conecte o Google Calendar primeiro." };
+    refresh();
+    return { ok: `${r.count} evento(s) sincronizado(s).` };
+  } catch {
+    return { error: "O Google recusou a sincronização. Desconecte e conecte de novo." };
+  }
+}
+
+export async function disconnectGoogle() {
+  const { supabase, user } = await requireOrg();
+  const { data } = await supabase.from("google_connections").select("refresh_token").maybeSingle();
+  if (data) await revoke(data.refresh_token);
+  // os eventos já enviados (diárias e entregas) ficam na agenda da pessoa
+  const { error } = await supabase.from("google_connections").delete().eq("user_id", user.id);
   if (error) throw new Error(error.message);
   refresh();
 }

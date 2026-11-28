@@ -10,7 +10,7 @@ export function LoginForm() {
   const pending = signingIn || signingUp;
 
   return (
-    <form className="flex w-full max-w-sm flex-col gap-4">
+    <form className="flex w-full flex-col gap-4">
       <label className="sd-field">
         <span className="sd-field-label">E-mail</span>
         <input name="email" type="email" required autoComplete="email" className="sd-field-input" />

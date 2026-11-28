@@ -450,6 +450,30 @@ export type Database = {
           },
         ]
       }
+      google_connections: {
+        Row: {
+          created_at: string
+          email: string | null
+          refresh_token: string
+          synced_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          refresh_token: string
+          synced_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          refresh_token?: string
+          synced_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       leads: {
         Row: {
           created_at: string

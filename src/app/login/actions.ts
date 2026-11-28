@@ -41,3 +41,19 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+// Login com Google já pedindo acesso à agenda: no retorno (/auth/callback) a conexão fica salva.
+export async function signInWithGoogle() {
+  const origin = (await headers()).get("origin");
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${origin}/auth/callback`,
+      scopes: "https://www.googleapis.com/auth/calendar",
+      queryParams: { access_type: "offline", prompt: "consent" }, // garante o refresh token
+    },
+  });
+  if (error || !data.url) redirect("/login?erro=google");
+  redirect(data.url);
+}

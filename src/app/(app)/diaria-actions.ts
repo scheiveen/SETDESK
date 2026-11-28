@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { requireOrg } from "@/lib/org";
+import { syncLater } from "@/lib/google";
 import { date, money, optStr, required, str, time } from "@/lib/form";
 
 function fail(error: { message: string } | null) {
@@ -19,20 +20,23 @@ export async function createShootDay(projectId: string, f: FormData) {
     .select("id")
     .single();
   fail(error);
+  syncLater(supabase, org.id);
   redirect(`/diarias/${data!.id}`);
 }
 
 export async function updateShootDay(id: string, f: FormData) {
-  const { supabase } = await requireOrg();
+  const { supabase, org } = await requireOrg();
   const d = date(f, "date");
   if (!d) throw new Error("Informe a data");
   fail((await supabase.from("shoot_days").update({ date: d, title: optStr(f, "title"), call_time: time(f, "call_time"), wrap_time: time(f, "wrap_time"), location: optStr(f, "location"), notes: optStr(f, "notes") }).eq("id", id)).error);
+  syncLater(supabase, org.id);
   refresh();
 }
 
 export async function deleteShootDay(id: string, projectId: string) {
-  const { supabase } = await requireOrg();
+  const { supabase, org } = await requireOrg();
   fail((await supabase.from("shoot_days").delete().eq("id", id)).error);
+  syncLater(supabase, org.id);
   redirect(`/projetos/${projectId}/diarias`);
 }
 
