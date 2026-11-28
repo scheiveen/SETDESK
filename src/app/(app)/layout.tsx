@@ -1,65 +1,94 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { CalendarDays, LogOut } from "lucide-react";
 import { requireOrg } from "@/lib/org";
 import { NavList } from "@/components/nav-list";
-import { Avatar } from "@/components/ui";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Loader } from "@/components/loader";
+import { UserAvatar } from "@/components/user-avatar";
 import { signOut } from "../login/actions";
 
-async function Sidebar() {
+function Logo({ width = 124 }: { width?: number }) {
+  return (
+    <Link href="/painel" aria-label="SETDESK, início" className="shrink-0">
+      {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
+      <img src="/brand/setdesk-logo-horizontal-negativo.svg" alt="SETDESK" width={width} height={15} className="sd-when-dark" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
+      <img src="/brand/setdesk-logo-horizontal.svg" alt="SETDESK" width={width} height={15} className="sd-when-light" />
+    </Link>
+  );
+}
+
+function SignOut() {
+  return (
+    <form action={signOut}>
+      <button className="sd-icon-btn" aria-label="Sair" title="Sair">
+        <LogOut size={17} strokeWidth={1.75} />
+      </button>
+    </form>
+  );
+}
+
+// Desktop: menu lateral. Celular: barra no topo + barra flutuante embaixo.
+async function Shell({ children }: { children: React.ReactNode }) {
   const { supabase, user, org } = await requireOrg();
-  const [{ count: projects }, { count: reviews }] = await Promise.all([
-    supabase.from("projects").select("id", { count: "exact", head: true }).neq("stage", "cancelado"),
-    // comentários do cliente ainda abertos em vídeos não aprovados
-    supabase
-      .from("review_comments")
-      .select("id, deliverable_versions!inner(deliverables!inner(approved_at))", { count: "exact", head: true })
-      .eq("from_client", true)
-      .eq("resolved", false)
-      .is("deliverable_versions.deliverables.approved_at", null),
-  ]);
-  const name = user.email ?? "Você";
+  // comentários do cliente ainda abertos em vídeos não aprovados
+  const { count } = await supabase
+    .from("review_comments")
+    .select("id, deliverable_versions!inner(deliverables!inner(approved_at))", { count: "exact", head: true })
+    .eq("from_client", true)
+    .eq("resolved", false)
+    .is("deliverable_versions.deliverables.approved_at", null);
+  const reviews = count ?? 0;
+  const email = user.email ?? "";
+  const me = <UserAvatar email={email} url={user.user_metadata?.avatar_url as string | undefined} />;
 
   return (
-    <>
-      <div className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-line px-3 py-2.5">
-        <span className="grid size-6 place-items-center rounded-[var(--radius-xs)] bg-sinal text-xs font-bold text-[var(--on-sinal)]">
-          {org.name[0]?.toUpperCase()}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-[13px] font-semibold">{org.name}</p>
-          <p className="text-[11px] text-ink-muted">Produtora</p>
+    <div className="flex min-h-screen">
+      <aside data-theme="ilha" className="sd-side hidden lg:flex">
+        <div className="px-2"><Logo /></div>
+        <div className="sd-org">
+          <span className="sd-org-mark">{org.name[0]?.toUpperCase()}</span>
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-semibold">{org.name}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">Produtora</p>
+          </div>
         </div>
+        <NavList variant="side" reviews={reviews} />
+        <div className="mt-auto flex items-center gap-2 border-t border-line pt-4">
+          {me}
+          <p className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-muted">{email}</p>
+          <ThemeToggle />
+          <SignOut />
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sd-topbar lg:hidden">
+          <Logo width={110} />
+          <div className="ml-auto flex items-center gap-2">
+            <Link href="/agenda" className="sd-icon-btn" aria-label="Agenda" title="Agenda">
+              <CalendarDays size={18} strokeWidth={1.75} />
+            </Link>
+            <ThemeToggle />
+            <SignOut />
+            {me}
+          </div>
+        </header>
+        <main className="w-full min-w-0 flex-1 px-5 pb-36 pt-6 lg:px-10 lg:pb-12 lg:pt-10">
+          <Suspense fallback={<Loader />}>{children}</Suspense>
+        </main>
       </div>
-      <NavList projects={projects ?? 0} reviews={reviews ?? 0} />
-      <div className="mt-auto flex items-center gap-3 border-t border-line pt-4">
-        <Avatar name={name} size={32} />
-        <p className="min-w-0 flex-1 truncate text-[13px] font-semibold">{name}</p>
-        <form action={signOut}>
-          <button className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon" aria-label="Sair" title="Sair">
-            <LogOut size={16} strokeWidth={1.75} />
-          </button>
-        </form>
-      </div>
-    </>
+
+      <NavList variant="dock" reviews={reviews} />
+    </div>
   );
 }
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col gap-6 border-r border-line bg-surface px-3 py-5">
-        <Link href="/hoje" aria-label="SETDESK, início" className="px-2">
-          {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
-          <img src="/brand/setdesk-logo-horizontal-negativo.svg" alt="SETDESK" width={124} height={15} />
-        </Link>
-        <Suspense fallback={<p className="px-2 text-sm text-ink-muted">Carregando…</p>}>
-          <Sidebar />
-        </Suspense>
-      </aside>
-      <main className="min-w-0 flex-1 px-10 py-10">
-        <Suspense fallback={<p className="text-ink-muted">Carregando…</p>}>{children}</Suspense>
-      </main>
-    </div>
+    <Suspense fallback={<Loader full />}>
+      <Shell>{children}</Shell>
+    </Suspense>
   );
 }
