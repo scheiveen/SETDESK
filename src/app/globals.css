@@ -1,0 +1,37 @@
+@import "tailwindcss";
+@import "./design-system.css";
+
+/* Tokens do design system expostos como utilitários do Tailwind (bg-surface-raised, text-ink-muted, border-line…). */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-sinal: var(--sinal);
+  --color-sinal-ink: var(--sinal-ink);
+  --color-sinal-soft: var(--sinal-soft);
+  --color-croma: var(--croma);
+  --color-croma-ink: var(--croma-ink);
+  --color-croma-soft: var(--croma-soft);
+  --color-alerta-ink: var(--alerta-ink);
+  --color-alerta-soft: var(--alerta-soft);
+  --color-erro-ink: var(--erro-ink);
+  --color-erro-soft: var(--erro-soft);
+  --font-sans: var(--font-archivo);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Impressão (PDF de orçamento e contrato): papel claro. */
+@media print {
+  :root { --surface: #fff; --surface-raised: #fff; --surface-sunken: #f4f0e8; --ink: #14120f; --ink-muted: #5c574e; --line: #ddd7cb; }
+  @page { margin: 16mm; }
+}
