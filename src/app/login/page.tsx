@@ -26,6 +26,7 @@ export default function LoginPage() {
           </>
         )}
         <LoginForm />
+        <p className="small text-center text-ink-muted">Ao entrar, você concorda com os <a href="/termos" className="underline">Termos</a> e a <a href="/privacidade" className="underline">Política de privacidade</a>.</p>
       </div>
     </main>
   );
