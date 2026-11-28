@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { WaitlistForm } from "@/components/waitlist-form";
 import { ArrowRight, Check, Clapperboard, FileSignature, MessageSquareText, PackageCheck, ReceiptText, Share2, X } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
   description: "Orçamento aprovado, contrato assinado, sinal no Pix e revisão no minuto exato do vídeo. O sistema de gestão do videomaker e da produtora pequena.",
 };
 
-const SIGNUP = "/login";
+const SIGNUP = "#lista";
 
 const PAINS = [
   { t: "Ajuste perdido no WhatsApp", hoje: "O cliente manda um áudio: “no 1:32 muda a música”. Vira caça ao tesouro no chat.", nos: "Ele comenta no 1:32 da v2, no próprio vídeo. Você marca como resolvido." },
@@ -64,7 +65,7 @@ export default function Landing() {
         </nav>
         <div className="flex items-center gap-2">
           <Link href="/login" className="sd-btn sd-btn-ghost sd-btn-sm">Entrar</Link>
-          <Link href={SIGNUP} className="sd-btn sd-btn-primary sd-btn-sm">Criar conta</Link>
+          <a href={SIGNUP} className="sd-btn sd-btn-primary sd-btn-sm">Lista de espera</a>
         </div>
       </header>
 
@@ -73,10 +74,10 @@ export default function Landing() {
         <h1>Orça. Grava. Revisa.<br /><em>Recebe.</em></h1>
         <p className="lp-lead">Orçamento aprovado, contrato assinado, sinal no Pix e revisão no minuto exato do vídeo. Do briefing à entrega, num lugar só.</p>
         <div className="lp-ctas">
-          <Link href={SIGNUP} className="sd-btn sd-btn-primary">Começar 14 dias grátis <ArrowRight size={18} /></Link>
+          <a href={SIGNUP} className="sd-btn sd-btn-primary">Entrar na lista de espera <ArrowRight size={18} /></a>
           <a href="#por-dentro" className="sd-btn sd-btn-secondary">Ver por dentro</a>
         </div>
-        <p className="lp-fine">Sem cartão para testar · cancela quando quiser</p>
+        <p className="lp-fine">Vagas abrindo aos poucos · grátis para entrar na lista</p>
         <div className="lp-shot lp-shot-hero">
           {/* eslint-disable-next-line @next/next/no-img-element -- print do produto */}
           <img src="/lp/painel.webp" alt="Painel do SETDESK com recebido do mês, gráfico dos últimos 12 meses e próximas entregas" width={1600} height={920} />
@@ -152,7 +153,7 @@ export default function Landing() {
       <section id="planos" className="lp-sec">
         <p className="lp-kicker">Planos</p>
         <h2>Tudo incluso.<br />Só muda quantas pessoas.</h2>
-        <p className="lp-lead">Projetos e clientes ilimitados em todos os planos. Teste 14 dias com tudo liberado.</p>
+        <p className="lp-lead">Projetos e clientes ilimitados em todos os planos.</p>
         <div className="lp-grid lp-grid-3">
           {PLANS.map((p) => (
             <article key={p.n} className={`lp-card lp-plan ${p.hi ? "is-hi" : ""}`}>
@@ -162,7 +163,7 @@ export default function Landing() {
               <p className="lp-people">{p.people}</p>
               <p className="lp-price">Preço de lançamento em breve</p>
               <ul>{ALL_IN.map((f) => <li key={f}><Check size={15} aria-hidden /> {f}</li>)}</ul>
-              <Link href={SIGNUP} className={`sd-btn ${p.hi ? "sd-btn-primary" : "sd-btn-secondary"} justify-center`}>Testar 14 dias grátis</Link>
+              <a href={SIGNUP} className={`sd-btn ${p.hi ? "sd-btn-primary" : "sd-btn-secondary"} justify-center`}>Entrar na lista de espera</a>
             </article>
           ))}
         </div>
@@ -179,13 +180,11 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="lp-final">
+      <section id="lista" className="lp-final">
+        <p className="lp-kicker">Lista de espera</p>
         <h2>Cada revisão de graça<br />é lucro indo embora.</h2>
-        <p className="lp-lead">Organize o próximo job no SETDESK. 14 dias com tudo liberado.</p>
-        <div className="lp-ctas">
-          <Link href={SIGNUP} className="sd-btn sd-btn-primary">Começar agora <ArrowRight size={18} /></Link>
-          <a href="#planos" className="sd-btn sd-btn-secondary">Ver planos</a>
-        </div>
+        <p className="lp-lead">O SETDESK está abrindo vagas aos poucos. Entre na lista e seja avisado primeiro.</p>
+        <WaitlistForm />
       </section>
 
       <footer className="lp-foot">

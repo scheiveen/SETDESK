@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BriefcaseBusiness, Building2, ChevronRight, Plug, UserRound, Users, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, Building2, ChevronRight, ListChecks, Plug, UserRound, Users, type LucideIcon } from "lucide-react";
+import { requireOrg } from "@/lib/org";
 import { PageHeader } from "@/components/page";
 
 // Cada opção abre a sua própria tela; nada fica aberto por padrão.
@@ -11,12 +12,15 @@ const OPTIONS: { href: string; label: string; hint: string; Icon: LucideIcon; co
   { href: "/configuracoes/integracoes", label: "Integrações", hint: "Cobrança no Asaas e Google Calendar", Icon: Plug, color: "#34D399" },
 ];
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const { supabase } = await requireOrg();
+  const { data: platformAdmin } = await supabase.rpc("is_platform_admin");
+  const options = platformAdmin ? [...OPTIONS, { href: "/admin", label: "Lista de espera", hint: "Quem se inscreveu na landing (só você vê)", Icon: ListChecks, color: "#F472B6" }] : OPTIONS;
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Configurações" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {OPTIONS.map(({ href, label, hint, Icon, color }) => (
+        {options.map(({ href, label, hint, Icon, color }) => (
           <Link key={href} href={href} className="sd-option" style={{ "--c": color } as React.CSSProperties}>
             <span className="sd-option-icon"><Icon size={22} strokeWidth={1.75} aria-hidden /></span>
             <span className="min-w-0 flex-1">

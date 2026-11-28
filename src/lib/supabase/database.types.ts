@@ -662,6 +662,18 @@ export type Database = {
           },
         ]
       }
+      platform_admins: {
+        Row: {
+          email: string
+        }
+        Insert: {
+          email: string
+        }
+        Update: {
+          email?: string
+        }
+        Relationships: []
+      }
       portfolio_items: {
         Row: {
           client: string | null
@@ -1189,6 +1201,30 @@ export type Database = {
           },
         ]
       }
+      waitlist: {
+        Row: {
+          company: string | null
+          created_at: string
+          email: string
+          id: string
+          name: string
+        }
+        Insert: {
+          company?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          name: string
+        }
+        Update: {
+          company?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1231,6 +1267,27 @@ export type Database = {
       get_review: { Args: { p_token: string }; Returns: Json }
       is_admin: { Args: { org: string }; Returns: boolean }
       is_member: { Args: { org: string }; Returns: boolean }
+      is_platform_admin: { Args: never; Returns: boolean }
+      join_waitlist: {
+        Args: { p_company: string; p_email: string; p_name: string }
+        Returns: undefined
+      }
+      list_waitlist: {
+        Args: never
+        Returns: {
+          company: string | null
+          created_at: string
+          email: string
+          id: string
+          name: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "waitlist"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       quote_total: { Args: { p_quote: string }; Returns: number }
       sign_contract: {
         Args: { p_document: string; p_name: string; p_token: string }
