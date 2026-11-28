@@ -1,0 +1,64 @@
+import { Check, ExternalLink, RotateCcw, Trash2, X } from "lucide-react";
+import { formatBRL } from "@/lib/format";
+import { shortDate } from "@/lib/stages";
+import { ActionButton } from "@/components/action-button";
+import { Empty, Row } from "@/components/page";
+import { createCharge, deleteTransaction, setTransactionStatus } from "@/app/(app)/financeiro-actions";
+import { todaySP } from "@/lib/dates";
+
+export type Tx = {
+  id: string; description: string; amount_cents: number; due_date: string | null; status: "pendente" | "pago" | "atrasado" | "cancelado";
+  invoice_url: string | null; external_id: string | null; category?: string | null; projects?: { id: string; title: string } | null;
+};
+
+const STATUS: Record<Tx["status"], [string, string]> = {
+  pendente: ["Pendente", "sd-tag-revisao"], pago: ["Pago", "sd-tag-aprovado"], atrasado: ["Vencido", "sd-tag-atrasado"], cancelado: ["Cancelado", ""],
+};
+const late = (t: Tx) => t.status === "pendente" && !!t.due_date && t.due_date < todaySP();
+
+// Lista de recebíveis (com cobrança Asaas) ou de despesas.
+export function TxList({ items, kind, showProject = false }: { items: Tx[]; kind: "receita" | "despesa"; showProject?: boolean }) {
+  if (!items.length) return <Empty title={kind === "receita" ? "Nada a receber" : "Nenhuma despesa lançada"} />;
+  return (
+    <>
+      {items.map((t) => {
+        const [label, cls] = late(t) ? STATUS.atrasado : STATUS[t.status];
+        return (
+          <Row key={t.id} className="flex-wrap">
+            <div className="min-w-0 flex-1">
+              <p className="body-strong">{t.description}{t.category ? <span className="small text-ink-muted"> · {t.category}</span> : null}</p>
+              <p className="small text-ink-muted">
+                {showProject && t.projects ? <a href={`/projetos/${t.projects.id}/financeiro`} className="hover:underline">{t.projects.title}</a> : null}
+                {showProject && t.projects && t.due_date ? " · " : ""}
+                {t.due_date ? `vence ${shortDate(t.due_date).dm}` : ""}
+              </p>
+            </div>
+            <span className="font-mono">{formatBRL(t.amount_cents)}</span>
+            <span className={`sd-tag ${cls}`}>{label}</span>
+            <div className="flex items-center gap-1">
+              {kind === "receita" && t.status !== "pago" && t.status !== "cancelado" && (
+                t.invoice_url ? (
+                  <a href={t.invoice_url} target="_blank" rel="noreferrer" className="sd-btn sd-btn-secondary sd-btn-sm"><ExternalLink size={14} /> Fatura</a>
+                ) : (
+                  <ActionButton action={createCharge.bind(null, t.id)}>Gerar cobrança</ActionButton>
+                )
+              )}
+              {t.status !== "pago" && t.status !== "cancelado" && (
+                <form action={setTransactionStatus.bind(null, t.id, "pago")}><button className="sd-btn sd-btn-ghost sd-btn-sm" title="Marcar como pago"><Check size={14} /> Pago</button></form>
+              )}
+              {t.status === "pago" && !t.external_id && (
+                <form action={setTransactionStatus.bind(null, t.id, "pendente")}><button className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon" title="Desfazer pagamento" aria-label="Desfazer pagamento"><RotateCcw size={14} /></button></form>
+              )}
+              {!t.external_id && t.status !== "cancelado" && kind === "receita" && (
+                <form action={setTransactionStatus.bind(null, t.id, "cancelado")}><button className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon" title="Cancelar" aria-label="Cancelar"><X size={14} /></button></form>
+              )}
+              {!t.external_id && (
+                <form action={deleteTransaction.bind(null, t.id)}><button className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon" title="Excluir" aria-label="Excluir"><Trash2 size={14} /></button></form>
+              )}
+            </div>
+          </Row>
+        );
+      })}
+    </>
+  );
+}
