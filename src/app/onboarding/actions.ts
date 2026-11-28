@@ -9,5 +9,5 @@ export async function createOrganization(form: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("create_organization", { org_name: name });
   if (error) throw new Error(error.message);
-  redirect("/");
+  redirect("/painel");
 }

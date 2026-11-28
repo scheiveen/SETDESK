@@ -19,7 +19,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(creds);
   if (error) return { error: "E-mail ou senha inválidos, ou e-mail ainda não confirmado." };
-  redirect("/");
+  redirect("/painel");
 }
 
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
@@ -32,7 +32,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
     options: { emailRedirectTo: `${origin}/auth/callback` },
   });
   if (error) return { error: error.message };
-  if (data.session) redirect("/"); // confirmação de e-mail desligada
+  if (data.session) redirect("/painel"); // confirmação de e-mail desligada
   return { message: "Enviamos um link de confirmação para o seu e-mail." };
 }
 
