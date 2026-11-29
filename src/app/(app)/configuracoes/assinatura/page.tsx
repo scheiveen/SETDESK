@@ -1,4 +1,7 @@
-import { Check, ExternalLink } from "lucide-react";
+import { Suspense } from "react";
+import { Check } from "lucide-react";
+import { Checkout } from "@/components/checkout";
+import { openSubscriptionPayment, platformAsaas } from "@/lib/asaas";
 import { requireOrg } from "@/lib/org";
 import { Card, PageHeader, Stat } from "@/components/page";
 import { StateForm } from "@/components/state-form";
@@ -9,7 +12,7 @@ import { choosePlan } from "../../billing-actions";
 const INCLUDED = ["Projetos e clientes ilimitados", "Orçamento, contrato e entrega", "Cobrança com baixa automática", "Agenda, equipe e equipamento", "Freelas não contam como usuário"];
 
 export default async function SubscriptionSettings() {
-  const { supabase, org } = await requireOrg();
+  const { supabase, org, user } = await requireOrg();
   const billing = !!process.env.ASAAS_PLATFORM_KEY;
   const [{ data: sub }, { data: plans }, { count: people }, { data: isAdmin }, { data: legal }, { data: founder }] = await Promise.all([
     supabase.from("subscriptions").select("plan_id, cycle, status, trial_ends_at, current_period_end, pay_url, asaas_subscription_id").eq("org_id", org.id).maybeSingle(),
@@ -41,11 +44,10 @@ export default async function SubscriptionSettings() {
         </div>
       )}
 
-      {sub?.pay_url && sub.status !== "ativa" && sub.status !== "cancelada" && (
-        <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-line bg-surface-raised p-4">
-          <p className="min-w-0 flex-1 small">{sub.status === "atrasada" ? "Sua assinatura tem uma cobrança vencida." : "A cobrança da sua assinatura já está disponível. Pague por Pix, boleto ou cartão."}</p>
-          <a href={sub.pay_url} target="_blank" rel="noreferrer" className="sd-btn sd-btn-primary sd-btn-sm"><ExternalLink size={14} /> Pagar agora</a>
-        </div>
+      {isAdmin && sub?.asaas_subscription_id && sub.status !== "ativa" && sub.status !== "cancelada" && (
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-[var(--radius-lg)] border border-line bg-surface-raised" />}>
+          <CheckoutSection subscriptionId={sub.asaas_subscription_id} defaults={{ doc: legal?.document ?? "", email: user.email ?? "" }} />
+        </Suspense>
       )}
 
       {founder && (
@@ -103,5 +105,23 @@ export default async function SubscriptionSettings() {
       </Card>
 
     </div>
+  );
+}
+
+// Busca a cobrança em aberto e o QR do Pix no Asaas (em streaming, sem segurar o resto da página).
+async function CheckoutSection({ subscriptionId, defaults }: { subscriptionId: string; defaults: { doc: string; email: string } }) {
+  const pay = platformAsaas();
+  if (!pay) return null;
+  const open = await openSubscriptionPayment(pay.call, subscriptionId).catch(() => null);
+  if (!open) return null;
+  const pix = await pay.call<{ encodedImage?: string; payload?: string }>(`/payments/${open.id}/pixQrCode`).catch(() => null);
+  return (
+    <Checkout
+      amount={formatBRL(Math.round(open.value * 100))}
+      due={new Date(open.dueDate + "T12:00:00").toLocaleDateString("pt-BR")}
+      invoiceUrl={open.invoiceUrl}
+      pix={pix?.encodedImage && pix.payload ? { image: pix.encodedImage, payload: pix.payload } : null}
+      defaults={defaults}
+    />
   );
 }

@@ -7,6 +7,5 @@ export function AdminTabs() {
     { href: "/assinaturas", label: "Assinaturas" },
     { href: "/usuarios", label: "Usuários" },
     { href: "/lista-de-espera", label: "Lista de espera" },
-    { href: "/teste-asaas", label: "Teste do Asaas" },
   ]} />;
 }

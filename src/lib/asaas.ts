@@ -51,3 +51,11 @@ export function platformAsaas() {
 export const PLATFORM_ALERT_EMAIL = "setdesk.app.br@gmail.com";
 export const PLATFORM_HOOK_PATH = "/api/assinatura/asaas";
 export const PLATFORM_HOOK_EVENTS = ["PAYMENT_CREATED", "PAYMENT_RECEIVED", "PAYMENT_CONFIRMED", "PAYMENT_OVERDUE", "SUBSCRIPTION_DELETED", "SUBSCRIPTION_INACTIVATED"];
+
+export type AsaasPayment = { id: string; status: string; value: number; dueDate: string; invoiceUrl: string };
+
+// Cobrança em aberto (pendente ou vencida) de uma assinatura: é ela que o checkout paga.
+export async function openSubscriptionPayment(call: NonNullable<ReturnType<typeof platformAsaas>>["call"], subscriptionId: string) {
+  const { data } = await call<{ data: AsaasPayment[] }>(`/subscriptions/${subscriptionId}/payments?limit=20`);
+  return data.filter((p) => p.status === "PENDING" || p.status === "OVERDUE").sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0] ?? null;
+}

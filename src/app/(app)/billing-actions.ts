@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { requireOrg } from "@/lib/org";
 import { money, str } from "@/lib/form";
-import { PLATFORM_ALERT_EMAIL, PLATFORM_HOOK_EVENTS, PLATFORM_HOOK_PATH, ensureWebhookAt, platformAsaas } from "@/lib/asaas";
+import { headers } from "next/headers";
+import { PLATFORM_ALERT_EMAIL, PLATFORM_HOOK_EVENTS, PLATFORM_HOOK_PATH, ensureWebhookAt, openSubscriptionPayment, platformAsaas } from "@/lib/asaas";
 import { todaySP } from "@/lib/dates";
 import { founderPrice } from "@/lib/billing";
 
@@ -54,7 +55,7 @@ export async function choosePlan(_: S, f: FormData): Promise<S> {
     const { error: linkErr } = await supabase.rpc("link_asaas_subscription", { p_customer: customer, p_subscription: subscription, p_pay_url: payUrl });
     if (linkErr) return { error: "A cobrança foi criada, mas não deu para salvar. Tente de novo." };
     refresh();
-    return { ok: "Plano escolhido. A cobrança foi gerada: pague por Pix, boleto ou cartão." };
+    return { ok: "Plano escolhido. Pague abaixo por Pix ou cartão." };
   } catch (e) {
     return { error: (e as Error).message };
   }
@@ -89,42 +90,50 @@ export async function savePlanPrices(_: S, f: FormData): Promise<S> {
   return { ok: "Preços salvos." };
 }
 
-// ---------- Teste do Asaas (só sandbox, só admin da plataforma) ----------
-async function sandboxContext() {
-  const { supabase, org } = await requireOrg();
+// Checkout no cartão: paga a cobrança em aberto agora e guarda o cartão na assinatura para as próximas.
+// Os dados do cartão só passam pelo servidor a caminho do Asaas: nada é gravado nem registrado em log.
+export async function payWithCard(_: S, f: FormData): Promise<S> {
+  const { supabase, org, user } = await requireOrg();
   const pay = platformAsaas();
-  const { data: admin } = await supabase.rpc("is_platform_admin");
-  if (!admin) throw new Error("Sem permissão.");
-  if (!pay || pay.env !== "sandbox") throw new Error("A página de teste só funciona com a chave do sandbox.");
-  const { data: sub } = await supabase.from("subscriptions").select("asaas_customer_id, asaas_subscription_id").eq("org_id", org.id).single();
-  return { supabase, org, pay, sub };
-}
+  if (!pay) return { error: "Pagamento indisponível no momento." };
+  const [{ data: isAdmin }, { data: sub }] = await Promise.all([
+    supabase.rpc("is_admin", { org: org.id }),
+    supabase.from("subscriptions").select("asaas_subscription_id").eq("org_id", org.id).single(),
+  ]);
+  if (!isAdmin) return { error: "Só o dono ou um admin da produtora paga a assinatura." };
+  if (!sub?.asaas_subscription_id) return { error: "Escolha um plano primeiro." };
 
-// Marca a cobrança em aberto como paga no sandbox; o Asaas chama o webhook e a assinatura vira "ativa".
-export async function sandboxPay(): Promise<S> {
+  const digits = (k: string) => str(f, k).replace(/\D/g, "");
+  const number = digits("number"), ccv = digits("ccv"), doc = digits("doc"), cep = digits("cep"), phone = digits("phone");
+  const [mm, yy] = str(f, "expiry").split("/").map((x) => x.replace(/\D/g, ""));
+  if (number.length < 13 || number.length > 19) return { error: "Número do cartão inválido." };
+  if (!mm || !yy || +mm < 1 || +mm > 12) return { error: "Validade inválida. Use MM/AA." };
+  if (ccv.length < 3 || ccv.length > 4) return { error: "Código de segurança inválido." };
+  if (doc.length !== 11 && doc.length !== 14) return { error: "CPF ou CNPJ do titular inválido." };
+  if (cep.length !== 8) return { error: "CEP inválido." };
+  if (!str(f, "address_number")) return { error: "Informe o número do endereço." };
+  if (phone.length < 10) return { error: "Telefone inválido." };
+
+  const creditCard = { holderName: str(f, "holder"), number, expiryMonth: mm.padStart(2, "0"), expiryYear: yy.length === 2 ? "20" + yy : yy, ccv };
+  const creditCardHolderInfo = { name: str(f, "holder"), email: str(f, "email") || user.email, cpfCnpj: doc, postalCode: cep, addressNumber: str(f, "address_number"), phone };
+  const remoteIp = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "127.0.0.1";
   try {
-    const { pay, sub } = await sandboxContext();
-    if (!sub?.asaas_subscription_id) return { error: "Assine um plano primeiro em Configurações → Assinatura." };
-    const { data } = await pay.call<{ data: { id: string; value: number }[] }>(`/subscriptions/${sub.asaas_subscription_id}/payments?status=PENDING&limit=1`);
-    if (!data[0]) return { error: "Não há cobrança em aberto." };
-    await pay.call(`/payments/${data[0].id}/receiveInCash`, { paymentDate: todaySP(), value: data[0].value });
-    return { ok: "Pagamento confirmado no sandbox. O Asaas avisa o SETDESK em alguns segundos: atualize a página." };
+    const open = await openSubscriptionPayment(pay.call, sub.asaas_subscription_id);
+    if (open) {
+      const r = await pay.call<{ status: string }>(`/payments/${open.id}/payWithCreditCard`, { creditCard, creditCardHolderInfo });
+      if (!["CONFIRMED", "RECEIVED"].includes(r.status)) return { error: "O cartão não foi aprovado. Confira os dados ou tente outro cartão." };
+    }
+    // próximas mensalidades no mesmo cartão (se falhar, a cobrança de hoje já foi feita)
+    await pay.call(`/subscriptions/${sub.asaas_subscription_id}/updateCreditCard`, { creditCard, creditCardHolderInfo, remoteIp }).catch(() => {});
+    return { ok: open ? "Pagamento aprovado! Liberando sua assinatura…" : "Cartão salvo para as próximas cobranças." };
   } catch (e) {
     return { error: (e as Error).message };
   }
 }
 
-// Apaga a assinatura e o cliente do sandbox e volta a produtora para o teste grátis.
-export async function sandboxReset(): Promise<S> {
-  try {
-    const { supabase, org, pay, sub } = await sandboxContext();
-    if (sub?.asaas_subscription_id) await pay.call(`/subscriptions/${sub.asaas_subscription_id}`, undefined, "DELETE").catch(() => {});
-    if (sub?.asaas_customer_id) await pay.call(`/customers/${sub.asaas_customer_id}`, undefined, "DELETE").catch(() => {});
-    const { error } = await supabase.rpc("admin_reset_subscription", { p_org: org.id });
-    if (error) return { error: "Não foi possível zerar." };
-    refresh();
-    return { ok: "Tudo zerado: a produtora voltou para o teste grátis." };
-  } catch (e) {
-    return { error: (e as Error).message };
-  }
+// Situação da assinatura, para o checkout perceber quando o Pix caiu.
+export async function subscriptionStatus() {
+  const { supabase, org } = await requireOrg();
+  const { data } = await supabase.from("subscriptions").select("status").eq("org_id", org.id).single();
+  return data?.status ?? null;
 }
