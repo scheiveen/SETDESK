@@ -3,6 +3,8 @@
 import { refresh } from "next/cache";
 import { requireOrg } from "@/lib/org";
 import { date, money, optStr, required, str } from "@/lib/form";
+import { parsePlanParts } from "@/lib/quote";
+import type { Json } from "@/lib/supabase/database.types";
 
 const PLANS = ["avista", "50_50", "30_70", "3x"] as const;
 
@@ -51,9 +53,19 @@ export async function removeQuoteItem(quoteId: string, itemId: string) {
 
 export async function saveQuoteTerms(quoteId: string, f: FormData) {
   const { supabase } = await editableQuote(quoteId);
-  const plan = str(f, "payment_plan") as (typeof PLANS)[number];
-  if (!PLANS.includes(plan)) throw new Error("Forma de pagamento inválida");
-  fail((await supabase.from("quotes").update({ discount_cents: money(f, "discount"), payment_plan: plan, valid_until: date(f, "valid_until"), notes: optStr(f, "notes") }).eq("id", quoteId)).error);
+  const choice = str(f, "payment_plan");
+  // forma personalizada: grava uma cópia no orçamento ("custom:<id>"); "keep" mantém a cópia atual
+  let plan: { payment_plan?: (typeof PLANS)[number]; custom_plan?: Json } = {};
+  if (choice === "keep") plan = {};
+  else if (choice.startsWith("custom:")) {
+    const { data: p } = await supabase.from("payment_plans").select("name, parts").eq("id", choice.slice(7)).single();
+    if (!p) throw new Error("Forma de pagamento não encontrada");
+    plan = { custom_plan: { name: p.name, parts: p.parts } };
+  } else {
+    if (!PLANS.includes(choice as (typeof PLANS)[number])) throw new Error("Forma de pagamento inválida");
+    plan = { payment_plan: choice as (typeof PLANS)[number], custom_plan: null };
+  }
+  fail((await supabase.from("quotes").update({ discount_cents: money(f, "discount"), ...plan, valid_until: date(f, "valid_until"), notes: optStr(f, "notes") }).eq("id", quoteId)).error);
   refresh();
 }
 
@@ -78,5 +90,26 @@ export async function saveCatalogItem(id: string | null, f: FormData) {
 export async function deleteCatalogItem(id: string) {
   const { supabase } = await requireOrg();
   fail((await supabase.from("catalog_items").delete().eq("id", id)).error);
+  refresh();
+}
+
+type S = { error?: string; ok?: string };
+
+export async function savePaymentPlan(_: S, f: FormData): Promise<S> {
+  const { supabase, org } = await requireOrg();
+  const name = str(f, "name").slice(0, 80);
+  if (!name) return { error: "Dê um nome para a forma de pagamento." };
+  const rows = f.getAll("pct").map((pct, i) => ({ pct: String(pct), label: String(f.getAll("label")[i] ?? ""), due: String(f.getAll("due")[i] ?? "0") }));
+  const parts = parsePlanParts(rows);
+  if (typeof parts === "string") return { error: parts };
+  const { error } = await supabase.from("payment_plans").insert({ org_id: org.id, name, parts });
+  if (error) return { error: "Não foi possível salvar." };
+  refresh();
+  return { ok: `"${name}" criada. Ela já aparece na escolha de pagamento dos orçamentos.` };
+}
+
+export async function deletePaymentPlan(id: string) {
+  const { supabase } = await requireOrg();
+  fail((await supabase.from("payment_plans").delete().eq("id", id)).error);
   refresh();
 }

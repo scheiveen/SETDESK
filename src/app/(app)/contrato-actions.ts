@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { requireOrg } from "@/lib/org";
 import { formatBRL } from "@/lib/format";
-import { PLAN_LABEL, quoteTotal } from "@/lib/quote";
+import { type CustomPlan, PLAN_LABEL, planSummary, quoteTotal } from "@/lib/quote";
 import { TEMPLATES, fillTemplate, type TemplateKey } from "@/lib/contract-templates";
 import { str } from "@/lib/form";
 
@@ -17,7 +17,7 @@ export async function createContract(projectId: string, f: FormData) {
   const { supabase, org } = await requireOrg();
   const [{ data: p }, { data: q }] = await Promise.all([
     supabase.from("projects").select("title, due_date, review_rounds_included, extra_round_price_cents, clients(name, document)").eq("id", projectId).single(),
-    supabase.from("quotes").select("discount_cents, payment_plan, quote_items(quantity, unit_price_cents)").eq("project_id", projectId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("quotes").select("discount_cents, payment_plan, custom_plan, quote_items(quantity, unit_price_cents)").eq("project_id", projectId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   if (!p) throw new Error("Projeto não encontrado");
   const t = TEMPLATES[key];
@@ -27,7 +27,7 @@ export async function createContract(projectId: string, f: FormData) {
     cliente_documento: p.clients?.document ?? "[CPF/CNPJ]",
     projeto: p.title,
     valor: q ? formatBRL(quoteTotal(q.quote_items, q.discount_cents)) : "[valor]",
-    pagamento: q ? PLAN_LABEL[q.payment_plan] : "[forma de pagamento]",
+    pagamento: q ? (q.custom_plan ? `${(q.custom_plan as CustomPlan).name} (${planSummary((q.custom_plan as CustomPlan).parts)})` : PLAN_LABEL[q.payment_plan]) : "[forma de pagamento]",
     entrega: p.due_date ? new Date(p.due_date + "T12:00:00").toLocaleDateString("pt-BR") : "[data de entrega]",
     rodadas: String(p.review_rounds_included),
     rodada_extra: formatBRL(p.extra_round_price_cents),

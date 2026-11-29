@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ExternalLink, Plus, Send, Trash2 } from "lucide-react";
 import { getProjectHead } from "@/lib/project";
 import { formatBRL } from "@/lib/format";
-import { PLAN_LABEL, QUOTE_STATUS, itemTotal, quoteTotal } from "@/lib/quote";
+import { type CustomPlan, PLAN_LABEL, QUOTE_STATUS, itemTotal, quoteTotal } from "@/lib/quote";
 import { Card, Empty, Field } from "@/components/page";
 import { CopyLink } from "@/components/copy-link";
 import { WhatsAppLink } from "@/components/whatsapp-link";
@@ -16,7 +16,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
   const [{ data: quote }, { data: catalog }] = await Promise.all([
     supabase
       .from("quotes")
-      .select("id, status, discount_cents, payment_plan, valid_until, notes, public_token, sent_at, approved_at, approved_by, quote_items(id, description, quantity, unit_price_cents, position)")
+      .select("id, status, discount_cents, payment_plan, custom_plan, valid_until, notes, public_token, sent_at, approved_at, approved_by, quote_items(id, description, quantity, unit_price_cents, position)")
       .eq("project_id", id)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -38,6 +38,8 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
   const total = quoteTotal(items, quote.discount_cents);
   const locked = quote.status === "aprovado";
   const draft = quote.status === "rascunho";
+  const custom = quote.custom_plan as CustomPlan | null;
+  const { data: plans } = await supabase.from("payment_plans").select("id, name").order("created_at");
   const path = `/o/${quote.public_token}`;
 
   return (
@@ -103,8 +105,10 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
           <form action={saveQuoteTerms.bind(null, quote.id)} className="flex flex-col gap-4 p-5">
             <fieldset disabled={locked} className="contents">
               <Field label="Pagamento">
-                <select name="payment_plan" defaultValue={quote.payment_plan} className="sd-field-input">
+                <select name="payment_plan" defaultValue={custom ? "keep" : quote.payment_plan} className="sd-field-input">
+                  {custom && <option value="keep">{custom.name}</option>}
                   {Object.entries(PLAN_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  {(plans ?? []).filter((p) => p.name !== custom?.name).map((p) => <option key={p.id} value={`custom:${p.id}`}>{p.name}</option>)}
                 </select>
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">

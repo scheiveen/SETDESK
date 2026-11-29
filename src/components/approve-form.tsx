@@ -13,7 +13,7 @@ export function ApproveForm({ action, label, withDocument = false, note }: {
   const [state, run, pending] = useActionState(action, {});
   return (
     <form action={run} className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-line bg-surface-raised p-5 print:hidden">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={`grid gap-3 ${withDocument ? "sm:grid-cols-2" : ""}`}>
         <label className="sd-field min-w-0"><span className="sd-field-label">Seu nome completo</span><input name="name" required autoComplete="name" className="sd-field-input" /></label>
         {withDocument && <label className="sd-field min-w-0"><span className="sd-field-label">CPF ou CNPJ</span><input name="document" required inputMode="numeric" className="sd-field-input" /></label>}
       </div>

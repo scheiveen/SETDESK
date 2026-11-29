@@ -621,6 +621,38 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_plans: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          org_id: string
+          parts: Json
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          org_id: string
+          parts: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          org_id?: string
+          parts?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_plans_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       people: {
         Row: {
           created_at: string
@@ -831,6 +863,7 @@ export type Database = {
           approved_at: string | null
           approved_by: string | null
           created_at: string
+          custom_plan: Json | null
           discount_cents: number
           id: string
           notes: string | null
@@ -846,6 +879,7 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           created_at?: string
+          custom_plan?: Json | null
           discount_cents?: number
           id?: string
           notes?: string | null
@@ -861,6 +895,7 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           created_at?: string
+          custom_plan?: Json | null
           discount_cents?: number
           id?: string
           notes?: string | null
