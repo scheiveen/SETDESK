@@ -10,7 +10,7 @@ import { signContract } from "./actions";
 
 export const metadata: Metadata = { title: "Contrato", robots: { index: false, follow: false } };
 
-type Contract = { title: string; body: string; signed_at: string | null; signed_by_name: string | null; signed_body_hash: string | null; org_name: string; project_title: string };
+type Contract = { title: string; body: string; signed_at: string | null; signed_by_name: string | null; signed_body_hash: string | null; org_name: string; org_logo: string | null; project_title: string };
 
 async function ContractView({ params }: { params: PageProps<"/c/[token]">["params"] }) {
   const { token } = await params;
@@ -19,7 +19,7 @@ async function ContractView({ params }: { params: PageProps<"/c/[token]">["param
   if (!data) notFound();
   const c = data as unknown as Contract;
   return (
-    <PublicShell org={c.org_name}>
+    <PublicShell org={c.org_name} logo={c.org_logo}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="label uppercase text-ink-muted">{c.project_title}</p>

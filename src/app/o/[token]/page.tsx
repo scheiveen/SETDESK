@@ -17,7 +17,7 @@ type Quote = {
   status: string; valid_until: string | null; discount_cents: number; payment_plan: keyof typeof PLAN_LABEL; notes: string | null;
   approved_at: string | null; approved_by: string | null; total_cents: number; client: string | null;
   project: { title: string; due_date: string | null; rounds: number; extra_round_cents: number };
-  org: { name: string; city: string | null; email: string | null; whatsapp: string | null };
+  org: { name: string; logo: string | null; city: string | null; email: string | null; whatsapp: string | null };
   items: { description: string; quantity: number; unit_price_cents: number }[];
 };
 
@@ -32,7 +32,7 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
   const expired = q.valid_until !== null && q.valid_until < todaySP();
 
   return (
-    <PublicShell org={q.org.name}>
+    <PublicShell org={q.org.name} logo={q.org.logo}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="label uppercase text-ink-muted">Orçamento{q.client ? ` · ${q.client}` : ""}</p>

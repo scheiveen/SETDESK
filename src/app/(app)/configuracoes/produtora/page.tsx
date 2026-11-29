@@ -8,7 +8,7 @@ import { removeLogo, saveLogo, saveProfile } from "../../config-actions";
 
 export default async function ProducerSettings() {
   const { supabase, org } = await requireOrg();
-  const { data: o } = await supabase.from("organizations").select("name, logo_url, slug, bio, city, whatsapp, instagram, public_email").eq("id", org.id).single();
+  const { data: o } = await supabase.from("organizations").select("name, logo_url, doc_logo_url, slug, bio, city, whatsapp, instagram, public_email").eq("id", org.id).single();
   if (!o) return null;
   return (
     <div className="flex flex-col gap-8">
@@ -29,6 +29,25 @@ export default async function ProducerSettings() {
         {o.logo_url && (
           <form action={removeLogo} className="border-t border-line p-5">
             <button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Remover logo</button>
+          </form>
+        )}
+        <div className="flex flex-wrap items-center gap-6 border-t border-line p-5">
+          <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[24px] border border-dashed border-line text-center small text-ink-muted">
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo do Supabase Storage */}
+            {o.doc_logo_url ?? o.logo_url ? <img src={(o.doc_logo_url ?? o.logo_url)!} alt="" className="size-full object-cover" /> : "Sem logo"}
+          </span>
+          <StateForm action={saveLogo} className="flex min-w-0 flex-1 flex-col gap-3">
+            <input type="hidden" name="target" value="docs" />
+            <Field label="Logo nos documentos" hint={o.doc_logo_url ? "Portfólio, orçamentos, contratos, briefings e entregas usam este logo." : "Portfólio, orçamentos, contratos, briefings e entregas usam o mesmo logo do menu. Se quiser outro só para eles, envie aqui."}>
+              <input name="logo" type="file" accept="image/jpeg,image/png,image/webp" required className="sd-field-input" />
+            </Field>
+            <button className="sd-btn sd-btn-secondary self-start">Usar outro nos documentos</button>
+          </StateForm>
+        </div>
+        {o.doc_logo_url && (
+          <form action={removeLogo} className="border-t border-line p-5">
+            <input type="hidden" name="target" value="docs" />
+            <button className="sd-btn sd-btn-ghost sd-btn-sm">Voltar a usar o logo do menu</button>
           </form>
         )}
       </Card>

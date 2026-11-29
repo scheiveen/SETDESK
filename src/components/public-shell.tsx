@@ -1,9 +1,13 @@
 // Moldura das páginas públicas (links enviados ao cliente).
-export function PublicShell({ org, children }: { org: string; children: React.ReactNode }) {
+export function PublicShell({ org, logo, children }: { org: string; logo?: string | null; children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="flex items-center justify-between border-b border-line px-6 py-4 print:border-0">
-        <p className="body-strong">{org}</p>
+        <div className="flex min-w-0 items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- logo da produtora (Supabase Storage) */}
+          {logo && <img src={logo} alt="" width={36} height={36} className="size-9 shrink-0 rounded-[10px] object-cover" />}
+          <p className="body-strong truncate">{org}</p>
+        </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
         <img src="/brand/setdesk-icone-app.svg" alt="" width={28} height={28} className="print:hidden" />
       </header>

@@ -7,7 +7,7 @@ import { detectSource } from "@/lib/video";
 import { StateForm } from "@/components/state-form";
 import { sendLead } from "./actions";
 
-type Portfolio = { name: string; bio: string | null; city: string | null; instagram: string | null; whatsapp: string | null; email: string | null; items: { title: string; client: string | null; year: number | null; video_url: string }[] };
+type Portfolio = { name: string; logo: string | null; bio: string | null; city: string | null; instagram: string | null; whatsapp: string | null; email: string | null; items: { title: string; client: string | null; year: number | null; video_url: string }[] };
 
 async function load(slug: string) {
   if (!/^[a-z0-9-]{3,40}$/.test(slug)) return null;
@@ -38,6 +38,8 @@ async function PortfolioView({ params }: { params: PageProps<"/p/[slug]">["param
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-6 py-12">
       <header className="flex flex-col gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element -- logo da produtora (Supabase Storage) */}
+        {p.logo && <img src={p.logo} alt="" width={72} height={72} className="size-18 rounded-[20px] object-cover" />}
         <h1 className="display">{p.name}</h1>
         {p.city && <p className="label uppercase text-ink-muted">{p.city}</p>}
         {p.bio && <p className="body-lg max-w-2xl whitespace-pre-line">{p.bio}</p>}

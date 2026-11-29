@@ -91,19 +91,20 @@ export async function saveLogo(_: S, f: FormData): Promise<S> {
   const ext = AVATAR_TYPES[file.type];
   if (!ext) return { error: "Use JPG, PNG ou WebP." };
   if (file.size > 2 * 1024 * 1024) return { error: "A imagem pode ter até 2 MB." };
-  const path = `${user.id}/org-${org.id}.${ext}`;
+  const docs = f.get("target") === "docs";
+  const path = `${user.id}/org-${org.id}${docs ? "-docs" : ""}.${ext}`;
   const { error } = await supabase.storage.from("avatars").upload(path, file, { upsert: true, contentType: file.type });
   if (error) return { error: "Não foi possível enviar o logo." };
   const url = `${supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
-  const { error: e2 } = await supabase.from("organizations").update({ logo_url: url }).eq("id", org.id);
+  const { error: e2 } = await supabase.from("organizations").update(docs ? { doc_logo_url: url } : { logo_url: url }).eq("id", org.id);
   if (e2) return { error: "Logo enviado, mas não foi possível salvar na produtora." };
   refresh();
   return { ok: "Logo atualizado." };
 }
 
-export async function removeLogo() {
+export async function removeLogo(f: FormData) {
   const { supabase, org } = await requireOrg();
-  await supabase.from("organizations").update({ logo_url: null }).eq("id", org.id);
+  await supabase.from("organizations").update(f.get("target") === "docs" ? { doc_logo_url: null } : { logo_url: null }).eq("id", org.id);
   refresh();
 }
 

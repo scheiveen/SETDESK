@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Entrega", robots: { index: false, fo
 
 type Delivery = {
   title: string; message: string | null; expires_at: string | null; expired: boolean; locked: boolean; pending_cents: number;
-  org_name: string; project_title: string; file_count: number;
+  org_name: string; org_logo: string | null; project_title: string; file_count: number;
   invoices: { description: string; amount_cents: number; invoice_url: string | null }[];
   files: { label: string; url: string }[];
 };
@@ -25,7 +25,7 @@ async function DeliveryView({ params }: { params: PageProps<"/e/[token]">["param
   const until = d.expires_at && new Date(d.expires_at + "T12:00:00").toLocaleDateString("pt-BR");
 
   return (
-    <PublicShell org={d.org_name}>
+    <PublicShell org={d.org_name} logo={d.org_logo}>
       <div>
         <p className="label uppercase text-ink-muted">{d.project_title}</p>
         <h1 className="title-1 mt-1">{d.title}</h1>

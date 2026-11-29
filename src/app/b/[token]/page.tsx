@@ -15,9 +15,9 @@ async function BriefingView({ params }: { params: PageProps<"/b/[token]">["param
   if (!UUID.test(token)) notFound();
   const { data } = await (await createClient()).rpc("get_briefing", { p_token: token });
   if (!data) notFound();
-  const b = data as unknown as { answers: Answers; submitted_at: string | null; org_name: string; project_title: string };
+  const b = data as unknown as { answers: Answers; submitted_at: string | null; org_name: string; org_logo: string | null; project_title: string };
   return (
-    <PublicShell org={b.org_name}>
+    <PublicShell org={b.org_name} logo={b.org_logo}>
       <div>
         <p className="label uppercase text-ink-muted">Briefing</p>
         <h1 className="title-1 mt-1">{b.project_title}</h1>

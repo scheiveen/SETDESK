@@ -582,6 +582,7 @@ export type Database = {
           calendar_token: string
           city: string | null
           created_at: string
+          doc_logo_url: string | null
           id: string
           instagram: string | null
           logo_url: string | null
@@ -595,6 +596,7 @@ export type Database = {
           calendar_token?: string
           city?: string | null
           created_at?: string
+          doc_logo_url?: string | null
           id?: string
           instagram?: string | null
           logo_url?: string | null
@@ -608,6 +610,7 @@ export type Database = {
           calendar_token?: string
           city?: string | null
           created_at?: string
+          doc_logo_url?: string | null
           id?: string
           instagram?: string | null
           logo_url?: string | null
