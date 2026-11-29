@@ -444,6 +444,8 @@ body { overscroll-behavior-y: none; }
 .lp-badge { position: absolute; top: -12px; right: 20px; padding: 6px 10px; border-radius: 999px; background: var(--sinal); color: var(--on-sinal); font: 600 10px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
 .lp-people { font: 800 28px/1.1 var(--font-sans) !important; font-stretch: 125%; color: var(--ink) !important; }
 .lp-price { font: 500 11px/1 var(--font-mono) !important; letter-spacing: .12em; text-transform: uppercase; color: var(--sinal-ink) !important; }
+.lp-price b { font: 700 24px/1.2 var(--font-mono); letter-spacing: 0; color: var(--ink); margin-right: 4px; }
+.lp-price small { display: block; margin-top: 8px; color: var(--ink-muted); }
 .lp-plan ul { list-style: none; margin: 6px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 8px; font: 400 14px/1.4 var(--font-sans); }
 .lp-plan li { display: flex; gap: 8px; align-items: center; } .lp-plan li svg { color: var(--croma-ink); flex: none; }
 .lp-faq { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }

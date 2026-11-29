@@ -6,6 +6,12 @@ import { LAUNCHED } from "@/lib/launch";
 import { signInWithGoogle } from "./actions";
 
 export default function LoginPage() {
+  return <AuthPage mode="entrar" />;
+}
+
+// Entrar e criar conta usam a mesma tela; "criar" só existe depois do lançamento.
+export function AuthPage({ mode }: { mode: "entrar" | "criar" }) {
+  const criar = mode === "criar";
   return (
     <main className="sd-split">
       <section data-theme="ilha" className="sd-split-art">
@@ -22,11 +28,13 @@ export default function LoginPage() {
       <section data-theme="papel" className="sd-split-pane">
         <div className="sd-split-top">
           {!LAUNCHED && <><span>Ainda não tem acesso?</span><Link href="/#lista" className="sd-split-pill">Lista de espera <ArrowRight size={16} /></Link></>}
+          {LAUNCHED && !criar && <><span>Ainda não tem conta?</span><Link href="/criar-conta" className="sd-split-pill">Criar conta <ArrowRight size={16} /></Link></>}
+          {LAUNCHED && criar && <><span>Já tem conta?</span><Link href="/login" className="sd-split-pill">Entrar <ArrowRight size={16} /></Link></>}
         </div>
         <div className="sd-split-form">
           <div>
-            <h2 className="text-[28px] font-bold leading-tight tracking-[-0.01em]">Entrar</h2>
-            <p className="mt-2 text-ink-muted">Escolha como prefere acessar sua conta.</p>
+            <h2 className="text-[28px] font-bold leading-tight tracking-[-0.01em]">{criar ? "Criar conta" : "Entrar"}</h2>
+            <p className="mt-2 text-ink-muted">{criar ? "14 dias grátis, com tudo liberado. Sem cartão de crédito." : "Escolha como prefere acessar sua conta."}</p>
           </div>
           {googleConfigured() && (
             <>
@@ -39,8 +47,8 @@ export default function LoginPage() {
               <div className="sd-split-or"><span>ou com seu e-mail</span></div>
             </>
           )}
-          <LoginForm />
-          <p className="small text-ink-muted">Ao entrar, você concorda com os <Link href="/termos" className="underline underline-offset-4">Termos</Link> e a <Link href="/privacidade" className="underline underline-offset-4">Política de privacidade</Link>.</p>
+          <LoginForm mode={mode} />
+          <p className="small text-ink-muted">Ao {criar ? "criar a conta" : "entrar"}, você concorda com os <Link href="/termos" className="underline underline-offset-4">Termos</Link> e a <Link href="/privacidade" className="underline underline-offset-4">Política de privacidade</Link>.</p>
         </div>
       </section>
     </main>

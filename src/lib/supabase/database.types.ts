@@ -1514,6 +1514,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      public_plans: {
+        Args: never
+        Returns: {
+          id: string
+          name: string
+          price_month_cents: number
+          price_year_cents: number
+          seats: number
+        }[]
+      }
       quote_total: { Args: { p_quote: string }; Returns: number }
       sign_contract: {
         Args: { p_document: string; p_name: string; p_token: string }

@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, X } from "lucide-react";
 import { WaitlistForm } from "@/components/waitlist-form";
+import { LAUNCHED } from "@/lib/launch";
+import { publicPlans } from "@/lib/public-plans";
+import { formatBRL } from "@/lib/format";
 import { Flap, LpFx } from "@/components/lp-fx";
 import { LpDemos } from "@/components/lp-demos";
 import "./lp.css";
@@ -12,6 +15,8 @@ export const metadata: Metadata = {
 };
 
 const LISTA = "#lista";
+// Antes do lançamento tudo leva à lista de espera; depois, ao cadastro com teste grátis (src/lib/launch.ts).
+const CTA = LAUNCHED ? { href: "/criar-conta", label: "Testar 14 dias grátis", short: "Começar grátis" } : { href: LISTA, label: "Entrar na lista de espera", short: "Lista de espera" };
 
 const PLACES = [
   { bg: "/lp/bg-mesa.webp", word: "No escritório." },
@@ -45,13 +50,14 @@ const AUDIENCE = [
 ];
 
 const PLANS = [
-  { n: "Solo", who: "Para quem faz tudo sozinho", people: "1 pessoa" },
-  { n: "Produtora", who: "Para o núcleo fixo pequeno", people: "Até 3 pessoas", hi: true },
-  { n: "Estúdio", who: "Para a produtora estruturada", people: "Até 10 pessoas" },
+  { id: "solo", n: "Solo", who: "Para quem faz tudo sozinho", people: "1 pessoa" },
+  { id: "produtora", n: "Produtora", who: "Para o núcleo fixo pequeno", people: "Até 3 pessoas", hi: true },
+  { id: "estudio", n: "Estúdio", who: "Para a produtora estruturada", people: "Até 10 pessoas" },
 ];
 const ALL_IN = ["Projetos e clientes ilimitados", "Equipe, equipamento e agenda", "Orçamento, contrato e entrega", "Cobrança com baixa automática", "Google Calendar e app no celular", "Freelas não contam como usuário"];
 
 const FAQ = [
+  ...(LAUNCHED ? [{ q: "Tem teste grátis?", a: "Sim. São 14 dias com tudo liberado e sem cartão de crédito. Depois, você escolhe o plano e paga por Pix ou cartão dentro do próprio SETDESK." }] : []),
   { q: "O que dá para gerenciar no SETDESK?", a: "Clientes, orçamentos, contratos, projetos por etapa, diárias com equipe e equipamento, agenda, entregas, cobranças, despesas e a margem de cada job. Também tem página de portfólio e publicação nas redes." },
   { q: "O cliente precisa criar conta?", a: "Não. Ele recebe um link para aprovar o orçamento, assinar o contrato, comentar o vídeo ou baixar a entrega." },
   { q: "Como funciona a cobrança?", a: "Você conecta a sua conta do Asaas e gera Pix, boleto ou cartão a partir do financeiro. Quando o cliente paga, a parcela é baixada sozinha." },
@@ -70,7 +76,8 @@ function Browser({ children, url = "setdesk.app" }: { children: React.ReactNode;
   );
 }
 
-export default function Landing() {
+export default async function Landing() {
+  const prices = LAUNCHED ? await publicPlans() : [];
   return (
     <div className="lp" data-theme="ilha">
       <LpFx />
@@ -84,7 +91,8 @@ export default function Landing() {
           <a href="#modulos">Módulos</a><a href="#para-quem">Para quem</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a>
         </nav>
         <div className="flex items-center gap-2">
-          <a href={LISTA} className="sd-btn sd-btn-primary sd-btn-sm">Lista de espera</a>
+          {LAUNCHED && <Link href="/login" className="sd-btn sd-btn-ghost sd-btn-sm">Entrar</Link>}
+          <a href={CTA.href} className="sd-btn sd-btn-primary sd-btn-sm">{CTA.short}</a>
         </div>
       </header>
 
@@ -99,7 +107,7 @@ export default function Landing() {
           <h1 data-reveal>Toda a produtora<br />no <Flap words={["controle.", "lucro.", "prazo.", "azul."]} /></h1>
           <p className="lp-lead" data-reveal>Orçamentos, projetos, diárias, equipe, equipamento, agenda, entregas e financeiro. O sistema de gestão de quem vive de vídeo, num lugar só.</p>
           <div className="lp-ctas" data-reveal>
-            <a href={LISTA} className="sd-btn sd-btn-primary">Entrar na lista de espera <ArrowRight size={18} /></a>
+            <a href={CTA.href} className="sd-btn sd-btn-primary">{CTA.label} <ArrowRight size={18} /></a>
             <a href="#modulos" className="sd-btn sd-btn-secondary">Ver por dentro</a>
           </div>
         </div>
@@ -202,9 +210,9 @@ export default function Landing() {
               <h3>{p.n}</h3>
               <p>{p.who}</p>
               <p className="lp-people">{p.people}</p>
-              <p className="lp-price">Preço de lançamento em breve</p>
+              <PlanPrice price={prices.find((x) => x.id === p.id)} />
               <ul>{ALL_IN.map((f) => <li key={f}><Check size={15} aria-hidden /> {f}</li>)}</ul>
-              <a href={LISTA} className={`sd-btn ${p.hi ? "sd-btn-primary" : "sd-btn-secondary"} justify-center`}>Entrar na lista de espera</a>
+              <a href={CTA.href} className={`sd-btn ${p.hi ? "sd-btn-primary" : "sd-btn-secondary"} justify-center`}>{CTA.label}</a>
             </article>
           ))}
         </div>
@@ -219,22 +227,38 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* LISTA DE ESPERA */}
+      {/* LISTA DE ESPERA (antes do lançamento) ou CADASTRO (depois) */}
       <section id="lista" className="sd-split lp-split" data-reveal>
         <div data-theme="ilha" className="sd-split-art">
-          <p className="lp-kicker">Lista de espera</p>
+          <p className="lp-kicker">{LAUNCHED ? "Teste grátis" : "Lista de espera"}</p>
           <div>
             <h2 className="sd-split-title">Chega de tocar a produtora<br /><em>no improviso.</em></h2>
-            <p className="sd-split-lead">O SETDESK está abrindo vagas aos poucos. Entre na lista e seja avisado primeiro.</p>
+            <p className="sd-split-lead">{LAUNCHED ? "Crie sua conta e use tudo por 14 dias. Sem cartão de crédito." : "O SETDESK está abrindo vagas aos poucos. Entre na lista e seja avisado primeiro."}</p>
           </div>
         </div>
         <div data-theme="papel" className="sd-split-pane">
           <div className="sd-split-form">
-            <div>
-              <h3 className="text-[28px] font-bold leading-tight tracking-[-0.01em]">Garanta sua vaga</h3>
-              <p className="mt-2 text-ink-muted">Leva 10 segundos. Avisamos por e-mail quando abrir.</p>
-            </div>
-            <WaitlistForm />
+            {LAUNCHED ? (
+              <>
+                <div>
+                  <h3 className="text-[28px] font-bold leading-tight tracking-[-0.01em]">Comece hoje</h3>
+                  <p className="mt-2 text-ink-muted">Em 1 minuto sua produtora está no ar.</p>
+                </div>
+                <ul className="flex flex-col gap-2">
+                  {["14 dias com tudo liberado", "Sem cartão de crédito", "Cancele quando quiser"].map((t) => <li key={t} className="flex items-center gap-2"><Check size={16} aria-hidden /> {t}</li>)}
+                </ul>
+                <Link href="/criar-conta" className="sd-btn sd-btn-primary h-14 justify-center text-base">Criar minha conta <ArrowRight size={18} /></Link>
+                <p className="small text-ink-muted">Já tem conta? <Link href="/login" className="underline underline-offset-4">Entrar</Link></p>
+              </>
+            ) : (
+              <>
+                <div>
+                  <h3 className="text-[28px] font-bold leading-tight tracking-[-0.01em]">Garanta sua vaga</h3>
+                  <p className="mt-2 text-ink-muted">Leva 10 segundos. Avisamos por e-mail quando abrir.</p>
+                </div>
+                <WaitlistForm />
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -247,5 +271,16 @@ export default function Landing() {
         <p>© 2026 SETDESK</p>
       </footer>
     </div>
+  );
+}
+
+// Preço do plano na página inicial: só aparece depois do lançamento (antes, o banco não libera os preços).
+function PlanPrice({ price }: { price?: { price_month_cents: number | null; price_year_cents: number | null } }) {
+  if (!price?.price_month_cents) return <p className="lp-price">Preço de lançamento em breve</p>;
+  return (
+    <p className="lp-price">
+      <b>{formatBRL(price.price_month_cents)}</b>/mês
+      {price.price_year_cents ? <small className="block">ou {formatBRL(price.price_year_cents)}/ano</small> : null}
+    </p>
   );
 }

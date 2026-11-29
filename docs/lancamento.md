@@ -1,0 +1,18 @@
+# Dia do lançamento
+
+Tudo já está pronto atrás de uma chave. Na ordem:
+
+1. **Asaas de produção**
+   - Ative a chave Pix na conta real do Asaas (sem ela o checkout não gera QR code).
+   - Copie a chave da API de produção e rode `sh .env.asaas.sh production`.
+   - Publique de novo e clique em **Admin → Assinaturas → Conectar webhook**.
+2. **Abrir os preços**: rodar `supabase/lancamento/abrir-precos.sql` no banco. Antes disso, visitantes não conseguem ler os preços.
+3. **Abrir o app**: em `src/lib/launch.ts`, trocar para `LAUNCHED = true` e enviar para a `main`.
+4. **Avisar a lista de espera**: Admin → Lista de espera → Copiar e-mails. Diga que quem criar a conta com **o mesmo e-mail** da lista ganha o preço de fundador (30% a menos enquanto a assinatura estiver ativa).
+
+## O que muda sozinho com `LAUNCHED = true`
+
+- **Página inicial**: botões "Começar grátis" e "Testar 14 dias grátis" no lugar da lista de espera, link "Entrar", preços nos planos (mensal e anual), pergunta "Tem teste grátis?" e bloco final "Comece hoje" no lugar do formulário da lista.
+- **/criar-conta**: cadastro com 14 dias grátis, sem cartão (antes do lançamento, volta para o login).
+- **/login**: "Ainda não tem conta? Criar conta".
+- **App**: qualquer pessoa entra (antes, só administradores); teste vencido ou pagamento atrasado bloqueia e leva para Assinatura.
