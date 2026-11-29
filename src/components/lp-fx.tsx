@@ -24,6 +24,18 @@ export function LpFx() {
         const n = Number(s.dataset.steps || 1);
         s.style.setProperty("--p", p.toFixed(4));
         s.dataset.step = String(Math.min(n - 1, Math.floor(p * n)));
+        // cenas contínuas: cada item sabe a sua distância (--d) do ponto atual da rolagem
+        if (s.dataset.continuous !== undefined) {
+          const x = p * (n - 1);
+          s.dataset.step = String(Math.round(x));
+          s.querySelectorAll<HTMLElement>("[data-i]").forEach((el) => {
+            const d = Number(el.dataset.i) - x;
+            el.style.setProperty("--d", d.toFixed(3));
+            el.style.setProperty("--ad", Math.abs(d).toFixed(3));
+          });
+        }
+        // demos: cada elemento acende quando a rolagem passa do seu ponto (data-at, 0 a 1)
+        s.querySelectorAll<HTMLElement>("[data-at]").forEach((el) => el.classList.toggle("on", p >= Number(el.dataset.at)));
       }
     };
     const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };

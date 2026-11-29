@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Check, X } from "lucide-react";
 import { WaitlistForm } from "@/components/waitlist-form";
 import { Flap, LpFx } from "@/components/lp-fx";
+import { LpDemos } from "@/components/lp-demos";
 import "./lp.css";
 
 export const metadata: Metadata = {
@@ -138,7 +139,7 @@ export default function Landing() {
       </section>
 
       {/* CENA: módulos */}
-      <section id="modulos" className="lp-mods" data-scene data-steps={MODULES.length} aria-label="Módulos">
+      <section id="modulos" className="lp-mods" data-scene data-continuous data-steps={MODULES.length} aria-label="Módulos">
         <div className="lp-sticky">
           <div className="lp-mods-glow" aria-hidden />
           <div className="lp-mods-grid">
@@ -164,12 +165,14 @@ export default function Landing() {
               </Browser>
             </div>
           </div>
-          <nav className="lp-mods-tabs" aria-label="Escolher módulo">
-            {MODULES.map((m, i) => <button key={m.short} type="button" data-goto-step={i} data-i={i} style={{ "--c": m.color } as React.CSSProperties}>{m.short}</button>)}
-          </nav>
+          <div className="lp-mods-tabs" aria-hidden>
+            {MODULES.map((m, i) => <span key={m.short} className="lp-tab" data-tab={i} style={{ "--c": m.color } as React.CSSProperties}>{m.short}</span>)}
+          </div>
           <div className="lp-rail" aria-hidden><span /></div>
         </div>
       </section>
+
+      <LpDemos />
 
       {/* PARA QUEM */}
       <section id="para-quem" className="lp-sec lp-who">
