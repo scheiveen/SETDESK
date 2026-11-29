@@ -51,7 +51,10 @@ async function Shell({ children }: { children: React.ReactNode }) {
       <aside data-theme="ilha" className="sd-side hidden lg:flex">
         <div className="px-2"><Logo /></div>
         <div className="sd-org">
-          <span className="sd-org-mark">{org.name[0]?.toUpperCase()}</span>
+          <span className="sd-org-mark">
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo pequeno do Supabase Storage */}
+            {org.logo_url ? <img src={org.logo_url} alt="" className="size-full object-cover" /> : org.name[0]?.toUpperCase()}
+          </span>
           <div className="min-w-0">
             <p className="truncate text-[13px] font-semibold">{org.name}</p>
             <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">Produtora</p>

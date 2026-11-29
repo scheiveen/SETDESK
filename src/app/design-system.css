@@ -308,7 +308,7 @@ html[data-theme="papel"] main { --accent-ink: var(--sinal-ink); }
 /* Menu lateral (desktop, sempre escuro) */
 .sd-side { position: sticky; top: 0; height: 100vh; width: 248px; flex: none; flex-direction: column; gap: 20px; padding: 22px 12px 16px; border-right: 1px solid var(--line); background: var(--surface); color: var(--ink); overflow-y: auto; }
 .sd-org { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--surface-raised); border: 1px solid var(--line); }
-.sd-org-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--sinal); color: var(--on-sinal); font: 800 13px/1 var(--font-sans); font-stretch: 125%; }
+.sd-org-mark { overflow: hidden; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--sinal); color: var(--on-sinal); font: 800 13px/1 var(--font-sans); font-stretch: 125%; }
 .sd-snav { position: relative; display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px; border-radius: 14px; color: var(--ink-muted); text-decoration: none; font: 500 14px/1 var(--font-sans); transition: background-color 160ms ease, color 160ms ease; }
 .sd-snav .sd-nav-label { flex: 1; font: inherit; letter-spacing: 0; text-transform: none; }
 .sd-snav:hover { color: var(--ink); background: var(--surface-raised); }

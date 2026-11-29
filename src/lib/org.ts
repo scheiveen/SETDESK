@@ -7,7 +7,7 @@ export async function requireOrg() {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/login");
-  const { data: org } = await supabase.from("organizations").select("id, name").order("created_at").limit(1).maybeSingle();
+  const { data: org } = await supabase.from("organizations").select("id, name, logo_url").order("created_at").limit(1).maybeSingle();
   if (!org) redirect("/onboarding");
   return { supabase, user: auth.user, org };
 }

@@ -584,6 +584,7 @@ export type Database = {
           created_at: string
           id: string
           instagram: string | null
+          logo_url: string | null
           name: string
           public_email: string | null
           slug: string | null
@@ -596,6 +597,7 @@ export type Database = {
           created_at?: string
           id?: string
           instagram?: string | null
+          logo_url?: string | null
           name: string
           public_email?: string | null
           slug?: string | null
@@ -608,6 +610,7 @@ export type Database = {
           created_at?: string
           id?: string
           instagram?: string | null
+          logo_url?: string | null
           name?: string
           public_email?: string | null
           slug?: string | null

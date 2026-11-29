@@ -4,15 +4,34 @@ import { requireOrg } from "@/lib/org";
 import { Card, Field, PageHeader } from "@/components/page";
 import { StateForm } from "@/components/state-form";
 import { CopyLink } from "@/components/copy-link";
-import { saveProfile } from "../../config-actions";
+import { removeLogo, saveLogo, saveProfile } from "../../config-actions";
 
 export default async function ProducerSettings() {
   const { supabase, org } = await requireOrg();
-  const { data: o } = await supabase.from("organizations").select("name, slug, bio, city, whatsapp, instagram, public_email").eq("id", org.id).single();
+  const { data: o } = await supabase.from("organizations").select("name, logo_url, slug, bio, city, whatsapp, instagram, public_email").eq("id", org.id).single();
   if (!o) return null;
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Produtora" crumbs={[{ href: "/configuracoes", label: "Configurações" }]} />
+      <Card title="Logo">
+        <div className="flex flex-wrap items-center gap-6 p-5">
+          <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[24px] bg-sinal text-4xl font-extrabold" style={{ color: "var(--on-sinal)" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo do Supabase Storage */}
+            {o.logo_url ? <img src={o.logo_url} alt="" className="size-full object-cover" /> : o.name[0]?.toUpperCase()}
+          </span>
+          <StateForm action={saveLogo} className="flex min-w-0 flex-1 flex-col gap-3">
+            <Field label="Novo logo" hint="JPG, PNG ou WebP, até 2 MB. Quadrado fica melhor. Aparece no menu lateral.">
+              <input name="logo" type="file" accept="image/jpeg,image/png,image/webp" required className="sd-field-input" />
+            </Field>
+            <button className="sd-btn sd-btn-primary self-start">Salvar logo</button>
+          </StateForm>
+        </div>
+        {o.logo_url && (
+          <form action={removeLogo} className="border-t border-line p-5">
+            <button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Remover logo</button>
+          </form>
+        )}
+      </Card>
       <Card title="Produtora">
         <StateForm action={saveProfile}>
           <div className="grid gap-4 sm:grid-cols-2">
