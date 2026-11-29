@@ -69,3 +69,15 @@ body {
 .sd-modal::backdrop { background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); }
 .sd-modal[open] { animation: sd-modal-in 180ms ease-out; }
 @keyframes sd-modal-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+
+/* assistente de preço (cara de IA) */
+.sd-ai { position: relative; border-radius: var(--radius-lg); background: radial-gradient(420px 200px at 0% 0%, color-mix(in srgb, var(--sinal) 12%, transparent), transparent 70%), var(--surface-raised); border: 1px solid transparent; background-clip: padding-box; box-shadow: var(--shadow-card); }
+.sd-ai::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: conic-gradient(from var(--ai-a, 0deg), var(--sinal), #8B5CF6, #22D3EE, var(--sinal)); animation: sd-ai-spin 6s linear infinite; }
+@property --ai-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes sd-ai-spin { to { --ai-a: 360deg; } }
+.sd-ai { isolation: isolate; }
+.sd-ai-orb { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px; color: #fff; background: linear-gradient(135deg, var(--sinal), #8B5CF6); box-shadow: 0 0 18px color-mix(in srgb, var(--sinal) 45%, transparent); }
+.sd-ai-msg { padding: 10px 14px; border-radius: 4px 16px 16px 16px; background: var(--surface-sunken, rgba(255,255,255,0.04)); font-size: 14px; line-height: 21px; }
+.sd-ai-caret { display: inline-block; width: 7px; height: 15px; margin-left: 2px; vertical-align: -2px; background: var(--sinal); animation: sd-ai-blink 0.8s steps(1) infinite; }
+@keyframes sd-ai-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sd-ai::before { animation: none; } }

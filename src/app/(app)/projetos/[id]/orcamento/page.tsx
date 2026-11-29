@@ -6,6 +6,8 @@ import { type CustomPlan, PLAN_LABEL, QUOTE_STATUS, itemTotal, quoteTotal } from
 import { Card, Empty, Field } from "@/components/page";
 import { CopyLink } from "@/components/copy-link";
 import { Modal } from "@/components/modal";
+import { PriceAssistant } from "@/components/price-assistant";
+import { KIND_LABEL } from "@/lib/stages";
 import { StateForm } from "@/components/state-form";
 import { PlanBuilder } from "@/components/plan-builder";
 import { WhatsAppLink } from "@/components/whatsapp-link";
@@ -42,7 +44,25 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
   const locked = quote.status === "aprovado";
   const draft = quote.status === "rascunho";
   const custom = quote.custom_plan as CustomPlan | null;
-  const { data: plans } = await supabase.from("payment_plans").select("id, name").order("created_at");
+  const [{ data: plans }, { data: days }, { data: expenses }, { data: past }] = await Promise.all([
+    supabase.from("payment_plans").select("id, name").order("created_at"),
+    supabase.from("shoot_days").select("shoot_crew(rate_cents), shoot_equipment(cost_cents)").eq("project_id", id),
+    supabase.from("transactions").select("amount_cents").eq("project_id", id).eq("kind", "despesa").neq("status", "cancelado"),
+    supabase.from("quotes").select("id, discount_cents, quote_items(quantity, unit_price_cents), projects!inner(kind)").eq("status", "aprovado").eq("projects.kind", project.kind).neq("id", quote.id),
+  ]);
+  const sumOf = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+  const pastTotals = (past ?? []).map((q) => quoteTotal(q.quote_items, q.discount_cents)).filter((v) => v > 0);
+  const assistant = {
+    costs: {
+      crew: sumOf((days ?? []).flatMap((d) => d.shoot_crew.map((c) => c.rate_cents))),
+      gear: sumOf((days ?? []).flatMap((d) => d.shoot_equipment.map((g) => g.cost_cents))),
+      expenses: sumOf((expenses ?? []).map((t) => t.amount_cents)),
+    },
+    days: days?.length ?? 0,
+    total,
+    kindLabel: KIND_LABEL[project.kind].toLowerCase(),
+    history: { n: pastTotals.length, avg: pastTotals.length ? Math.round(sumOf(pastTotals) / pastTotals.length) : 0, min: pastTotals.length ? Math.min(...pastTotals) : 0, max: Math.max(0, ...pastTotals) },
+  };
   const path = `/o/${quote.public_token}`;
 
   return (
@@ -104,6 +124,8 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
       </Card>
 
       <div className="flex flex-col gap-6">
+        {!locked && <PriceAssistant {...assistant} />}
+
         <Card title="Condições">
           <form action={saveQuoteTerms.bind(null, quote.id)} className="flex flex-col gap-4 p-5">
             <fieldset disabled={locked} className="contents">
