@@ -7,10 +7,14 @@ import { Modal } from "@/components/modal";
 import { timeAgo } from "@/lib/format";
 import { archiveLead, convertLead, saveClient } from "../cadastros-actions";
 
-export default async function ClientsPage() {
+const PAGE = 50;
+
+export default async function ClientsPage({ searchParams }: PageProps<"/clientes">) {
+  const { n } = await searchParams;
+  const limit = Math.min(Math.max(Number(n) || PAGE, PAGE), 1000);
   const { supabase } = await requireOrg();
-  const [{ data: clients }, { data: leads }] = await Promise.all([
-    supabase.from("clients").select("id, name, company, email, phone, projects(count)").order("name"),
+  const [{ data: clients, count }, { data: leads }] = await Promise.all([
+    supabase.from("clients").select("id, name, company, email, phone, projects(count)", { count: "exact" }).order("name").order("id").range(0, limit - 1),
     supabase.from("leads").select("id, name, email, phone, message, created_at").eq("handled", false).order("created_at", { ascending: false }),
   ]);
 
@@ -41,7 +45,7 @@ export default async function ClientsPage() {
         </Card>
       )}
 
-      <Card title={`Todos os clientes (${clients?.length ?? 0})`}>
+      <Card title={`Todos os clientes (${count ?? clients?.length ?? 0})`}>
         {clients?.length ? (
           clients.map((c) => (
             <Link key={c.id} href={`/clientes/${c.id}`} className="sd-row flex items-center gap-4 border-b border-line px-5 py-4 last:border-b-0 hover:bg-surface-sunken/40">
@@ -55,6 +59,11 @@ export default async function ClientsPage() {
           ))
         ) : (
           <Empty title="Nenhum cliente ainda" />
+        )}
+        {!!count && count > limit && (
+          <div className="p-4 text-center">
+            <Link href={`/clientes?n=${limit + PAGE}`} scroll={false} className="sd-btn sd-btn-secondary sd-btn-sm">Mostrar mais ({count - limit} restantes)</Link>
+          </div>
         )}
       </Card>
     </div>
