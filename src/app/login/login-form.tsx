@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { LAUNCHED } from "@/lib/launch";
 import { signIn, signUp, type AuthState } from "./actions";
 
 export function LoginForm() {
@@ -24,9 +25,11 @@ export function LoginForm() {
       <button formAction={signInAction} disabled={pending} className="sd-btn sd-btn-primary mt-2 justify-center">
         Entrar
       </button>
-      <button formAction={signUpAction} disabled={pending} className="sd-btn sd-btn-secondary justify-center">
-        Criar conta
-      </button>
+      {LAUNCHED && (
+        <button formAction={signUpAction} disabled={pending} className="sd-btn sd-btn-secondary justify-center">
+          Criar conta
+        </button>
+      )}
     </form>
   );
 }

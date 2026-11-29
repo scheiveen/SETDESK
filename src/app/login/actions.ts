@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { LAUNCHED } from "@/lib/launch";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; message?: string };
@@ -23,6 +24,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
 }
 
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
+  if (!LAUNCHED) return { error: "O SETDESK ainda não abriu cadastros. Entre na lista de espera na página inicial." };
   const creds = readCredentials(form);
   if (!creds) return { error: "Informe e-mail e senha (mínimo 6 caracteres)." };
   const origin = (await headers()).get("origin");

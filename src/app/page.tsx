@@ -84,7 +84,6 @@ export default function Landing() {
           <a href="#modulos">Módulos</a><a href="#para-quem">Para quem</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a>
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/login" className="sd-btn sd-btn-ghost sd-btn-sm">Entrar</Link>
           <a href={LISTA} className="sd-btn sd-btn-primary sd-btn-sm">Lista de espera</a>
         </div>
       </header>
@@ -232,7 +231,7 @@ export default function Landing() {
         {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
         <img src="/brand/setdesk-logo-horizontal-negativo.svg" alt="SETDESK" width={110} height={14} />
         <p>Do briefing à entrega, tudo no set.</p>
-        <nav className="flex gap-5"><Link href="/privacidade">Privacidade</Link><Link href="/termos">Termos</Link><Link href="/login">Entrar</Link></nav>
+        <nav className="flex gap-5"><Link href="/privacidade">Privacidade</Link><Link href="/termos">Termos</Link></nav>
         <p>© 2026 SETDESK</p>
       </footer>
     </div>
