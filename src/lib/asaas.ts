@@ -11,7 +11,8 @@ export async function asaas<T>(env: AsaasEnv, apiKey: string, path: string, body
     headers: { access_token: apiKey, "Content-Type": "application/json", "User-Agent": "SetDesk" },
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
-  });
+    signal: AbortSignal.timeout(10_000), // Asaas travado não pode travar a tela
+  }).catch((e) => { throw new Error(e?.name === "TimeoutError" ? "O Asaas não respondeu a tempo. Tente de novo." : "Não foi possível falar com o Asaas."); });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = (json as { errors?: { description: string }[] }).errors?.map((e) => e.description).join("; ");

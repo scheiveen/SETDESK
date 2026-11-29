@@ -9,7 +9,8 @@ export async function zernio<T>(apiKey: string, path: string, init?: { method?: 
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", ...(init?.body ? { "Idempotency-Key": crypto.randomUUID() } : {}) },
     body: init?.body ? JSON.stringify(init.body) : undefined,
     cache: "no-store",
-  });
+    signal: AbortSignal.timeout(15_000), // publicar em várias redes pode demorar um pouco mais
+  }).catch((e) => { throw new Error(e?.name === "TimeoutError" ? "O Zernio não respondeu a tempo. Tente de novo." : "Não foi possível falar com o Zernio."); });
   const json = await res.json().catch(() => ({}));
   // 207 = publicação imediata com falha em alguma rede: também é erro para quem postou
   if (!res.ok || res.status === 207) {

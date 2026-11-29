@@ -29,11 +29,15 @@ export function authUrl(origin: string, state: string) {
   return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
 }
 
+// Google lento não pode travar a Agenda: cada chamada desiste em 8 s.
+const TIMEOUT = 8_000;
+
 async function token(body: Record<string, string>) {
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ client_id: process.env.GOOGLE_CLIENT_ID!, client_secret: process.env.GOOGLE_CLIENT_SECRET!, ...body }),
+    signal: AbortSignal.timeout(TIMEOUT),
   });
   if (!r.ok) throw new Error(`google token ${r.status}`);
   return (await r.json()) as { access_token: string; refresh_token?: string; id_token?: string };
@@ -45,7 +49,7 @@ export const exchangeCode = (code: string, origin: string) =>
 const accessFrom = async (refresh: string) => (await token({ grant_type: "refresh_token", refresh_token: refresh })).access_token;
 
 export async function googleEmail(access: string) {
-  const r = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: `Bearer ${access}` } });
+  const r = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: `Bearer ${access}` }, signal: AbortSignal.timeout(TIMEOUT) });
   return r.ok ? ((await r.json()) as { email?: string }).email ?? null : null;
 }
 
@@ -54,11 +58,12 @@ async function gcal(access: string, method: string, path: string, body?: unknown
     method,
     headers: { Authorization: `Bearer ${access}`, ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(TIMEOUT),
   });
 }
 
 export async function revoke(refresh: string) {
-  await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(refresh)}`, { method: "POST" }).catch(() => {});
+  await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(refresh)}`, { method: "POST", signal: AbortSignal.timeout(TIMEOUT) }).catch(() => {});
 }
 
 // Envia diárias e prazos para a agenda e apaga os eventos do SETDESK que não existem mais.
@@ -119,8 +124,8 @@ export async function listGoogleEvents(supabase: Supa, from: string, to: string)
   const c = await connection(supabase).catch(() => null);
   if (!c) return null;
   const q = new URLSearchParams({ timeMin: `${from}T00:00:00-03:00`, timeMax: `${to}T23:59:59-03:00`, singleEvents: "true", orderBy: "startTime", maxResults: "2500", timeZone: TZ });
-  const r = await gcal(c.access, "GET", `/calendars/${c.cal}/events?${q}`);
-  if (!r.ok) return null;
+  const r = await gcal(c.access, "GET", `/calendars/${c.cal}/events?${q}`).catch(() => null); // fora do ar ou lento: Agenda abre sem o Google
+  if (!r?.ok) return null;
   type Raw = { id: string; summary?: string; location?: string; description?: string; htmlLink?: string; start: { date?: string; dateTime?: string }; end: { date?: string; dateTime?: string }; extendedProperties?: { private?: Record<string, string> } };
   const { items = [] } = (await r.json()) as { items?: Raw[] };
   return items.map((e) => ({
