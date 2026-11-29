@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Send } from "lucide-react";
 import { Card, Field, Row } from "@/components/page";
 import { StateForm } from "@/components/state-form";
+import { MediaUpload } from "@/components/media-upload";
 import { accountLabel, listAccounts, listPosts, PLATFORM_LABEL, POST_STATUS } from "@/lib/zernio";
 import { publishPost } from "@/app/(app)/social-actions";
 
@@ -32,9 +33,9 @@ export async function SocialPanel({ apiKey }: { apiKey: string | null }) {
               ))}
             </fieldset>
             <Field label="Texto"><textarea name="content" rows={4} className="sd-field-input h-auto py-3" placeholder="Legenda do post" /></Field>
-            <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
-              <Field label="Mídia (link direto do arquivo)" hint="https:// apontando para o .mp4 ou .jpg. Instagram e TikTok exigem mídia."><input name="media_url" type="url" className="sd-field-input" /></Field>
-              <Field label="Agendar para" hint="Vazio = publicar agora"><input name="when" type="datetime-local" className="sd-field-input" /></Field>
+            <div className="grid gap-4 md:grid-cols-[2fr_1fr] md:items-start">
+              <MediaUpload />
+              <Field label="Agendar para" hint="Vazio = publicar agora. Instagram e TikTok exigem mídia."><input name="when" type="datetime-local" className="sd-field-input" /></Field>
             </div>
             <button className="sd-btn sd-btn-primary self-start"><Send size={16} /> Publicar</button>
           </StateForm>

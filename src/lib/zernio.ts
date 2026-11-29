@@ -37,3 +37,11 @@ export const POST_STATUS: Record<string, string> = {
   draft: "Rascunho", pending_approval: "Aguardando aprovação", scheduled: "Agendado", publishing: "Publicando",
   published: "Publicado", partial: "Publicado em parte", failed: "Falhou", cancelled: "Cancelado",
 };
+
+// Mídia vai direto para o armazenamento do Zernio (presign): nada fica no nosso banco nem passa pela Vercel.
+export const MEDIA_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/quicktime", "video/webm", "video/x-m4v", "video/mpeg", "video/x-msvideo", "application/pdf"];
+export const MEDIA_MAX = 5 * 1024 ** 3; // limite do Zernio: 5 GB
+
+export type Presigned = { uploadUrl: string; publicUrl: string };
+export const presignMedia = (key: string, filename: string, contentType: string, size: number) =>
+  zernio<Presigned>(key, "/media/presign", { body: { filename, contentType, size } });
