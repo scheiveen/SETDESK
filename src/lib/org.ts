@@ -1,18 +1,23 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LAUNCHED } from "@/lib/launch";
 
 // Usuário logado + organização dele. Redireciona para login/onboarding quando falta algum.
 // shortcut: usa a primeira organização do usuário; trocar de organização fica para quando houver mais de uma.
-export async function requireOrg() {
+// cache(): layout e página da mesma requisição compartilham o resultado (sem repetir as idas ao banco).
+export const requireOrg = cache(async () => {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/login");
-  await requireLaunchAccess(supabase);
-  const { data: org } = await supabase.from("organizations").select("id, name, logo_url").order("created_at").limit(1).maybeSingle();
+  // permissão e produtora em paralelo
+  const [, { data: org }] = await Promise.all([
+    requireLaunchAccess(supabase),
+    supabase.from("organizations").select("id, name, logo_url").order("created_at").limit(1).maybeSingle(),
+  ]);
   if (!org) redirect("/onboarding");
   return { supabase, user: auth.user, org };
-}
+});
 
 
 export async function requireLaunchAccess(supabase: Awaited<ReturnType<typeof createClient>>) {
