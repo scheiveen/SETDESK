@@ -42,7 +42,7 @@ export function Card({ title, aside, children, className = "" }: {
   return (
     <section className={`rounded-[var(--radius-md)] border border-line bg-surface-raised ${className}`}>
       {title && (
-        <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
           <h2 className="sd-panel-title">{title}</h2>
           {aside}
         </header>
@@ -72,7 +72,7 @@ export function Field({ label, hint, className = "", children }: { label: string
 }
 
 export function Row({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`flex items-center gap-4 border-b border-line px-5 py-4 last:border-b-0 ${className}`}>{children}</div>;
+  return <div className={`sd-row flex items-center gap-4 border-b border-line px-5 py-4 last:border-b-0 ${className}`}>{children}</div>;
 }
 
 export function Stat({ label, value, tone }: { label: string; value: string; tone?: "ok" | "warn" | "bad" }) {

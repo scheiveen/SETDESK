@@ -74,8 +74,8 @@ export default async function FinancePage({ searchParams }: PageProps<"/financei
           {perProject.length ? perProject.sort((a, b) => a.money.margem - b.money.margem).map((p) => (
             <Row key={p.id}>
               <Link href={`/projetos/${p.id}/financeiro`} className="min-w-0 flex-1 hover:underline"><span className="body-strong">{p.title}</span></Link>
-              <span className="w-28 text-right font-mono text-sm text-ink-muted">{formatBRL(p.money.receita)}</span>
-              <span className={`w-28 text-right font-mono ${p.money.margem < 0 ? "text-erro-ink" : ""}`}>{formatBRL(p.money.margem)}</span>
+              <span className="min-w-28 whitespace-nowrap text-right font-mono text-sm text-ink-muted">{formatBRL(p.money.receita)}</span>
+              <span className={`min-w-28 whitespace-nowrap text-right font-mono ${p.money.margem < 0 ? "text-erro-ink" : ""}`}>{formatBRL(p.money.margem)}</span>
               <span className={`w-12 text-right font-mono text-sm ${p.money.margem < 0 ? "text-erro-ink" : "text-croma-ink"}`}>{p.money.margemPct ?? "—"}%</span>
             </Row>
           )) : <Empty title="Sem dados ainda">A margem aparece quando houver receita ou custo lançado.</Empty>}

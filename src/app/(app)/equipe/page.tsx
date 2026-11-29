@@ -44,7 +44,7 @@ export default async function TeamPage() {
             <EditRow
               key={p.id}
               summary={
-                <div className="flex items-center gap-3">
+                <div className="sd-row flex items-center gap-3">
                   <Avatar name={p.name} size={32} />
                   <div className="min-w-0 flex-1">
                     <p className="body-strong">{p.name} {p.is_core && <span className="sd-tag ml-2">Núcleo</span>}</p>

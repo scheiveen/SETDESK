@@ -47,7 +47,7 @@ export default async function ShootDaysTab({ params }: PageProps<"/projetos/[id]
       </Card>
       <Card title="Nova diária">
         <form action={createShootDay.bind(null, id)} className="flex flex-col gap-4 p-5">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Data"><input name="date" type="date" required className="sd-field-input [color-scheme:dark]" /></Field>
             <Field label="Nome"><input name="title" placeholder="Externas — Minhocão" className="sd-field-input" /></Field>
             <Field label="Call"><input name="call_time" type="time" className="sd-field-input [color-scheme:dark]" /></Field>

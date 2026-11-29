@@ -44,7 +44,8 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <Card title="Itens" aside={<span className={`sd-tag ${locked ? "sd-tag-aprovado" : quote.status === "enviado" ? "sd-tag-revisao" : ""}`}>{QUOTE_STATUS[quote.status]}</span>}>
         {items.length ? (
-          <table className="w-full">
+          <div className="overflow-x-auto">
+          <table className="w-full [&_td.font-mono]:whitespace-nowrap">
             <thead className="label uppercase text-ink-muted">
               <tr className="border-b border-line"><th className="px-5 py-3 text-left">Item</th><th className="px-2 text-right">Qtd</th><th className="px-2 text-right">Unitário</th><th className="px-5 text-right">Total</th>{!locked && <th />}</tr>
             </thead>
@@ -68,6 +69,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
               <tr><td colSpan={3} className="px-5 py-4 text-right body-strong">Total</td><td className="px-5 py-4 text-right font-mono text-xl">{formatBRL(total)}</td></tr>
             </tfoot>
           </table>
+          </div>
         ) : (
           <Empty title="Nenhum item">Adicione do seu catálogo ou um item avulso.</Empty>
         )}
@@ -105,7 +107,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
                   {Object.entries(PLAN_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
               </Field>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Desconto (R$)"><input name="discount" inputMode="decimal" defaultValue={reais(quote.discount_cents)} placeholder="0,00" className="sd-field-input" /></Field>
                 <Field label="Válido até"><input name="valid_until" type="date" defaultValue={quote.valid_until ?? ""} className="sd-field-input [color-scheme:dark]" /></Field>
               </div>

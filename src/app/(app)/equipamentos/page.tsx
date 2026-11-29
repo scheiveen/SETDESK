@@ -48,7 +48,7 @@ export default async function EquipmentPage() {
                   <span className="body-strong flex-1">{e.name}</span>
                   {e.category && <span className="small text-ink-muted">{e.category}</span>}
                   <span className={`sd-tag ${e.owned ? "" : "sd-tag-revisao"}`}>{e.owned ? "Próprio" : "Alugado"}</span>
-                  <span className="w-28 text-right font-mono text-sm">{e.daily_cost_cents ? formatBRL(e.daily_cost_cents) : "—"}</span>
+                  <span className="min-w-28 whitespace-nowrap text-right font-mono text-sm">{e.daily_cost_cents ? formatBRL(e.daily_cost_cents) : "—"}</span>
                 </div>
               }
               editForm={

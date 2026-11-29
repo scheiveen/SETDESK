@@ -45,3 +45,21 @@ body {
   :root { --surface: #fff; --surface-raised: #fff; --surface-sunken: #f4f0e8; --ink: #14120f; --ink-muted: #5c574e; --line: #ddd7cb; }
   @page { margin: 16mm; }
 }
+
+/* Linhas de lista (todas as larguras): o texto nunca fica espremido; quando falta espaço,
+   valores, etiquetas e botões descem para a linha de baixo. Fora de camada de propósito. */
+.sd-row { flex-wrap: wrap; row-gap: 10px; }
+.sd-row > :has(.body-strong), .sd-row > .body-strong { flex: 1 1 min(60%, 18rem); min-width: 0; }
+
+/* Celular: regras fora de camada de propósito, para vencer utilitários como flex-[2] e w-*. */
+@media (max-width: 639px) {
+  /* formulários em linha viram um campo por linha (exceto campos curtos, flex-none) */
+  form.flex-wrap > .sd-field:not(.flex-none) { flex: 1 1 100%; }
+  /* etapas do projeto: nomes menores, quebrando no hífen */
+  .sd-pipe { grid-auto-columns: minmax(0, 1fr); }
+  .sd-pipe-name { font-size: 9px; letter-spacing: 0.03em; }
+  /* barra flutuante ocupa a largura da tela, itens iguais */
+  .sd-dock { width: calc(100vw - 16px); max-width: 420px; justify-content: space-between; }
+  .sd-dock .sd-nav { flex: 1 1 0; width: auto; min-width: 0; }
+  .sd-nav-label { font-size: 8.5px; letter-spacing: 0.04em; }
+}

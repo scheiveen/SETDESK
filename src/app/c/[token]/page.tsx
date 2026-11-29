@@ -31,7 +31,7 @@ async function ContractView({ params }: { params: PageProps<"/c/[token]">["param
       {c.signed_at ? (
         <p className="rounded-[var(--radius-md)] bg-croma-soft px-5 py-4 text-croma-ink">
           Assinado eletronicamente por {c.signed_by_name} em {new Date(c.signed_at).toLocaleString("pt-BR")}.<br />
-          <span className="font-mono text-xs">SHA-256: {c.signed_body_hash}</span>
+          <span className="font-mono text-xs break-all">SHA-256: {c.signed_body_hash}</span>
         </p>
       ) : (
         <ApproveForm action={signContract.bind(null, token)} label="Assinar contrato" withDocument note="Ao assinar, registramos seu nome, documento, data e hora e um código do texto assinado." />

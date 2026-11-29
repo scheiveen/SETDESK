@@ -81,7 +81,7 @@ export function NavList({ reviews, variant }: { reviews: number; variant: "side"
   const more = all.filter((i) => !main.includes(i));
   const moreActive = more.some((i) => isActive(i.href));
   return (
-    <nav aria-label="Principal" className="sd-dock" data-theme="ilha">
+    <nav aria-label="Principal" className="sd-dock">
       {main.slice(0, 2).map(link)}
       {create}
       {main.slice(2).map(link)}

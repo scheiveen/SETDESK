@@ -88,7 +88,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
             )}
           </div>
           <form action={addScheduleItem.bind(null, day.id)} className="flex flex-wrap items-end gap-3 border-t border-line p-5 print:hidden">
-            <Field label="Hora" className="w-28 flex-none"><input name="time" type="time" required className="sd-field-input [color-scheme:dark]" /></Field>
+            <Field label="Hora" className="w-28 min-w-0 flex-none"><input name="time" type="time" required className="sd-field-input [color-scheme:dark]" /></Field>
             <Field label="O quê" className="flex-[2]"><input name="title" required placeholder="Cena 3 — banda no palco" className="sd-field-input" /></Field>
             <Field label="Detalhe" className="flex-[2]"><input name="details" placeholder="Plano geral + travelling" className="sd-field-input" /></Field>
             <button className="sd-btn sd-btn-secondary"><Plus size={16} /> Adicionar</button>
@@ -116,7 +116,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
                 <Field label="Pessoa" className="flex-[2]">
                   <select name="person_id" className="sd-field-input">{people.filter((p) => !inCrew.has(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}{p.role ? ` · ${p.role}` : ""}</option>)}</select>
                 </Field>
-                <Field label="Diária (R$)" className="w-28 flex-none"><input name="rate" inputMode="decimal" placeholder="padrão" className="sd-field-input" /></Field>
+                <Field label="Diária (R$)" className="w-28 min-w-0 flex-none"><input name="rate" inputMode="decimal" placeholder="padrão" className="sd-field-input" /></Field>
                 <button className="sd-btn sd-btn-secondary"><Plus size={16} /></button>
               </form>
             ) : (
@@ -138,7 +138,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
                 <Field label="Equipamento" className="flex-[2]">
                   <select name="equipment_id" className="sd-field-input">{gear.filter((g) => !inGear.has(g.id)).map((g) => <option key={g.id} value={g.id}>{g.name}{g.owned ? "" : " (alugado)"}</option>)}</select>
                 </Field>
-                <Field label="Custo (R$)" className="w-28 flex-none"><input name="cost" inputMode="decimal" placeholder="padrão" className="sd-field-input" /></Field>
+                <Field label="Custo (R$)" className="w-28 min-w-0 flex-none"><input name="cost" inputMode="decimal" placeholder="padrão" className="sd-field-input" /></Field>
                 <button className="sd-btn sd-btn-secondary"><Plus size={16} /></button>
               </form>
             ) : (
@@ -156,7 +156,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
 
           <Card title="Dados da diária" className="print:hidden">
             <form action={updateShootDay.bind(null, day.id)} className="flex flex-col gap-4 p-5">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Data"><input name="date" type="date" required defaultValue={day.date} className="sd-field-input [color-scheme:dark]" /></Field>
                 <Field label="Nome"><input name="title" defaultValue={day.title ?? ""} className="sd-field-input" /></Field>
                 <Field label="Call"><input name="call_time" type="time" defaultValue={hm(day.call_time)} className="sd-field-input [color-scheme:dark]" /></Field>
