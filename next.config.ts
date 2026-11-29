@@ -6,7 +6,11 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: process.env.DEV_ORIGINS?.split(",").filter(Boolean),
   // service worker sempre fresco (senão o celular pode ficar preso numa versão velha)
   async headers() {
-    return [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] }];
+    return [
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
+      // imagens da landing e da marca: sem hash no nome, então 1 dia de cache + 1 semana servindo a cópia enquanto revalida
+      ...["/lp/:path*", "/brand/:path*", "/pwa/:path*"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] })),
+    ];
   },
   cacheComponents: true,
   // foto de perfil vai por server action (até 2 MB + cabeçalhos do multipart)
