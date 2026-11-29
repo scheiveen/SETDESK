@@ -220,11 +220,23 @@ export default function Landing() {
       </section>
 
       {/* LISTA DE ESPERA */}
-      <section id="lista" className="lp-final" data-reveal>
-        <p className="lp-kicker">Lista de espera</p>
-        <h2>Chega de tocar a produtora<br />no improviso.</h2>
-        <p className="lp-lead">O SETDESK está abrindo vagas aos poucos. Entre na lista e seja avisado primeiro.</p>
-        <WaitlistForm />
+      <section id="lista" className="sd-split lp-split" data-reveal>
+        <div data-theme="ilha" className="sd-split-art">
+          <p className="lp-kicker">Lista de espera</p>
+          <div>
+            <h2 className="sd-split-title">Chega de tocar a produtora<br /><em>no improviso.</em></h2>
+            <p className="sd-split-lead">O SETDESK está abrindo vagas aos poucos. Entre na lista e seja avisado primeiro.</p>
+          </div>
+        </div>
+        <div data-theme="papel" className="sd-split-pane">
+          <div className="sd-split-form">
+            <div>
+              <h3 className="text-[28px] font-bold leading-tight tracking-[-0.01em]">Garanta sua vaga</h3>
+              <p className="mt-2 text-ink-muted">Leva 10 segundos. Avisamos por e-mail quando abrir.</p>
+            </div>
+            <WaitlistForm />
+          </div>
+        </div>
       </section>
 
       <footer className="lp-foot">
