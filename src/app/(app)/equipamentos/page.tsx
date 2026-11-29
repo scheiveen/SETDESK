@@ -2,11 +2,11 @@ import { Plus } from "lucide-react";
 import { requireOrg } from "@/lib/org";
 import { Card, Empty, Field, PageHeader } from "@/components/page";
 import { EditRow } from "@/components/edit-row";
+import { DailyRate } from "@/components/daily-rate";
 import { formatBRL } from "@/lib/format";
 import { deleteEquipment, saveEquipment } from "../cadastros-actions";
 
-type E = { name?: string; category?: string | null; owned?: boolean; daily_cost_cents?: number; notes?: string | null };
-const reais = (c?: number) => (c ? (c / 100).toFixed(2).replace(".", ",") : "");
+type E = { name?: string; category?: string | null; owned?: boolean; daily_cost_cents?: number; replacement_cents?: number | null; rate_tier?: string | null; notes?: string | null };
 
 function EquipmentFields({ e = {} }: { e?: E }) {
   return (
@@ -19,15 +19,15 @@ function EquipmentFields({ e = {} }: { e?: E }) {
           <option value="alugado">Alugado</option>
         </select>
       </Field>
-      <Field label="Custo por diária (R$)" hint="Aluguel; entra no custo do projeto."><input name="daily_cost" inputMode="decimal" placeholder="0,00" defaultValue={reais(e.daily_cost_cents)} className="sd-field-input" /></Field>
-      <Field label="Observações" className="sm:col-span-3"><input name="notes" defaultValue={e.notes ?? ""} className="sd-field-input" /></Field>
+      <DailyRate replacement={e.replacement_cents} tier={e.rate_tier} daily={e.daily_cost_cents} />
+      <Field label="Observações" className="sm:col-span-4"><input name="notes" defaultValue={e.notes ?? ""} className="sd-field-input" /></Field>
     </div>
   );
 }
 
 export default async function EquipmentPage() {
   const { supabase } = await requireOrg();
-  const { data: items } = await supabase.from("equipment").select("id, name, category, owned, daily_cost_cents, notes").order("category").order("name");
+  const { data: items } = await supabase.from("equipment").select("id, name, category, owned, daily_cost_cents, replacement_cents, rate_tier, notes").order("category").order("name");
 
   return (
     <div className="flex flex-col gap-8">

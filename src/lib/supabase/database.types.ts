@@ -425,6 +425,8 @@ export type Database = {
           notes: string | null
           org_id: string
           owned: boolean
+          rate_tier: string | null
+          replacement_cents: number | null
         }
         Insert: {
           category?: string | null
@@ -435,6 +437,8 @@ export type Database = {
           notes?: string | null
           org_id: string
           owned?: boolean
+          rate_tier?: string | null
+          replacement_cents?: number | null
         }
         Update: {
           category?: string | null
@@ -445,6 +449,8 @@ export type Database = {
           notes?: string | null
           org_id?: string
           owned?: boolean
+          rate_tier?: string | null
+          replacement_cents?: number | null
         }
         Relationships: [
           {

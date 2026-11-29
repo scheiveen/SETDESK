@@ -1,5 +1,6 @@
 "use server";
 
+import { isTier } from "@/lib/rental";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { requireOrg } from "@/lib/org";
@@ -77,6 +78,7 @@ export async function saveEquipment(id: string | null, f: FormData) {
   const row = {
     name: required(f, "name"), category: optStr(f, "category"), owned: str(f, "owned") !== "alugado",
     daily_cost_cents: money(f, "daily_cost"), notes: optStr(f, "notes"),
+    replacement_cents: money(f, "replacement") || null, rate_tier: isTier(str(f, "rate_tier")) ? str(f, "rate_tier") : null,
   };
   const { error } = id ? await supabase.from("equipment").update(row).eq("id", id) : await supabase.from("equipment").insert({ ...row, org_id: org.id });
   fail(error);
