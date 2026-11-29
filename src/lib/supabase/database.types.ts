@@ -39,6 +39,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      billing_plans: {
+        Row: {
+          active: boolean
+          id: string
+          name: string
+          position: number
+          price_month_cents: number | null
+          price_year_cents: number | null
+          seats: number
+        }
+        Insert: {
+          active?: boolean
+          id: string
+          name: string
+          position?: number
+          price_month_cents?: number | null
+          price_year_cents?: number | null
+          seats: number
+        }
+        Update: {
+          active?: boolean
+          id?: string
+          name?: string
+          position?: number
+          price_month_cents?: number | null
+          price_year_cents?: number | null
+          seats?: number
+        }
+        Relationships: []
+      }
       briefings: {
         Row: {
           answers: Json
@@ -1202,6 +1232,57 @@ export type Database = {
           },
         ]
       }
+      subscriptions: {
+        Row: {
+          asaas_customer_id: string | null
+          asaas_subscription_id: string | null
+          current_period_end: string | null
+          cycle: Database["public"]["Enums"]["billing_cycle"]
+          org_id: string
+          plan_id: string
+          status: Database["public"]["Enums"]["subscription_status"]
+          trial_ends_at: string
+          updated_at: string
+        }
+        Insert: {
+          asaas_customer_id?: string | null
+          asaas_subscription_id?: string | null
+          current_period_end?: string | null
+          cycle?: Database["public"]["Enums"]["billing_cycle"]
+          org_id: string
+          plan_id?: string
+          status?: Database["public"]["Enums"]["subscription_status"]
+          trial_ends_at?: string
+          updated_at?: string
+        }
+        Update: {
+          asaas_customer_id?: string | null
+          asaas_subscription_id?: string | null
+          current_period_end?: string | null
+          cycle?: Database["public"]["Enums"]["billing_cycle"]
+          org_id?: string
+          plan_id?: string
+          status?: Database["public"]["Enums"]["subscription_status"]
+          trial_ends_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "billing_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       transactions: {
         Row: {
           amount_cents: number
@@ -1317,6 +1398,32 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_orgs: {
+        Args: never
+        Returns: {
+          created_at: string
+          cycle: Database["public"]["Enums"]["billing_cycle"]
+          id: string
+          name: string
+          owner_email: string
+          people: number
+          plan: string
+          projects: number
+          status: Database["public"]["Enums"]["subscription_status"]
+          trial_ends_at: string
+        }[]
+      }
+      admin_users: {
+        Args: never
+        Returns: {
+          created_at: string
+          email: string
+          id: string
+          last_sign_in_at: string
+          orgs: string
+          provider: string
+        }[]
+      }
       approve_deliverable: {
         Args: { p_name: string; p_token: string }
         Returns: undefined
@@ -1331,6 +1438,13 @@ export type Database = {
           p_org: string
           p_payment_id: string
           p_token: string
+        }
+        Returns: undefined
+      }
+      choose_plan: {
+        Args: {
+          p_cycle: Database["public"]["Enums"]["billing_cycle"]
+          p_plan: string
         }
         Returns: undefined
       }
@@ -1386,6 +1500,7 @@ export type Database = {
       }
     }
     Enums: {
+      billing_cycle: "mensal" | "anual"
       cost_category:
         | "equipe"
         | "equipamento"
@@ -1406,6 +1521,7 @@ export type Database = {
         | "pago"
         | "cancelado"
       quote_status: "rascunho" | "enviado" | "aprovado" | "recusado"
+      subscription_status: "teste" | "ativa" | "atrasada" | "cancelada"
       transaction_kind: "receita" | "despesa"
       transaction_status: "pendente" | "pago" | "atrasado" | "cancelado"
     }
@@ -1538,6 +1654,7 @@ export const Constants = {
   },
   public: {
     Enums: {
+      billing_cycle: ["mensal", "anual"],
       cost_category: [
         "equipe",
         "equipamento",
@@ -1560,6 +1677,7 @@ export const Constants = {
         "cancelado",
       ],
       quote_status: ["rascunho", "enviado", "aprovado", "recusado"],
+      subscription_status: ["teste", "ativa", "atrasada", "cancelada"],
       transaction_kind: ["receita", "despesa"],
       transaction_status: ["pendente", "pago", "atrasado", "cancelado"],
     },
