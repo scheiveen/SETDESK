@@ -9,6 +9,7 @@ import { BUILTIN_PARTS, type CustomPlan, PLAN_LABEL, dueLabel, itemTotal, splitT
 import { PublicShell, UUID } from "@/components/public-shell";
 import { ApproveForm } from "@/components/approve-form";
 import { PrintButton } from "@/components/print-button";
+import { CopyText } from "@/components/copy-link";
 import { approveQuote } from "./actions";
 import { todaySP } from "@/lib/dates";
 
@@ -18,7 +19,7 @@ type Quote = {
   status: string; valid_until: string | null; discount_cents: number; payment_plan: keyof typeof PLAN_LABEL; custom_plan: CustomPlan | null; notes: string | null;
   approved_at: string | null; approved_by: string | null; total_cents: number; client: string | null;
   project: { title: string; due_date: string | null; rounds: number; extra_round_cents: number };
-  org: { name: string; logo: string | null; city: string | null; email: string | null; whatsapp: string | null; bio: string | null; instagram: string | null; slug: string | null };
+  org: { name: string; logo: string | null; city: string | null; email: string | null; whatsapp: string | null; bio: string | null; instagram: string | null; slug: string | null; pix_key: string | null; bank_info: string | null };
   items: { description: string; quantity: number; unit_price_cents: number }[];
 };
 
@@ -133,6 +134,13 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
                 </li>
               ))}
             </ol>
+            {(q.org.pix_key || q.org.bank_info) && (
+              <div className="flex flex-col gap-2 border-t border-line px-5 py-4">
+                <p className="label uppercase text-ink-muted">Dados para pagamento</p>
+                {q.org.pix_key && <div className="flex items-center justify-between gap-2"><span className="small min-w-0 break-all">Pix: <b className="font-mono">{q.org.pix_key}</b></span><CopyText text={q.org.pix_key} label="Copiar" className="sd-btn sd-btn-secondary sd-btn-sm shrink-0 print:hidden" /></div>}
+                {q.org.bank_info && <p className="small text-ink-muted">{q.org.bank_info}</p>}
+              </div>
+            )}
             {q.project.extra_round_cents > 0 && <p className="small border-t border-line px-5 py-3 text-ink-muted">Rodada extra de ajuste: {formatBRL(q.project.extra_round_cents)}</p>}
           </div>
 

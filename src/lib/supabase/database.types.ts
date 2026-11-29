@@ -121,33 +121,39 @@ export type Database = {
       }
       clients: {
         Row: {
+          address: string | null
           asaas_customer_id: string | null
           created_at: string
           document: string | null
           email: string | null
           id: string
+          legal_rep: string | null
           name: string
           notes: string | null
           org_id: string
           phone: string | null
         }
         Insert: {
+          address?: string | null
           asaas_customer_id?: string | null
           created_at?: string
           document?: string | null
           email?: string | null
           id?: string
+          legal_rep?: string | null
           name: string
           notes?: string | null
           org_id: string
           phone?: string | null
         }
         Update: {
+          address?: string | null
           asaas_customer_id?: string | null
           created_at?: string
           document?: string | null
           email?: string | null
           id?: string
+          legal_rep?: string | null
           name?: string
           notes?: string | null
           org_id?: string
@@ -578,43 +584,64 @@ export type Database = {
       }
       organizations: {
         Row: {
+          address: string | null
+          bank_info: string | null
           bio: string | null
           calendar_token: string
           city: string | null
           created_at: string
           doc_logo_url: string | null
+          document: string | null
           id: string
           instagram: string | null
+          legal_name: string | null
+          legal_rep: string | null
+          legal_rep_document: string | null
           logo_url: string | null
           name: string
+          pix_key: string | null
           public_email: string | null
           slug: string | null
           whatsapp: string | null
         }
         Insert: {
+          address?: string | null
+          bank_info?: string | null
           bio?: string | null
           calendar_token?: string
           city?: string | null
           created_at?: string
           doc_logo_url?: string | null
+          document?: string | null
           id?: string
           instagram?: string | null
+          legal_name?: string | null
+          legal_rep?: string | null
+          legal_rep_document?: string | null
           logo_url?: string | null
           name: string
+          pix_key?: string | null
           public_email?: string | null
           slug?: string | null
           whatsapp?: string | null
         }
         Update: {
+          address?: string | null
+          bank_info?: string | null
           bio?: string | null
           calendar_token?: string
           city?: string | null
           created_at?: string
           doc_logo_url?: string | null
+          document?: string | null
           id?: string
           instagram?: string | null
+          legal_name?: string | null
+          legal_rep?: string | null
+          legal_rep_document?: string | null
           logo_url?: string | null
           name?: string
+          pix_key?: string | null
           public_email?: string | null
           slug?: string | null
           whatsapp?: string | null

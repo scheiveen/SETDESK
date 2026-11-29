@@ -163,3 +163,16 @@ export async function saveAccent(_: S, f: FormData): Promise<S> {
   refresh();
   return { ok: "Cor atualizada." };
 }
+
+// Dados legais e de pagamento: entram nos contratos e na página do orçamento.
+export async function saveLegal(_: S, f: FormData): Promise<S> {
+  const { supabase, org } = await requireOrg();
+  const { error } = await supabase.from("organizations").update({
+    legal_name: optStr(f, "legal_name"), document: optStr(f, "document"), address: optStr(f, "address"),
+    legal_rep: optStr(f, "legal_rep"), legal_rep_document: optStr(f, "legal_rep_document"),
+    pix_key: optStr(f, "pix_key"), bank_info: optStr(f, "bank_info"),
+  }).eq("id", org.id);
+  if (error) return { error: "Não foi possível salvar." };
+  refresh();
+  return { ok: "Salvo. Os próximos contratos já saem com esses dados." };
+}

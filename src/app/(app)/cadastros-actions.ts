@@ -12,7 +12,7 @@ function fail(error: { message: string } | null) {
 // ---------- clientes ----------
 export async function saveClient(id: string | null, f: FormData) {
   const { supabase, org } = await requireOrg();
-  const row = { name: required(f, "name"), email: optStr(f, "email"), phone: optStr(f, "phone"), document: optStr(f, "document"), notes: optStr(f, "notes") };
+  const row = { name: required(f, "name"), email: optStr(f, "email"), phone: optStr(f, "phone"), document: optStr(f, "document"), address: optStr(f, "address"), legal_rep: optStr(f, "legal_rep"), notes: optStr(f, "notes") };
   const { error } = id
     ? await supabase.from("clients").update(row).eq("id", id)
     : await supabase.from("clients").insert({ ...row, org_id: org.id });

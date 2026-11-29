@@ -5,7 +5,7 @@ import { EditRow } from "@/components/edit-row";
 import { timeAgo } from "@/lib/format";
 import { archiveLead, convertLead, deleteClient, saveClient } from "../cadastros-actions";
 
-type C = { name?: string | null; email?: string | null; phone?: string | null; document?: string | null; notes?: string | null };
+type C = { name?: string | null; email?: string | null; phone?: string | null; document?: string | null; address?: string | null; legal_rep?: string | null; notes?: string | null };
 
 function ClientFields({ c = {} }: { c?: C }) {
   return (
@@ -14,7 +14,9 @@ function ClientFields({ c = {} }: { c?: C }) {
       <Field label="CPF/CNPJ"><input name="document" defaultValue={c.document ?? ""} className="sd-field-input" /></Field>
       <Field label="E-mail"><input name="email" type="email" defaultValue={c.email ?? ""} className="sd-field-input" /></Field>
       <Field label="WhatsApp"><input name="phone" defaultValue={c.phone ?? ""} className="sd-field-input" /></Field>
-      <Field label="Observações" className="sm:col-span-2"><input name="notes" defaultValue={c.notes ?? ""} className="sd-field-input" /></Field>
+      <Field label="Endereço completo" hint="Usado nos contratos" className="sm:col-span-2"><input name="address" defaultValue={c.address ?? ""} className="sd-field-input" /></Field>
+      <Field label="Responsável legal" hint="Se o cliente for empresa: quem assina"><input name="legal_rep" defaultValue={c.legal_rep ?? ""} className="sd-field-input" /></Field>
+      <Field label="Observações"><input name="notes" defaultValue={c.notes ?? ""} className="sd-field-input" /></Field>
     </div>
   );
 }
@@ -22,7 +24,7 @@ function ClientFields({ c = {} }: { c?: C }) {
 export default async function ClientsPage() {
   const { supabase } = await requireOrg();
   const [{ data: clients }, { data: leads }] = await Promise.all([
-    supabase.from("clients").select("id, name, email, phone, document, notes, projects(count)").order("name"),
+    supabase.from("clients").select("id, name, email, phone, document, address, legal_rep, notes, projects(count)").order("name"),
     supabase.from("leads").select("id, name, email, phone, message, created_at").eq("handled", false).order("created_at", { ascending: false }),
   ]);
 

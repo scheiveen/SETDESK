@@ -5,11 +5,11 @@ import { Card, Field, PageHeader } from "@/components/page";
 import { StateForm } from "@/components/state-form";
 import { CopyLink } from "@/components/copy-link";
 import { ImageField } from "@/components/image-field";
-import { removeLogo, saveLogo, saveProfile } from "../../config-actions";
+import { removeLogo, saveLegal, saveLogo, saveProfile } from "../../config-actions";
 
 export default async function ProducerSettings() {
   const { supabase, org } = await requireOrg();
-  const { data: o } = await supabase.from("organizations").select("name, logo_url, doc_logo_url, slug, bio, city, whatsapp, instagram, public_email").eq("id", org.id).single();
+  const { data: o } = await supabase.from("organizations").select("name, logo_url, doc_logo_url, legal_name, document, address, legal_rep, legal_rep_document, pix_key, bank_info, slug, bio, city, whatsapp, instagram, public_email").eq("id", org.id).single();
   if (!o) return null;
   return (
     <div className="flex flex-col gap-8">
@@ -57,6 +57,22 @@ export default async function ProducerSettings() {
         </StateForm>
       </Card>
 
+
+      <Card title="Dados para contratos e pagamento">
+        <StateForm action={saveLegal}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Razão social ou nome completo"><input name="legal_name" defaultValue={o.legal_name ?? ""} className="sd-field-input" /></Field>
+            <Field label="CNPJ ou CPF"><input name="document" inputMode="numeric" defaultValue={o.document ?? ""} className="sd-field-input" /></Field>
+            <Field label="Endereço completo" hint="Rua, número, bairro, cidade, UF e CEP" className="sm:col-span-2"><input name="address" defaultValue={o.address ?? ""} className="sd-field-input" /></Field>
+            <Field label="Responsável legal" hint="Quem assina os contratos"><input name="legal_rep" defaultValue={o.legal_rep ?? ""} className="sd-field-input" /></Field>
+            <Field label="CPF do responsável"><input name="legal_rep_document" inputMode="numeric" defaultValue={o.legal_rep_document ?? ""} className="sd-field-input" /></Field>
+            <Field label="Chave Pix"><input name="pix_key" defaultValue={o.pix_key ?? ""} className="sd-field-input" /></Field>
+            <Field label="Dados bancários" hint="Banco, agência e conta"><input name="bank_info" defaultValue={o.bank_info ?? ""} className="sd-field-input" /></Field>
+          </div>
+          <p className="small text-ink-muted">Entram automaticamente nos contratos. A chave Pix e os dados bancários aparecem para o cliente na página do orçamento.</p>
+          <button className="sd-btn sd-btn-secondary self-start">Salvar</button>
+        </StateForm>
+      </Card>
 
       {o.slug && (
         <Card title="Portfólio">

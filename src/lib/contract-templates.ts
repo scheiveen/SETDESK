@@ -4,14 +4,15 @@
 export const TEMPLATES = {
   servico: {
     title: "Contrato de prestação de serviço audiovisual",
-    body: `CONTRATANTE: {{cliente}}, inscrito(a) sob o CPF/CNPJ {{cliente_documento}}.
-CONTRATADA: {{produtora}}.
+    body: `CONTRATANTE: {{cliente}}, inscrito(a) sob o CPF/CNPJ {{cliente_documento}}, com endereço em {{cliente_endereco}}{{cliente_responsavel}}.
+CONTRATADA: {{produtora_razao}}, inscrita sob o CPF/CNPJ {{produtora_documento}}, com endereço em {{produtora_endereco}}, neste ato representada por {{produtora_responsavel}}.
 
 1. OBJETO
 A CONTRATADA prestará serviços de produção audiovisual para o projeto "{{projeto}}", conforme o orçamento aprovado.
 
 2. VALOR E PAGAMENTO
 O valor total é de {{valor}}, pago da seguinte forma: {{pagamento}}.
+{{dados_pagamento}}
 O atraso no pagamento suspende a entrega dos arquivos finais até a regularização.
 
 3. PRAZO
@@ -36,8 +37,8 @@ Fica eleito o foro da comarca da CONTRATADA para dirimir questões deste contrat
   },
   cessao: {
     title: "Termo de cessão de direitos de uso",
-    body: `CEDENTE: {{produtora}}.
-CESSIONÁRIO: {{cliente}}, CPF/CNPJ {{cliente_documento}}.
+    body: `CEDENTE: {{produtora_razao}}, CPF/CNPJ {{produtora_documento}}, com endereço em {{produtora_endereco}}.
+CESSIONÁRIO: {{cliente}}, CPF/CNPJ {{cliente_documento}}, com endereço em {{cliente_endereco}}.
 
 1. OBJETO
 O CEDENTE cede ao CESSIONÁRIO o direito de uso das obras audiovisuais produzidas no projeto "{{projeto}}".
