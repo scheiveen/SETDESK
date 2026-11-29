@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import { requireOrg } from "@/lib/org";
 import { Card, Empty, Field, PageHeader } from "@/components/page";
 import { EditRow } from "@/components/edit-row";
+import { Modal } from "@/components/modal";
 import { timeAgo } from "@/lib/format";
 import { archiveLead, convertLead, deleteClient, saveClient } from "../cadastros-actions";
 
@@ -30,7 +31,14 @@ export default async function ClientsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Clientes" />
+      <PageHeader title="Clientes" actions={
+        <Modal title="Novo cliente" trigger={<><Plus size={18} strokeWidth={1.75} /> Novo cliente</>}>
+          <form action={saveClient.bind(null, null)} className="flex flex-col gap-4 p-5">
+            <ClientFields />
+            <button className="sd-btn sd-btn-primary self-start"><Plus size={18} strokeWidth={1.75} /> Adicionar cliente</button>
+          </form>
+        </Modal>
+      } />
 
       {!!leads?.length && (
         <Card title="Contatos novos" aside={<span className="sd-nav-count is-alert">{leads.length}</span>}>
@@ -47,13 +55,6 @@ export default async function ClientsPage() {
           ))}
         </Card>
       )}
-
-      <Card title="Novo cliente">
-        <form action={saveClient.bind(null, null)} className="flex flex-col gap-4 p-5">
-          <ClientFields />
-          <button className="sd-btn sd-btn-secondary self-start"><Plus size={18} strokeWidth={1.75} /> Adicionar cliente</button>
-        </form>
-      </Card>
 
       <Card title={`Todos os clientes (${clients?.length ?? 0})`}>
         {clients?.length ? (

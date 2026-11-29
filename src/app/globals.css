@@ -63,3 +63,9 @@ body {
   .sd-dock .sd-nav { flex: 1 1 0; width: auto; min-width: 0; }
   .sd-nav-label { font-size: 8.5px; letter-spacing: 0.04em; }
 }
+
+/* popup (Modal) */
+.sd-modal { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); margin: auto; padding: 0; overflow: auto; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
+.sd-modal::backdrop { background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); }
+.sd-modal[open] { animation: sd-modal-in 180ms ease-out; }
+@keyframes sd-modal-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
