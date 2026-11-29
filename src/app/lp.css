@@ -146,7 +146,7 @@ html:has(.lp) { --mx: 0; --my: 0; }
 
 /* ===== Demos em painel colorido de tela cheia ===== */
 .lp-demo { height: 260vh; }
-.lp-demo .lp-sticky { background: radial-gradient(70% 70% at 50% 40%, color-mix(in srgb, var(--bg) 100%, white 12%), var(--bg)); color: var(--ink-d); display: flex; flex-direction: column; justify-content: center; gap: 34px; padding: 90px max(20px, calc((100vw - 1180px) / 2)) 40px; box-sizing: border-box; }
+.lp-demo .lp-sticky { background: radial-gradient(60% 60% at 70% 30%, color-mix(in srgb, var(--sinal) 14%, var(--bg)), var(--bg)); color: var(--ink-d); display: flex; flex-direction: column; justify-content: center; gap: 34px; padding: 90px max(20px, calc((100vw - 1180px) / 2)) 40px; box-sizing: border-box; }
 .lp-demo-head .lp-demo-n { font: 500 12px/1 var(--font-mono); letter-spacing: .16em; opacity: .7; }
 .lp-demo-head h2 { margin: 10px 0 0; font: 800 clamp(26px, 3.4vw, 46px)/1.08 var(--font-sans); font-stretch: 125%; letter-spacing: -.03em; color: var(--ink-d); }
 .lp-demo-head h2 span { opacity: .55; }
@@ -161,21 +161,21 @@ html:has(.lp) { --mx: 0; --my: 0; }
 .lp-app-k { margin: 0 0 6px; font: 500 11px/1.3 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: #9a9a9a; }
 .lp-row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #1a1a1a; font-size: 14px; }
 .lp-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.lp-row b.lp-mono { background: var(--bg); color: var(--ink-d); padding: 3px 8px; border-radius: 8px; font-size: 13px; }
+.lp-row b.lp-mono { background: var(--sinal); color: #14120F; padding: 3px 8px; border-radius: 8px; font-size: 13px; }
 .lp-total { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 4px 4px; border-top: 1px solid #262626; }
-.lp-total b { font: 800 28px/1 var(--font-sans); font-stretch: 125%; color: var(--bg); }
-.lp-cta-fake { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 999px; background: var(--bg); color: var(--ink-d); font-weight: 700; font-size: 14px; justify-content: center; }
+.lp-total b { font: 800 28px/1 var(--font-sans); font-stretch: 125%; color: var(--sinal); }
+.lp-cta-fake { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 999px; background: var(--sinal); color: #14120F; font-weight: 700; font-size: 14px; justify-content: center; }
 .lp-phone-chat { width: min(300px, 100%); padding: 14px; transform-origin: right center; }
 .lp-phone-chat.on { transform: rotateY(10deg); }
 .lp-chat-top { display: flex; align-items: center; gap: 6px; font: 600 13px/1 var(--font-sans); color: #25D366; margin-bottom: 10px; }
 .lp-bubble { margin: 0; padding: 10px 12px; border-radius: 4px 14px 14px 14px; background: #1f2c34; font-size: 14px; line-height: 1.5; }
 .lp-sched { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #1a1a1a; font-size: 14px; }
-.lp-sched b { color: var(--bg); } .lp-sched em { font-style: normal; font-size: 12px; color: #9a9a9a; }
+.lp-sched b { color: var(--sinal); } .lp-sched em { font-style: normal; font-size: 12px; color: #9a9a9a; }
 .lp-crew { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #1a1a1a; font-size: 14px; }
-.lp-av { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--bg); color: var(--ink-d); font: 700 11px/1 var(--font-sans); }
+.lp-av { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sinal); color: #14120F; font: 700 11px/1 var(--font-sans); }
 .lp-ok { margin-left: auto; display: inline-flex; gap: 4px; align-items: center; font: 600 11px/1 var(--font-mono); text-transform: uppercase; color: #5EE6A8; }
 .lp-notif { display: flex; align-items: center; gap: 12px; width: min(520px, 100%); padding: 14px 16px; font-size: 14px; }
-.lp-notif svg { color: var(--bg); } .lp-notif > b { margin-left: auto; color: var(--bg); }
+.lp-notif svg { color: var(--sinal); } .lp-notif > b { margin-left: auto; color: var(--sinal); }
 .lp-tag-swap { position: relative; font: 600 11px/1 var(--font-mono); text-transform: uppercase; }
 .lp-tag-swap em { font-style: normal; color: #FBBF24; }
 .lp-tag-swap b { position: absolute; left: 0; top: 0; color: #5EE6A8; background: #1a1a1a; padding-right: 6px; }

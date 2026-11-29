@@ -6,6 +6,7 @@ import { NavList } from "@/components/nav-list";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Loader } from "@/components/loader";
 import { UserAvatar } from "@/components/user-avatar";
+import { accentCss } from "@/lib/accent";
 import { signOut } from "../login/actions";
 
 function Logo({ width = 124 }: { width?: number }) {
@@ -43,8 +44,10 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const email = user.email ?? "";
   const me = <UserAvatar email={email} url={user.user_metadata?.avatar_url as string | undefined} />;
 
+  const accent = accentCss(user.user_metadata?.accent);
   return (
     <div className="flex min-h-screen">
+      {accent && <style>{accent}</style>}
       <aside data-theme="ilha" className="sd-side hidden lg:flex">
         <div className="px-2"><Logo /></div>
         <div className="sd-org">

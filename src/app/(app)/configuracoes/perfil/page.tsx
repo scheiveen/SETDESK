@@ -2,7 +2,9 @@ import { requireOrg } from "@/lib/org";
 import { Card, Field, PageHeader } from "@/components/page";
 import { StateForm } from "@/components/state-form";
 import { UserAvatar } from "@/components/user-avatar";
-import { removeAvatar, saveAvatar } from "../../config-actions";
+import { removeAvatar, saveAccent, saveAvatar } from "../../config-actions";
+import { AccentPicker } from "@/components/accent-picker";
+import { DEFAULT_ACCENT, isHex } from "@/lib/accent";
 
 export default async function ProfileSettings() {
   const { user } = await requireOrg();
@@ -27,6 +29,12 @@ export default async function ProfileSettings() {
             <button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Remover foto</button>
           </form>
         )}
+      </Card>
+      <Card title="Cor de destaque">
+        <StateForm action={saveAccent}>
+          <AccentPicker current={isHex(user.user_metadata?.accent) ? user.user_metadata.accent : DEFAULT_ACCENT} />
+          <button className="sd-btn sd-btn-primary self-start">Salvar cor</button>
+        </StateForm>
       </Card>
       <Card title="Conta">
         <div className="flex flex-col gap-1 p-5">

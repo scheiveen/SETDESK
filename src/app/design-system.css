@@ -241,14 +241,14 @@
 .sd-nav-count.is-alert { background: var(--sinal); color: var(--on-sinal); }
 .sd-nav:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .sd-create { position: relative; flex: none; margin: 0 6px; }
-.sd-create summary { list-style: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: var(--radius-round); background: var(--sinal); color: var(--on-sinal); cursor: pointer; box-shadow: 0 0 0 4px rgba(255,77,23,0.15), 0 8px 26px -4px rgba(255,77,23,0.65); transition: transform 200ms ease; }
+.sd-create summary { list-style: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: var(--radius-round); background: var(--sinal); color: var(--on-sinal); cursor: pointer; box-shadow: 0 0 0 4px color-mix(in srgb, var(--sinal) 15%, transparent), 0 8px 26px -4px color-mix(in srgb, var(--sinal) 65%, transparent); transition: transform 200ms ease; }
 .sd-create summary::-webkit-details-marker { display: none; }
 .sd-create[open] summary { transform: rotate(45deg); }
 .sd-create summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .sd-create-menu { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); width: 300px; padding: 8px; border-radius: 22px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface-raised) 98%, transparent); backdrop-filter: blur(18px); box-shadow: var(--shadow-lift); display: flex; flex-direction: column; gap: 2px; }
 .sd-create-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; color: var(--ink); text-decoration: none; font: 15px/20px var(--font-sans); }
 .sd-create-item:hover { background: var(--surface-sunken); }
-.sd-create-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius-round); background: rgba(255,77,23,0.14); color: #FF7445; box-shadow: inset 0 0 0 1px rgba(255,77,23,0.3); }
+.sd-create-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius-round); background: color-mix(in srgb, var(--sinal) 14%, transparent); color: var(--sinal-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sinal) 30%, transparent); }
 
 /* ScheduleItem */
 .sd-sched { display: grid; grid-template-columns: 52px 16px minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: start; padding: var(--space-3) 0; }
@@ -318,7 +318,7 @@ html[data-theme="papel"] main { --accent-ink: var(--sinal-ink); }
 .sd-snav .sd-nav-count { position: static; }
 .sd-snav:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .sd-create-side { margin: 0; }
-.sd-create-side summary { width: 100%; height: 44px; border-radius: 14px; display: flex; gap: 8px; justify-content: center; font: 700 14px/1 var(--font-sans); box-shadow: 0 8px 24px -8px rgba(255,77,23,0.6); }
+.sd-create-side summary { width: 100%; height: 44px; border-radius: 14px; display: flex; gap: 8px; justify-content: center; font: 700 14px/1 var(--font-sans); box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--sinal) 60%, transparent); }
 .sd-create-side[open] summary { transform: none; }
 .sd-create-side .sd-create-menu { bottom: auto; top: calc(100% + 8px); left: 0; transform: none; width: 100%; z-index: 50; }
 
@@ -469,4 +469,12 @@ html { scroll-behavior: smooth; }
   .display { font-size: clamp(26px, 8.2vw, 34px); line-height: 1.15; }
   /* item de grid nunca estica a coluna além da tela */
   .grid > * { min-width: 0; }
+}
+@layer components {
+  .sd-swatch { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 1px rgba(0,0,0,.2) inset, 0 6px 16px -6px rgba(0,0,0,.5); transition: transform .15s; }
+  .sd-swatch:hover { transform: scale(1.08); }
+  .sd-swatch:has(input:checked) { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px currentColor; }
+  .sd-swatch:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+  .sd-swatch-custom { background-image: conic-gradient(#f43f5e, #f59e0b, #22c55e, #06b6d4, #6366f1, #d946ef, #f43f5e) !important; }
+  .sd-swatch-custom input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 }

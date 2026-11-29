@@ -6,6 +6,7 @@ import { asaas, ensureWebhook, type AsaasEnv } from "@/lib/asaas";
 import { optStr, str } from "@/lib/form";
 import { revoke, syncGoogle } from "@/lib/google";
 import { listAccounts } from "@/lib/zernio";
+import { isHex } from "@/lib/accent";
 
 type S = { error?: string; ok?: string };
 
@@ -125,4 +126,15 @@ export async function disconnectZernio() {
   const { error } = await supabase.from("org_integrations").update({ zernio_api_key: null }).eq("org_id", org.id);
   if (error) throw new Error(error.message);
   refresh();
+}
+
+export async function saveAccent(_: S, f: FormData): Promise<S> {
+  const { supabase } = await requireOrg();
+  const pick = str(f, "accent");
+  const hex = pick === "custom" ? str(f, "custom") : pick;
+  if (!isHex(hex)) return { error: "Escolha uma cor." };
+  const { error } = await supabase.auth.updateUser({ data: { accent: hex.toUpperCase() } });
+  if (error) return { error: "Não foi possível salvar a cor." };
+  refresh();
+  return { ok: "Cor atualizada." };
 }
