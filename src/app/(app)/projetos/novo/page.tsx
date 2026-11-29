@@ -4,7 +4,7 @@ import { COLUMNS, KIND_LABEL } from "@/lib/stages";
 import { createProject } from "../../actions";
 
 export default async function NewProjectPage({ searchParams }: PageProps<"/projetos/novo">) {
-  const { stage } = await searchParams;
+  const { stage, cliente } = await searchParams;
   const initialStage = COLUMNS.some((c) => c.stages[0] === stage) ? String(stage) : "orcamento";
 
   return (
@@ -23,7 +23,7 @@ export default async function NewProjectPage({ searchParams }: PageProps<"/proje
         </label>
         <label className="sd-field">
           <span className="sd-field-label">Cliente</span>
-          <input name="client" placeholder="Selo Correnteza" className="sd-field-input" />
+          <input name="client" placeholder="Selo Correnteza" defaultValue={typeof cliente === "string" ? cliente : ""} className="sd-field-input" />
           <span className="sd-field-hint">Se ainda não existir, é cadastrado.</span>
         </label>
         <label className="sd-field">

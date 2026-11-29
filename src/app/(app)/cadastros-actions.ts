@@ -13,7 +13,7 @@ function fail(error: { message: string } | null) {
 // ---------- clientes ----------
 export async function saveClient(id: string | null, f: FormData) {
   const { supabase, org } = await requireOrg();
-  const row = { name: required(f, "name"), email: optStr(f, "email"), phone: optStr(f, "phone"), document: optStr(f, "document"), address: optStr(f, "address"), legal_rep: optStr(f, "legal_rep"), notes: optStr(f, "notes") };
+  const row = { name: required(f, "name"), company: optStr(f, "company"), email: optStr(f, "email"), phone: optStr(f, "phone"), document: optStr(f, "document"), address: optStr(f, "address"), legal_rep: optStr(f, "legal_rep"), notes: optStr(f, "notes") };
   const { error } = id
     ? await supabase.from("clients").update(row).eq("id", id)
     : await supabase.from("clients").insert({ ...row, org_id: org.id });
@@ -24,7 +24,7 @@ export async function saveClient(id: string | null, f: FormData) {
 export async function deleteClient(id: string) {
   const { supabase } = await requireOrg();
   fail((await supabase.from("clients").delete().eq("id", id)).error);
-  refresh();
+  redirect("/clientes");
 }
 
 // contato novo (portfólio) vira cliente + projeto em Briefing

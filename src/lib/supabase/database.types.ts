@@ -123,6 +123,7 @@ export type Database = {
         Row: {
           address: string | null
           asaas_customer_id: string | null
+          company: string | null
           created_at: string
           document: string | null
           email: string | null
@@ -136,6 +137,7 @@ export type Database = {
         Insert: {
           address?: string | null
           asaas_customer_id?: string | null
+          company?: string | null
           created_at?: string
           document?: string | null
           email?: string | null
@@ -149,6 +151,7 @@ export type Database = {
         Update: {
           address?: string | null
           asaas_customer_id?: string | null
+          company?: string | null
           created_at?: string
           document?: string | null
           email?: string | null
