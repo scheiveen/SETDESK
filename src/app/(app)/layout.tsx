@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/skeleton";
 import Link from "next/link";
 import { CalendarDays, LogOut } from "lucide-react";
-import { pendingReviews, requireOrg } from "@/lib/org";
+import { isPlatformAdmin, pendingReviews, requireOrg } from "@/lib/org";
 import { NavList } from "@/components/nav-list";
 import { parseNav } from "@/lib/nav";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -37,6 +37,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const { user, org } = await requireOrg();
   const reviews = await pendingReviews();
   const nav = parseNav(user.user_metadata?.nav);
+  const admin = await isPlatformAdmin();
   const email = user.email ?? "";
   const me = <UserAvatar email={email} url={user.user_metadata?.avatar_url as string | undefined} />;
 
@@ -56,7 +57,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
             <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">Produtora</p>
           </div>
         </div>
-        <NavList variant="side" reviews={reviews} keys={nav.side} />
+        <NavList variant="side" reviews={reviews} keys={nav.side} admin={admin} />
         <div className="mt-auto flex items-center gap-2 border-t border-line pt-4">
           {me}
           <p className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-muted">{email}</p>

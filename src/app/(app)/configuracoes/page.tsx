@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BriefcaseBusiness, Building2, ChevronRight, CreditCard, PanelsTopLeft, ListChecks, Plug, UserRound, Users, type LucideIcon } from "lucide-react";
+import { BadgeCheck, BriefcaseBusiness, Building2, ChevronRight, CreditCard, PanelsTopLeft, Plug, UserRound, Users, type LucideIcon } from "lucide-react";
 import { requireOrg } from "@/lib/org";
 import { PageHeader } from "@/components/page";
 
@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/page";
 const OPTIONS: { href: string; label: string; hint: string; Icon: LucideIcon; color: string }[] = [
   { href: "/configuracoes/perfil", label: "Perfil", hint: "Sua foto e sua conta", Icon: UserRound, color: "#FF4D17" },
   { href: "/configuracoes/produtora", label: "Produtora", hint: "Nome, contatos e endereço do portfólio", Icon: Building2, color: "#FBBF24" },
+  { href: "/configuracoes/assinatura", label: "Assinatura", hint: "Seu plano do SETDESK e o teste grátis", Icon: BadgeCheck, color: "#FF4D17" },
   { href: "/configuracoes/menu", label: "Menu", hint: "Ordem do menu no computador e atalhos do celular", Icon: PanelsTopLeft, color: "#22D3EE" },
   { href: "/configuracoes/pagamento", label: "Formas de pagamento", hint: "Sinal, parcelas e prazos dos orçamentos", Icon: CreditCard, color: "#F4F0E8" },
   { href: "/equipe", label: "Equipe", hint: "Freelancers e núcleo fixo, com diária", Icon: Users, color: "#60A5FA" },
@@ -15,9 +16,8 @@ const OPTIONS: { href: string; label: string; hint: string; Icon: LucideIcon; co
 ];
 
 export default async function SettingsPage() {
-  const { supabase } = await requireOrg();
-  const { data: platformAdmin } = await supabase.rpc("is_platform_admin");
-  const options = platformAdmin ? [...OPTIONS, { href: "/admin", label: "Lista de espera", hint: "Quem se inscreveu na landing (só você vê)", Icon: ListChecks, color: "#F472B6" }] : OPTIONS;
+  await requireOrg();
+  const options = OPTIONS;
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Configurações" />

@@ -12,7 +12,7 @@ export const requireOrg = cache(async () => {
   if (!auth.user) redirect("/login");
   // permissão e produtora em paralelo
   const [, { data: org }] = await Promise.all([
-    requireLaunchAccess(supabase),
+    requireLaunchAccess(),
     supabase.from("organizations").select("id, name, logo_url").order("created_at").limit(1).maybeSingle(),
   ]);
   if (!org) redirect("/onboarding");
@@ -20,10 +20,23 @@ export const requireOrg = cache(async () => {
 });
 
 
-export async function requireLaunchAccess(supabase: Awaited<ReturnType<typeof createClient>>) {
+// Dono do SETDESK (tabela platform_admins). cache(): uma ida ao banco por requisição.
+export const isPlatformAdmin = cache(async () => {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("is_platform_admin");
+  return data === true;
+});
+
+export async function requireLaunchAccess() {
   if (LAUNCHED) return;
-  const { data: admin } = await supabase.rpc("is_platform_admin");
-  if (!admin) redirect("/em-breve");
+  if (!(await isPlatformAdmin())) redirect("/em-breve");
+}
+
+// Área Admin (tudo que é do app, não de uma produtora): só administradores da plataforma.
+export async function requirePlatformAdmin() {
+  const ctx = await requireOrg();
+  if (!(await isPlatformAdmin())) redirect("/painel");
+  return ctx;
 }
 
 // Comentários do cliente ainda abertos em vídeos não aprovados (selo de Projetos e botão Revisões).

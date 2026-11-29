@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Plus,
+  Plus, ShieldCheck,
   FolderPlus, UserPlus, BadgeDollarSign, Film, Ellipsis,
   type LucideIcon,
 } from "lucide-react";
@@ -14,7 +14,7 @@ import { NAV_ICONS } from "@/lib/nav-icons";
 type Item = { href: string; label: string; full?: string; icon: LucideIcon; count?: number; alert?: boolean };
 
 // "side": menu lateral do desktop. "dock": barra flutuante do celular, com o botão de criar no meio.
-export function NavList({ reviews, variant, keys }: { reviews: number; variant: "side" | "dock"; keys: NavKey[] }) {
+export function NavList({ reviews, variant, keys, admin = false }: { reviews: number; variant: "side" | "dock"; keys: NavKey[]; admin?: boolean }) {
   const pathname = usePathname();
   // ordem e itens escolhidos pelo usuário (Configurações → Menu). O selo de revisões vai em Revisões se estiver no menu, senão em Projetos.
   const all: Item[] = keys.map((k) => {
@@ -68,6 +68,7 @@ export function NavList({ reviews, variant, keys }: { reviews: number; variant: 
         {create}
         <div className="h-3" />
         {all.map(link)}
+        {admin && <><div className="mx-3 my-2 h-px bg-line" />{link({ href: "/admin", label: "Admin", icon: ShieldCheck })}</>}
       </nav>
     );
   // No celular: os 4 atalhos escolhidos + o botão de criar; o resto fica na página "Mais".
