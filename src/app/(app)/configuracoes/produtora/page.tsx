@@ -4,6 +4,7 @@ import { requireOrg } from "@/lib/org";
 import { Card, Field, PageHeader } from "@/components/page";
 import { StateForm } from "@/components/state-form";
 import { CopyLink } from "@/components/copy-link";
+import { ImageField } from "@/components/image-field";
 import { removeLogo, saveLogo, saveProfile } from "../../config-actions";
 
 export default async function ProducerSettings() {
@@ -14,36 +15,25 @@ export default async function ProducerSettings() {
     <div className="flex flex-col gap-8">
       <PageHeader title="Produtora" crumbs={[{ href: "/configuracoes", label: "Configurações" }]} />
       <Card title="Logo">
-        <div className="flex flex-wrap items-center gap-6 p-5">
-          <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[24px] bg-sinal text-4xl font-extrabold" style={{ color: "var(--on-sinal)" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- logo do Supabase Storage */}
-            {o.logo_url ? <img src={o.logo_url} alt="" className="size-full object-cover" /> : o.name[0]?.toUpperCase()}
-          </span>
-          <StateForm action={saveLogo} className="flex min-w-0 flex-1 flex-col gap-3">
-            <Field label="Novo logo" hint="JPG, PNG ou WebP, até 2 MB. Quadrado fica melhor. Aparece no menu lateral.">
-              <input name="logo" type="file" accept="image/jpeg,image/png,image/webp" required className="sd-field-input" />
-            </Field>
+        <StateForm action={saveLogo} className="flex flex-wrap items-center gap-6 p-5">
+          <ImageField name="logo" current={o.logo_url} fallback={o.name[0]?.toUpperCase()} label="Novo logo" hint="JPG, PNG ou WebP, até 2 MB. Quadrado fica melhor. Aparece no menu lateral."
+            boxClass="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[24px] bg-sinal text-4xl font-extrabold" boxStyle={{ color: "var(--on-sinal)" }}>
             <button className="sd-btn sd-btn-primary self-start">Salvar logo</button>
-          </StateForm>
-        </div>
+          </ImageField>
+        </StateForm>
         {o.logo_url && (
           <form action={removeLogo} className="border-t border-line p-5">
             <button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Remover logo</button>
           </form>
         )}
-        <div className="flex flex-wrap items-center gap-6 border-t border-line p-5">
-          <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[24px] border border-dashed border-line text-center small text-ink-muted">
-            {/* eslint-disable-next-line @next/next/no-img-element -- logo do Supabase Storage */}
-            {o.doc_logo_url ?? o.logo_url ? <img src={(o.doc_logo_url ?? o.logo_url)!} alt="" className="size-full object-cover" /> : "Sem logo"}
-          </span>
-          <StateForm action={saveLogo} className="flex min-w-0 flex-1 flex-col gap-3">
-            <input type="hidden" name="target" value="docs" />
-            <Field label="Logo nos documentos" hint={o.doc_logo_url ? "Portfólio, orçamentos, contratos, briefings e entregas usam este logo." : "Portfólio, orçamentos, contratos, briefings e entregas usam o mesmo logo do menu. Se quiser outro só para eles, envie aqui."}>
-              <input name="logo" type="file" accept="image/jpeg,image/png,image/webp" required className="sd-field-input" />
-            </Field>
+        <StateForm action={saveLogo} className="flex flex-wrap items-center gap-6 border-t border-line p-5">
+          <input type="hidden" name="target" value="docs" />
+          <ImageField name="logo" current={o.doc_logo_url ?? o.logo_url} fallback="Sem logo" label="Logo nos documentos"
+            hint={o.doc_logo_url ? "Portfólio, orçamentos, contratos, briefings e entregas usam este logo." : "Portfólio, orçamentos, contratos, briefings e entregas usam o mesmo logo do menu. Se quiser outro só para eles, envie aqui."}
+            boxClass="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[24px] border border-dashed border-line text-center small text-ink-muted">
             <button className="sd-btn sd-btn-secondary self-start">Usar outro nos documentos</button>
-          </StateForm>
-        </div>
+          </ImageField>
+        </StateForm>
         {o.doc_logo_url && (
           <form action={removeLogo} className="border-t border-line p-5">
             <input type="hidden" name="target" value="docs" />
