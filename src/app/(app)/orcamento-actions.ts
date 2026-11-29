@@ -104,6 +104,14 @@ export async function savePaymentPlan(_: S, f: FormData): Promise<S> {
   if (typeof parts === "string") return { error: parts };
   const { error } = await supabase.from("payment_plans").insert({ org_id: org.id, name, parts });
   if (error) return { error: "Não foi possível salvar." };
+  // criada de dentro de um orçamento: já fica aplicada nele
+  const quoteId = str(f, "quote_id");
+  if (quoteId) {
+    await editableQuote(quoteId);
+    fail((await supabase.from("quotes").update({ custom_plan: { name, parts } }).eq("id", quoteId)).error);
+    refresh();
+    return { ok: `"${name}" criada e aplicada neste orçamento. Pode fechar.` };
+  }
   refresh();
   return { ok: `"${name}" criada. Ela já aparece na escolha de pagamento dos orçamentos.` };
 }

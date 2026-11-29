@@ -4,8 +4,8 @@ import { useRef } from "react";
 import { X } from "lucide-react";
 
 // Botão que abre um popup (<dialog> nativo: Esc fecha, foco preso). Fecha sozinho ao enviar o formulário de dentro.
-export function Modal({ trigger, title, triggerClass = "sd-btn sd-btn-primary", children }: {
-  trigger: React.ReactNode; title: string; triggerClass?: string; children: React.ReactNode;
+export function Modal({ trigger, title, triggerClass = "sd-btn sd-btn-primary", keepOpen = false, children }: {
+  trigger: React.ReactNode; title: string; triggerClass?: string; keepOpen?: boolean; children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   return (
@@ -14,7 +14,7 @@ export function Modal({ trigger, title, triggerClass = "sd-btn sd-btn-primary", 
       <dialog
         ref={ref}
         aria-label={title}
-        onSubmit={(e) => { const f = e.target as HTMLFormElement; if (f.checkValidity()) setTimeout(() => { ref.current?.close(); f.reset(); }, 0); }}
+        onSubmit={(e) => { if (keepOpen) return; const f = e.target as HTMLFormElement; if (f.checkValidity()) setTimeout(() => { ref.current?.close(); f.reset(); }, 0); }}
         onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }}
         className="sd-modal"
       >

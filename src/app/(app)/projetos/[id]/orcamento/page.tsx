@@ -5,8 +5,11 @@ import { formatBRL } from "@/lib/format";
 import { type CustomPlan, PLAN_LABEL, QUOTE_STATUS, itemTotal, quoteTotal } from "@/lib/quote";
 import { Card, Empty, Field } from "@/components/page";
 import { CopyLink } from "@/components/copy-link";
+import { Modal } from "@/components/modal";
+import { StateForm } from "@/components/state-form";
+import { PlanBuilder } from "@/components/plan-builder";
 import { WhatsAppLink } from "@/components/whatsapp-link";
-import { addQuoteItem, createQuote, removeQuoteItem, saveQuoteTerms, setQuoteStatus } from "../../../orcamento-actions";
+import { addQuoteItem, createQuote, removeQuoteItem, savePaymentPlan, saveQuoteTerms, setQuoteStatus } from "../../../orcamento-actions";
 
 const reais = (c: number) => (c ? (c / 100).toFixed(2).replace(".", ",") : "");
 
@@ -105,7 +108,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
           <form action={saveQuoteTerms.bind(null, quote.id)} className="flex flex-col gap-4 p-5">
             <fieldset disabled={locked} className="contents">
               <Field label="Pagamento">
-                <select name="payment_plan" defaultValue={custom ? "keep" : quote.payment_plan} className="sd-field-input">
+                <select key={custom?.name ?? quote.payment_plan} name="payment_plan" defaultValue={custom ? "keep" : quote.payment_plan} className="sd-field-input">
                   {custom && <option value="keep">{custom.name}</option>}
                   {Object.entries(PLAN_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   {(plans ?? []).filter((p) => p.name !== custom?.name).map((p) => <option key={p.id} value={`custom:${p.id}`}>{p.name}</option>)}
@@ -122,6 +125,19 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
           <p className="small border-t border-line px-5 py-3 text-ink-muted">
             Inclui {project.review_rounds_included} rodadas de revisão; extra a {formatBRL(project.extra_round_price_cents)}.
           </p>
+          {!locked && (
+            <div className="border-t border-line px-5 py-3">
+              <Modal title="Nova forma de pagamento" keepOpen triggerClass="sd-btn sd-btn-ghost sd-btn-sm" trigger={<><Plus size={14} /> Criar forma de pagamento</>}>
+                <StateForm action={savePaymentPlan}>
+                  <input type="hidden" name="quote_id" value={quote.id} />
+                  <Field label="Nome" hint="Como aparece para o cliente. Ex.: 40% sinal + 2x no cartão"><input name="name" required maxLength={80} className="sd-field-input" /></Field>
+                  <PlanBuilder />
+                  <p className="small text-ink-muted">Fica salva em Configurações → Formas de pagamento para usar em outros orçamentos.</p>
+                  <button className="sd-btn sd-btn-primary self-start">Criar e usar neste orçamento</button>
+                </StateForm>
+              </Modal>
+            </div>
+          )}
         </Card>
 
         <Card title="Enviar">
