@@ -24,16 +24,28 @@ export async function asaas<T>(env: AsaasEnv, apiKey: string, path: string, body
 // Cria (ou atualiza) o webhook de cobranças do SETDESK na conta Asaas da produtora, para a baixa
 // automática funcionar sem a pessoa configurar nada. Só roda com o app publicado (APP_URL https).
 export async function ensureWebhook(env: AsaasEnv, apiKey: string, orgId: string, token: string, email: string) {
+  return ensureWebhookAt(env, apiKey, `/api/asaas/${orgId}`, token, email, ["PAYMENT_RECEIVED", "PAYMENT_CONFIRMED", "PAYMENT_OVERDUE", "PAYMENT_DELETED", "PAYMENT_REFUNDED"]);
+}
+
+export async function ensureWebhookAt(env: AsaasEnv, apiKey: string, path: string, token: string, email: string, events: string[]) {
   const base = process.env.APP_URL?.replace(/\/$/, "");
   if (!base?.startsWith("https://")) return "sem-url" as const;
-  const url = `${base}/api/asaas/${orgId}`;
-  const body = {
-    name: "SETDESK", url, email, enabled: true, interrupted: false, apiVersion: 3, authToken: token, sendType: "SEQUENTIALLY",
-    events: ["PAYMENT_RECEIVED", "PAYMENT_CONFIRMED", "PAYMENT_OVERDUE", "PAYMENT_DELETED", "PAYMENT_REFUNDED"],
-  };
+  const url = base + path;
+  const body = { name: "SETDESK", url, email, enabled: true, interrupted: false, apiVersion: 3, authToken: token, sendType: "SEQUENTIALLY", events };
   const { data } = await asaas<{ data: { id: string; url: string }[] }>(env, apiKey, "/webhooks?limit=100");
   const found = data.find((w) => w.url === url);
   if (found) await asaas(env, apiKey, `/webhooks/${found.id}`, body, "PUT");
   else await asaas(env, apiKey, "/webhooks", body);
   return "ok" as const;
 }
+
+// Conta Asaas do próprio SETDESK, que cobra as assinaturas das produtoras.
+export function platformAsaas() {
+  const key = process.env.ASAAS_PLATFORM_KEY;
+  if (!key) return null;
+  const env: AsaasEnv = process.env.ASAAS_PLATFORM_ENV === "production" ? "production" : "sandbox";
+  return { env, call: <T>(path: string, body?: unknown, method?: "PUT") => asaas<T>(env, key, path, body, method), key };
+}
+
+export const PLATFORM_HOOK_PATH = "/api/assinatura/asaas";
+export const PLATFORM_HOOK_EVENTS = ["PAYMENT_CREATED", "PAYMENT_RECEIVED", "PAYMENT_CONFIRMED", "PAYMENT_OVERDUE", "SUBSCRIPTION_DELETED", "SUBSCRIPTION_INACTIVATED"];

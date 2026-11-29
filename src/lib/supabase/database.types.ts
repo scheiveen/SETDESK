@@ -778,6 +778,21 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_secrets: {
+        Row: {
+          name: string
+          value: string
+        }
+        Insert: {
+          name: string
+          value: string
+        }
+        Update: {
+          name?: string
+          value?: string
+        }
+        Relationships: []
+      }
       portfolio_items: {
         Row: {
           client: string | null
@@ -1239,6 +1254,7 @@ export type Database = {
           current_period_end: string | null
           cycle: Database["public"]["Enums"]["billing_cycle"]
           org_id: string
+          pay_url: string | null
           plan_id: string
           status: Database["public"]["Enums"]["subscription_status"]
           trial_ends_at: string
@@ -1250,6 +1266,7 @@ export type Database = {
           current_period_end?: string | null
           cycle?: Database["public"]["Enums"]["billing_cycle"]
           org_id: string
+          pay_url?: string | null
           plan_id?: string
           status?: Database["public"]["Enums"]["subscription_status"]
           trial_ends_at?: string
@@ -1261,6 +1278,7 @@ export type Database = {
           current_period_end?: string | null
           cycle?: Database["public"]["Enums"]["billing_cycle"]
           org_id?: string
+          pay_url?: string | null
           plan_id?: string
           status?: Database["public"]["Enums"]["subscription_status"]
           trial_ends_at?: string
@@ -1463,6 +1481,10 @@ export type Database = {
         Args: { p_company: string; p_email: string; p_name: string }
         Returns: undefined
       }
+      link_asaas_subscription: {
+        Args: { p_customer: string; p_pay_url: string; p_subscription: string }
+        Returns: undefined
+      }
       list_waitlist: {
         Args: never
         Returns: {
@@ -1478,6 +1500,18 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      platform_asaas_token: { Args: never; Returns: string }
+      platform_asaas_webhook: {
+        Args: {
+          p_due: string
+          p_event: string
+          p_org: string
+          p_pay_url: string
+          p_subscription: string
+          p_token: string
+        }
+        Returns: undefined
       }
       quote_total: { Args: { p_quote: string }; Returns: number }
       sign_contract: {

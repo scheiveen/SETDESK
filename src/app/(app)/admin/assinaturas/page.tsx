@@ -3,7 +3,7 @@ import { Card, Empty, Field, PageHeader, Row } from "@/components/page";
 import { StateForm } from "@/components/state-form";
 import { AdminTabs } from "@/components/admin-tabs";
 import { SUB_STATUS, trialDaysLeft } from "@/lib/billing";
-import { savePlanPrices } from "../../billing-actions";
+import { connectPlatformWebhook, savePlanPrices } from "../../billing-actions";
 
 export const metadata = { title: "Assinaturas · Admin" };
 const TAG = { teste: "sd-tag-revisao", ativa: "sd-tag-aprovado", atrasada: "sd-tag-atrasado", cancelada: "" } as const;
@@ -30,6 +30,14 @@ export default async function SubscriptionsAdmin() {
             {o.status && <span className={`sd-tag ${TAG[o.status]}`}>{o.status === "teste" && o.trial_ends_at ? `Teste · ${trialDaysLeft(o.trial_ends_at)} dias` : SUB_STATUS[o.status]}</span>}
           </Row>
         )) : <Empty title="Nenhuma produtora" />}
+      </Card>
+      <Card title="Cobrança pelo Asaas">
+        <StateForm action={connectPlatformWebhook}>
+          <p className="small text-ink-muted">{process.env.ASAAS_PLATFORM_KEY
+            ? `Chave da conta Asaas do SETDESK configurada (${process.env.ASAAS_PLATFORM_ENV === "production" ? "produção" : "sandbox"}). Conecte o webhook para as assinaturas mudarem sozinhas quando o pagamento cair.`
+            : "Falta a chave ASAAS_PLATFORM_KEY no servidor. Sem ela, escolher um plano só registra a escolha."}</p>
+          <button className="sd-btn sd-btn-secondary self-start" disabled={!process.env.ASAAS_PLATFORM_KEY}>Conectar webhook</button>
+        </StateForm>
       </Card>
       <Card title="Preços dos planos">
         <StateForm action={savePlanPrices}>
