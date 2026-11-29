@@ -85,20 +85,10 @@ export function NavList({ reviews, variant }: { reviews: number; variant: "side"
       {main.slice(0, 2).map(link)}
       {create}
       {main.slice(2).map(link)}
-      <details className="sd-more" key={"more" + pathname}>
-        <summary className={`sd-nav ${moreActive ? "is-active" : ""}`}>
-          <Ellipsis size={20} strokeWidth={1.6} aria-hidden />
-          <span className="sd-nav-label">Mais</span>
-        </summary>
-        <div className="sd-create-menu">
-          {more.map(({ href, full, label, icon: Icon }) => (
-            <Link key={href} href={href} className="sd-create-item" aria-current={isActive(href) ? "page" : undefined}>
-              <span className="sd-create-icon"><Icon size={18} strokeWidth={1.75} aria-hidden /></span>
-              <span className="font-semibold">{full ?? label}</span>
-            </Link>
-          ))}
-        </div>
-      </details>
+      <Link href="/mais" className={`sd-nav ${moreActive || pathname === "/mais" ? "is-active" : ""}`} aria-current={pathname === "/mais" ? "page" : undefined}>
+        <Ellipsis size={20} strokeWidth={1.6} aria-hidden />
+        <span className="sd-nav-label">Mais</span>
+      </Link>
     </nav>
   );
 }
