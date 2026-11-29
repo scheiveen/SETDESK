@@ -7,6 +7,7 @@ import { optPhone, optStr, str } from "@/lib/form";
 import { revoke, syncGoogle } from "@/lib/google";
 import { listAccounts } from "@/lib/zernio";
 import { isHex } from "@/lib/accent";
+import { DEFAULT_DOCK, DEFAULT_SIDE, DOCK_SIZE, parseNav } from "@/lib/nav";
 
 type S = { error?: string; ok?: string };
 
@@ -175,4 +176,19 @@ export async function saveLegal(_: S, f: FormData): Promise<S> {
   if (error) return { error: "Não foi possível salvar." };
   refresh();
   return { ok: "Salvo. Os próximos contratos já saem com esses dados." };
+}
+
+// Menu personalizado (Configurações → Menu): ordem/itens do desktop e os 4 atalhos do celular, por usuário.
+export async function saveNav(_: S, f: FormData): Promise<S> {
+  const { supabase, user } = await requireOrg();
+  const current = parseNav(user.user_metadata?.nav);
+  const read = (k: string) => { try { return JSON.parse(str(f, k) || "null"); } catch { return null; } };
+  const reset = str(f, "reset");
+  const side = reset === "side" ? DEFAULT_SIDE : read("side") ?? current.side;
+  const dock = reset === "dock" ? DEFAULT_DOCK : read("dock") ?? current.dock;
+  if (Array.isArray(dock) && dock.length !== DOCK_SIZE) return { error: `Escolha exatamente ${DOCK_SIZE} atalhos para a barra do celular.` };
+  const { error } = await supabase.auth.updateUser({ data: { nav: parseNav({ side, dock }) } });
+  if (error) return { error: "Não foi possível salvar o menu." };
+  refresh();
+  return { ok: reset ? "Voltou ao padrão." : "Menu salvo." };
 }

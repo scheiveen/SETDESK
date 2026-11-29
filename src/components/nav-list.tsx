@@ -3,30 +3,27 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, FolderOpen, CalendarDays, User, ReceiptText, FileText, Clapperboard, Settings, Plus,
+  Plus,
   FolderPlus, UserPlus, BadgeDollarSign, Film, Ellipsis,
   type LucideIcon,
 } from "lucide-react";
+import { NAV_ITEMS, type NavKey } from "@/lib/nav";
+import { NAV_ICONS } from "@/lib/nav-icons";
+
 
 type Item = { href: string; label: string; full?: string; icon: LucideIcon; count?: number; alert?: boolean };
 
 // "side": menu lateral do desktop. "dock": barra flutuante do celular, com o botão de criar no meio.
-export function NavList({ reviews, variant }: { reviews: number; variant: "side" | "dock" }) {
+export function NavList({ reviews, variant, keys }: { reviews: number; variant: "side" | "dock"; keys: NavKey[] }) {
   const pathname = usePathname();
-  // ordem do menu; Revisões fica dentro de Projetos (o selo de pendências vai no Projetos)
-  const all: Item[] = [
-    { href: "/painel", label: "Painel", icon: LayoutDashboard },
-    { href: "/agenda", label: "Agenda", icon: CalendarDays },
-    { href: "/clientes", label: "Clientes", icon: User },
-    { href: "/financeiro", label: "Finanças", full: "Financeiro", icon: ReceiptText },
-    { href: "/projetos", label: "Projetos", icon: FolderOpen, count: reviews, alert: reviews > 0 },
-    { href: "/orcamentos", label: "Orçam.", full: "Orçamentos", icon: FileText },
-    { href: "/portfolio", label: "Portfólio", icon: Clapperboard },
-    { href: "/configuracoes", label: "Config", full: "Configurações", icon: Settings },
-  ];
+  // ordem e itens escolhidos pelo usuário (Configurações → Menu). O selo de revisões vai em Revisões se estiver no menu, senão em Projetos.
+  const all: Item[] = keys.map((k) => {
+    const badge = k === "revisoes" || (k === "projetos" && !keys.includes("revisoes"));
+    return { ...NAV_ITEMS[k], icon: NAV_ICONS[k], ...(badge ? { count: reviews, alert: reviews > 0 } : {}) };
+  });
   const isActive = (href: string) =>
-    href === "/projetos" ? ["/projetos", "/diarias", "/revisoes"].some((p) => pathname.startsWith(p))
-    : href === "/configuracoes" ? ["/configuracoes", "/equipe", "/equipamentos"].some((p) => pathname.startsWith(p))
+    href === "/projetos" ? ["/projetos", "/diarias", ...(keys.includes("revisoes") ? [] : ["/revisoes"])].some((p) => pathname.startsWith(p))
+    : href === "/configuracoes" ? ["/configuracoes", ...(["/equipe", "/equipamentos"] as const).filter((p) => !keys.includes(p.slice(1) as NavKey))].some((p) => pathname.startsWith(p))
     : pathname.startsWith(href);
   const side = variant === "side";
   const link = ({ href, label, full, icon: Icon, count, alert }: Item) => {
@@ -73,15 +70,13 @@ export function NavList({ reviews, variant }: { reviews: number; variant: "side"
         {all.map(link)}
       </nav>
     );
-  // No celular cabem 4 atalhos + o botão de criar; o resto vai para "Mais".
-  const main = ["/painel", "/agenda", "/financeiro", "/projetos"].map((h) => all.find((i) => i.href === h)!);
-  const more = all.filter((i) => !main.includes(i));
-  const moreActive = more.some((i) => isActive(i.href));
+  // No celular: os 4 atalhos escolhidos + o botão de criar; o resto fica na página "Mais".
+  const moreActive = !all.some((i) => isActive(i.href));
   return (
     <nav aria-label="Principal" className="sd-dock">
-      {main.slice(0, 2).map(link)}
+      {all.slice(0, 2).map(link)}
       {create}
-      {main.slice(2).map(link)}
+      {all.slice(2).map(link)}
       <Link href="/mais" className={`sd-nav ${moreActive || pathname === "/mais" ? "is-active" : ""}`} aria-current={pathname === "/mais" ? "page" : undefined}>
         <Ellipsis size={20} strokeWidth={1.6} aria-hidden />
         <span className="sd-nav-label">Mais</span>

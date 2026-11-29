@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BriefcaseBusiness, Building2, ChevronRight, CreditCard, ListChecks, Plug, UserRound, Users, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, Building2, ChevronRight, CreditCard, PanelsTopLeft, ListChecks, Plug, UserRound, Users, type LucideIcon } from "lucide-react";
 import { requireOrg } from "@/lib/org";
 import { PageHeader } from "@/components/page";
 
@@ -7,10 +7,11 @@ import { PageHeader } from "@/components/page";
 const OPTIONS: { href: string; label: string; hint: string; Icon: LucideIcon; color: string }[] = [
   { href: "/configuracoes/perfil", label: "Perfil", hint: "Sua foto e sua conta", Icon: UserRound, color: "#FF4D17" },
   { href: "/configuracoes/produtora", label: "Produtora", hint: "Nome, contatos e endereço do portfólio", Icon: Building2, color: "#FBBF24" },
+  { href: "/configuracoes/menu", label: "Menu", hint: "Ordem do menu no computador e atalhos do celular", Icon: PanelsTopLeft, color: "#22D3EE" },
   { href: "/configuracoes/pagamento", label: "Formas de pagamento", hint: "Sinal, parcelas e prazos dos orçamentos", Icon: CreditCard, color: "#F4F0E8" },
   { href: "/equipe", label: "Equipe", hint: "Freelancers e núcleo fixo, com diária", Icon: Users, color: "#60A5FA" },
   { href: "/equipamentos", label: "Equipamentos", hint: "Próprios e alugados, com custo por diária", Icon: BriefcaseBusiness, color: "#A78BFA" },
-  { href: "/configuracoes/integracoes", label: "Integrações", hint: "Cobrança no Asaas e Google Calendar", Icon: Plug, color: "#34D399" },
+  { href: "/configuracoes/integracoes", label: "Integrações", hint: "Conecte outras plataformas", Icon: Plug, color: "#34D399" },
 ];
 
 export default async function SettingsPage() {
