@@ -37,3 +37,16 @@ export function timeAgo(iso: string, now = Date.now()): string {
   if (h < 48) return "ontem";
   return new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
 }
+
+// Telefone no padrão (XX) XXXXX-XXXX (celular) ou (XX) XXXX-XXXX (fixo). Aceita +55 na frente.
+// Enquanto a pessoa digita, formata o que já tem; número fora do padrão brasileiro fica como veio.
+export function formatPhone(value: string) {
+  let d = value.replace(/\D/g, "");
+  if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
+  if (d.length > 11) return value.trim();
+  if (d.length <= 2) return d ? `(${d}` : "";
+  const ddd = `(${d.slice(0, 2)}) `, rest = d.slice(2);
+  if (rest.length <= 4) return ddd + rest;
+  const split = rest.length === 9 ? 5 : 4;
+  return `${ddd}${rest.slice(0, split)}-${rest.slice(split)}`;
+}

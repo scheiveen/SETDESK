@@ -1,8 +1,9 @@
-import { parseBRL } from "@/lib/format";
+import { formatPhone, parseBRL } from "@/lib/format";
 
 // Leitura de FormData nas server actions. Lança erro em entrada inválida (fronteira de confiança).
 export const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 export const optStr = (f: FormData, k: string) => str(f, k) || null;
+export const optPhone = (f: FormData, k: string) => formatPhone(str(f, k)) || null;
 
 export function money(f: FormData, k: string, required = false): number {
   const raw = str(f, k);

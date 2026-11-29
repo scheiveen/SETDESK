@@ -4,7 +4,7 @@ import { isTier } from "@/lib/rental";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { requireOrg } from "@/lib/org";
-import { money, optStr, required, str } from "@/lib/form";
+import { money, optPhone, optStr, required, str } from "@/lib/form";
 
 function fail(error: { message: string } | null) {
   if (error) throw new Error(error.message);
@@ -13,7 +13,7 @@ function fail(error: { message: string } | null) {
 // ---------- clientes ----------
 export async function saveClient(id: string | null, f: FormData) {
   const { supabase, org } = await requireOrg();
-  const row = { name: required(f, "name"), company: optStr(f, "company"), email: optStr(f, "email"), phone: optStr(f, "phone"), document: optStr(f, "document"), address: optStr(f, "address"), legal_rep: optStr(f, "legal_rep"), notes: optStr(f, "notes") };
+  const row = { name: required(f, "name"), company: optStr(f, "company"), email: optStr(f, "email"), phone: optPhone(f, "phone"), document: optStr(f, "document"), address: optStr(f, "address"), legal_rep: optStr(f, "legal_rep"), notes: optStr(f, "notes") };
   const { error } = id
     ? await supabase.from("clients").update(row).eq("id", id)
     : await supabase.from("clients").insert({ ...row, org_id: org.id });
@@ -58,7 +58,7 @@ export async function archiveLead(leadId: string) {
 export async function savePerson(id: string | null, f: FormData) {
   const { supabase, org } = await requireOrg();
   const row = {
-    name: required(f, "name"), role: optStr(f, "role"), phone: optStr(f, "phone"), email: optStr(f, "email"),
+    name: required(f, "name"), role: optStr(f, "role"), phone: optPhone(f, "phone"), email: optStr(f, "email"),
     day_rate_cents: money(f, "day_rate"), is_core: str(f, "is_core") === "on", notes: optStr(f, "notes"),
   };
   const { error } = id ? await supabase.from("people").update(row).eq("id", id) : await supabase.from("people").insert({ ...row, org_id: org.id });

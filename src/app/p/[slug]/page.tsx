@@ -1,4 +1,5 @@
 import { Loader } from "@/components/loader";
+import { PhoneInput } from "@/components/phone-input";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -67,7 +68,7 @@ async function PortfolioView({ params }: { params: PageProps<"/p/[slug]">["param
         <StateForm action={sendLead.bind(null, slug)}>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="sd-field min-w-0"><span className="sd-field-label">Nome</span><input name="name" required autoComplete="name" className="sd-field-input" /></label>
-            <label className="sd-field min-w-0"><span className="sd-field-label">WhatsApp</span><input name="phone" autoComplete="tel" className="sd-field-input" /></label>
+            <label className="sd-field min-w-0"><span className="sd-field-label">WhatsApp</span><PhoneInput name="phone" /></label>
             <label className="sd-field min-w-0 sm:col-span-2"><span className="sd-field-label">E-mail</span><input name="email" type="email" autoComplete="email" className="sd-field-input" /></label>
             <label className="sd-field min-w-0 sm:col-span-2"><span className="sd-field-label">Conte sobre o projeto</span><textarea name="message" rows={4} maxLength={4000} className="sd-field-input h-auto py-2" /></label>
             <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />

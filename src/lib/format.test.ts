@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatTimecode, parseTimecode, parseBRL } from "./format.ts";
+import { formatPhone, formatTimecode, parseTimecode, parseBRL } from "./format.ts";
 
 test("timecode", () => {
   assert.equal(formatTimecode(92.7), "1:32");
@@ -25,4 +25,13 @@ test("timeAgo", async () => {
   assert.equal(timeAgo("2026-11-28T11:48:00Z", now), "há 12 min");
   assert.equal(timeAgo("2026-11-28T10:00:00Z", now), "há 2 h");
   assert.equal(timeAgo("2026-11-27T09:00:00Z", now), "ontem");
+});
+
+test("telefone no padrão (XX) XXXXX-XXXX", () => {
+  assert.equal(formatPhone("11999990000"), "(11) 99999-0000");
+  assert.equal(formatPhone("+55 11 99999-0000"), "(11) 99999-0000");
+  assert.equal(formatPhone("1133334444"), "(11) 3333-4444");
+  assert.equal(formatPhone("1199"), "(11) 99");
+  assert.equal(formatPhone(""), "");
+  assert.equal(formatPhone("+1 415 555 0100 22"), "+1 415 555 0100 22");
 });

@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { requireOrg } from "@/lib/org";
 import { asaas, ensureWebhook, type AsaasEnv } from "@/lib/asaas";
-import { optStr, str } from "@/lib/form";
+import { optPhone, optStr, str } from "@/lib/form";
 import { revoke, syncGoogle } from "@/lib/google";
 import { listAccounts } from "@/lib/zernio";
 import { isHex } from "@/lib/accent";
@@ -18,7 +18,7 @@ export async function saveProfile(_: S, f: FormData): Promise<S> {
   if (slug && !/^[a-z0-9](-?[a-z0-9])*$/.test(slug)) return { error: "Endereço: só letras minúsculas, números e hífen." };
   if (slug && (slug.length < 3 || slug.length > 40)) return { error: "Endereço: de 3 a 40 caracteres." };
   const { error } = await supabase.from("organizations").update({
-    name, slug, bio: optStr(f, "bio"), city: optStr(f, "city"), whatsapp: optStr(f, "whatsapp"),
+    name, slug, bio: optStr(f, "bio"), city: optStr(f, "city"), whatsapp: optPhone(f, "whatsapp"),
     instagram: optStr(f, "instagram")?.replace(/^@/, "") ?? null, public_email: optStr(f, "public_email"),
   }).eq("id", org.id);
   if (error) return { error: error.code === "23505" ? "Esse endereço já está em uso." : "Não foi possível salvar." };

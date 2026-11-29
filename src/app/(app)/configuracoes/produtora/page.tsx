@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PhoneInput } from "@/components/phone-input";
 import { ExternalLink } from "lucide-react";
 import { requireOrg } from "@/lib/org";
 import { Card, Field, PageHeader } from "@/components/page";
@@ -47,7 +48,7 @@ export default async function ProducerSettings() {
             <Field label="Nome"><input name="name" required defaultValue={o.name} className="sd-field-input" /></Field>
             <Field label="Endereço do portfólio" hint={o.slug ? `/p/${o.slug}` : "Ex.: correnteza-filmes"}><input name="slug" defaultValue={o.slug ?? ""} className="sd-field-input" /></Field>
             <Field label="Cidade"><input name="city" defaultValue={o.city ?? ""} className="sd-field-input" /></Field>
-            <Field label="WhatsApp"><input name="whatsapp" defaultValue={o.whatsapp ?? ""} className="sd-field-input" /></Field>
+            <Field label="WhatsApp"><PhoneInput name="whatsapp" defaultValue={o.whatsapp} /></Field>
             <Field label="Instagram"><input name="instagram" defaultValue={o.instagram ?? ""} placeholder="@" className="sd-field-input" /></Field>
             <Field label="E-mail de contato"><input name="public_email" type="email" defaultValue={o.public_email ?? ""} className="sd-field-input" /></Field>
             <Field label="Sobre" className="sm:col-span-2"><textarea name="bio" rows={3} defaultValue={o.bio ?? ""} className="sd-field-input h-auto py-2" /></Field>

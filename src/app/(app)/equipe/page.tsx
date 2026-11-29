@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { PhoneInput } from "@/components/phone-input";
 import { requireOrg } from "@/lib/org";
 import { Card, Empty, Field, PageHeader } from "@/components/page";
 import { EditRow } from "@/components/edit-row";
@@ -15,7 +16,7 @@ function PersonFields({ p = {} }: { p?: P }) {
       <Field label="Nome"><input name="name" required defaultValue={p.name ?? ""} className="sd-field-input" /></Field>
       <Field label="Função"><input name="role" placeholder="Câmera, som, gaffer…" defaultValue={p.role ?? ""} className="sd-field-input" /></Field>
       <Field label="Diária (R$)"><input name="day_rate" inputMode="decimal" placeholder="0,00" defaultValue={reais(p.day_rate_cents)} className="sd-field-input" /></Field>
-      <Field label="WhatsApp"><input name="phone" defaultValue={p.phone ?? ""} className="sd-field-input" /></Field>
+      <Field label="WhatsApp"><PhoneInput name="phone" defaultValue={p.phone} /></Field>
       <Field label="E-mail"><input name="email" type="email" defaultValue={p.email ?? ""} className="sd-field-input" /></Field>
       <label className="flex items-center gap-2 self-end pb-2 text-sm">
         <input type="checkbox" name="is_core" defaultChecked={p.is_core} className="size-4 accent-[var(--sinal)]" /> Núcleo fixo
