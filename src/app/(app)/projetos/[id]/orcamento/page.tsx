@@ -122,6 +122,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
 
         <Card title="Enviar">
           <div className="flex flex-col gap-3 p-5">
+            {!locked && <p className="small text-ink-muted">O cliente recebe uma página com o orçamento, baixa o PDF e aprova ali mesmo com o nome dele. Ao aprovar, as parcelas vão para o Financeiro.</p>}
             {draft && (
               <form action={setQuoteStatus.bind(null, quote.id, "enviado")}>
                 <button className="sd-btn sd-btn-primary w-full justify-center"><Send size={18} /> Marcar como enviado e gerar link</button>
