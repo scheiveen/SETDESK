@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PageSkeleton } from "@/components/skeleton";
 import Link from "next/link";
 import { CalendarDays, LogOut } from "lucide-react";
 import { requireOrg } from "@/lib/org";
@@ -82,7 +83,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <main className="w-full min-w-0 flex-1 px-5 pb-36 pt-6 lg:px-10 lg:pb-12 lg:pt-10">
-          <Suspense fallback={<Loader />}>{children}</Suspense>
+          <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
         </main>
       </div>
 

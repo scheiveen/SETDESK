@@ -1,1 +1,1 @@
-export { default } from "@/components/loader";
+export { default } from "@/components/skeleton";

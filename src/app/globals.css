@@ -112,3 +112,9 @@ body {
 .lp-split .sd-split-form { padding: 32px 0; }
 .lp-split .lp-wait { width: 100%; gap: 12px; }
 .lp-split .lp-wait-ok { color: var(--ink); }
+
+/* esqueleto de carregamento */
+.sd-sk { border-radius: 8px; background: linear-gradient(90deg, var(--surface-sunken, rgba(127,127,127,.12)) 0%, color-mix(in srgb, var(--ink) 9%, transparent) 50%, var(--surface-sunken, rgba(127,127,127,.12)) 100%) 0 0 / 200% 100%; animation: sd-sk 1.4s ease-in-out infinite; }
+.sd-sk-card { border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface-raised); }
+@keyframes sd-sk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .sd-sk { animation: none; } }
