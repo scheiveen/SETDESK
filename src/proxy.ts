@@ -5,6 +5,8 @@ const PUBLIC_PATHS = ["/login", "/privacidade", "/termos", "/manifest.webmanifes
 
 // Renova a sessão do Supabase em toda request e manda quem não está logado para /login.
 export async function proxy(request: NextRequest) {
+  // caminho atual para o servidor saber onde a assinatura bloqueada ainda pode entrar (sobrescreve o que vier do cliente)
+  request.headers.set("x-sd-path", request.nextUrl.pathname);
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

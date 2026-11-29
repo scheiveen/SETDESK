@@ -1501,6 +1501,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      org_is_founder: { Args: { p_org: string }; Returns: boolean }
       platform_asaas_token: { Args: never; Returns: string }
       platform_asaas_webhook: {
         Args: {

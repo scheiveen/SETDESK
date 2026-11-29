@@ -1,5 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { isBlocked } from "@/lib/billing";
 import { createClient } from "@/lib/supabase/server";
 import { LAUNCHED } from "@/lib/launch";
 
@@ -11,13 +13,23 @@ export const requireOrg = cache(async () => {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/login");
   // permissão e produtora em paralelo
-  const [, { data: org }] = await Promise.all([
+  const [, { data: row }] = await Promise.all([
     requireLaunchAccess(),
-    supabase.from("organizations").select("id, name, logo_url").order("created_at").limit(1).maybeSingle(),
+    supabase.from("organizations").select("id, name, logo_url, subscriptions(status, trial_ends_at, current_period_end)").order("created_at").limit(1).maybeSingle(),
   ]);
-  if (!org) redirect("/onboarding");
+  if (!row) redirect("/onboarding");
+  const { subscriptions: sub, ...org } = row;
+  await requireActiveSubscription(sub);
   return { supabase, user: auth.user, org };
 });
+
+// Teste vencido, cancelada ou atrasada além da carência: só a página da assinatura abre (o admin da plataforma nunca é bloqueado).
+export const BLOCKED_HOME = "/configuracoes/assinatura";
+async function requireActiveSubscription(sub: Parameters<typeof isBlocked>[0] | null) {
+  if (!sub || !isBlocked(sub)) return;
+  if ((await headers()).get("x-sd-path") === BLOCKED_HOME || (await isPlatformAdmin())) return;
+  redirect(BLOCKED_HOME);
+}
 
 
 // Dono do SETDESK (tabela platform_admins). cache(): uma ida ao banco por requisição.

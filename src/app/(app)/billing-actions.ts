@@ -5,6 +5,7 @@ import { requireOrg } from "@/lib/org";
 import { money, str } from "@/lib/form";
 import { PLATFORM_HOOK_EVENTS, PLATFORM_HOOK_PATH, ensureWebhookAt, platformAsaas } from "@/lib/asaas";
 import { todaySP } from "@/lib/dates";
+import { founderPrice } from "@/lib/billing";
 
 type S = { error?: string; ok?: string };
 
@@ -19,12 +20,14 @@ export async function choosePlan(_: S, f: FormData): Promise<S> {
   const pay = platformAsaas();
   if (!pay) { refresh(); return { ok: "Plano escolhido. O pagamento pelo Asaas será liberado em breve." }; }
 
-  const [{ data: plan }, { data: sub }, { data: o }] = await Promise.all([
+  const [{ data: plan }, { data: sub }, { data: o }, { data: founder }] = await Promise.all([
     supabase.from("billing_plans").select("name, price_month_cents, price_year_cents").eq("id", planId).single(),
     supabase.from("subscriptions").select("status, trial_ends_at, asaas_customer_id, asaas_subscription_id").eq("org_id", org.id).single(),
     supabase.from("organizations").select("legal_name, document").eq("id", org.id).single(),
+    supabase.rpc("org_is_founder", { p_org: org.id }),
   ]);
-  const cents = cycle === "anual" ? plan?.price_year_cents : plan?.price_month_cents;
+  const list = cycle === "anual" ? plan?.price_year_cents : plan?.price_month_cents;
+  const cents = list && founder ? founderPrice(list) : list;
   if (!plan || !sub || !cents) return { error: "Este plano ainda não tem preço." };
   const doc = (str(f, "document") || o?.document || "").replace(/\D/g, "");
   if (doc.length !== 11 && doc.length !== 14) return { error: "Informe o CPF ou CNPJ da produtora para emitir a cobrança." };
@@ -34,7 +37,7 @@ export async function choosePlan(_: S, f: FormData): Promise<S> {
     const customer = sub.asaas_customer_id ?? (await pay.call<{ id: string }>("/customers", {
       name: o?.legal_name || org.name, cpfCnpj: doc, email: user.email, externalReference: org.id, notificationDisabled: false,
     })).id;
-    const value = cents / 100, asaasCycle = cycle === "anual" ? "YEARLY" : "MONTHLY", description = `SETDESK · plano ${plan.name} (${cycle})`;
+    const value = cents / 100, asaasCycle = cycle === "anual" ? "YEARLY" : "MONTHLY", description = `SETDESK · plano ${plan.name} (${cycle})${founder ? " · preço de fundador" : ""}`;
     let subscription = sub.asaas_subscription_id;
     if (subscription) {
       await pay.call(`/subscriptions/${subscription}`, { value, cycle: asaasCycle, description, updatePendingPayments: true }, "PUT");

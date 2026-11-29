@@ -10,3 +10,18 @@ export function yearlySavings(month: number | null, year: number | null) {
   if (!month || !year) return 0;
   return Math.max(0, month * 12 - year);
 }
+
+// Preço de fundador (quem veio da lista de espera): 30% de desconto, arredondado para reais inteiros.
+export const FOUNDER_OFF = 30;
+export function founderPrice(cents: number) {
+  return Math.round((cents * (100 - FOUNDER_OFF)) / 100 / 100) * 100;
+}
+
+// Assinatura sem acesso: teste vencido, cancelada, ou atrasada há mais de 7 dias.
+export const GRACE_DAYS = 7;
+export function isBlocked(s: { status: keyof typeof SUB_STATUS; trial_ends_at: string; current_period_end: string | null }, now = Date.now()) {
+  if (s.status === "cancelada") return true;
+  if (s.status === "teste") return Date.parse(s.trial_ends_at) < now;
+  if (s.status === "atrasada") return Date.parse(s.current_period_end ?? s.trial_ends_at) + GRACE_DAYS * 86_400_000 < now;
+  return false;
+}
