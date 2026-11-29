@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/skeleton";
 import Link from "next/link";
 import { CalendarDays, LogOut } from "lucide-react";
-import { requireOrg } from "@/lib/org";
+import { pendingReviews, requireOrg } from "@/lib/org";
 import { NavList } from "@/components/nav-list";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Loader } from "@/components/loader";
@@ -33,15 +33,8 @@ function SignOut() {
 
 // Desktop: menu lateral. Celular: barra no topo + barra flutuante embaixo.
 async function Shell({ children }: { children: React.ReactNode }) {
-  const { supabase, user, org } = await requireOrg();
-  // comentários do cliente ainda abertos em vídeos não aprovados
-  const { count } = await supabase
-    .from("review_comments")
-    .select("id, deliverable_versions!inner(deliverables!inner(approved_at))", { count: "exact", head: true })
-    .eq("from_client", true)
-    .eq("resolved", false)
-    .is("deliverable_versions.deliverables.approved_at", null);
-  const reviews = count ?? 0;
+  const { user, org } = await requireOrg();
+  const reviews = await pendingReviews();
   const email = user.email ?? "";
   const me = <UserAvatar email={email} url={user.user_metadata?.avatar_url as string | undefined} />;
 

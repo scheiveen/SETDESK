@@ -20,7 +20,7 @@ export default async function ReviewsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Revisões" />
+      <PageHeader title="Revisões" crumbs={[{ href: "/projetos", label: "Projetos" }]} />
       <Card title={`Em revisão (${active.length})`}>
         {active.length ? active.map((r) => (
           <Row key={r.id}>

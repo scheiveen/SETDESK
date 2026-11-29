@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
-import { requireOrg } from "@/lib/org";
+import { MessageSquareText, Plus } from "lucide-react";
+import { pendingReviews, requireOrg } from "@/lib/org";
 import { listProjects } from "@/lib/projects";
 import { Board } from "./board";
 
@@ -14,7 +14,7 @@ const FILTERS = [
 export default async function ProjectsPage({ searchParams }: PageProps<"/projetos">) {
   const { f } = await searchParams;
   const { supabase, org } = await requireOrg();
-  const all = await listProjects(supabase);
+  const [all, reviews] = await Promise.all([listProjects(supabase), pendingReviews()]);
   const count = (key?: string) => (key ? all.filter((p) => p.tag.kind === key).length : all.length);
   const projects = typeof f === "string" ? all.filter((p) => p.tag.kind === f) : all;
 
@@ -25,9 +25,15 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/projeto
           <p className="label uppercase text-ink-muted">{org.name}</p>
           <h1 className="display mt-1">Projetos</h1>
         </div>
-        <Link href="/projetos/novo" className="sd-btn sd-btn-primary">
-          <Plus size={18} strokeWidth={2} /> Novo projeto
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/revisoes" className="sd-btn sd-btn-secondary">
+            <MessageSquareText size={18} strokeWidth={1.75} /> Revisões
+            {reviews > 0 && <span className="sd-nav-count is-alert static">{reviews}</span>}
+          </Link>
+          <Link href="/projetos/novo" className="sd-btn sd-btn-primary">
+            <Plus size={18} strokeWidth={2} /> Novo projeto
+          </Link>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">

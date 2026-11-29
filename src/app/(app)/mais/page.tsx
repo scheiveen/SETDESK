@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { BriefcaseBusiness, CalendarDays, ChevronRight, Clapperboard, CreditCard, FileText, Settings, User, Users, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, ChevronRight, MessageSquareText, Clapperboard, CreditCard, FileText, Settings, User, Users, type LucideIcon } from "lucide-react";
 import { PageHeader } from "@/components/page";
 
 // Página do botão "Mais" da barra do celular: o que não cabe nos atalhos de baixo.
 const OPTIONS: { href: string; label: string; hint: string; Icon: LucideIcon; color: string }[] = [
-  { href: "/agenda", label: "Agenda", hint: "Diárias, entregas e Google Calendar", Icon: CalendarDays, color: "#FBBF24" },
   { href: "/orcamentos", label: "Orçamentos", hint: "Propostas enviadas e catálogo de serviços", Icon: FileText, color: "#A78BFA" },
+  { href: "/revisoes", label: "Revisões", hint: "Comentários dos clientes nos vídeos", Icon: MessageSquareText, color: "#F472B6" },
   { href: "/clientes", label: "Clientes", hint: "Cadastro, projetos e parcelas de cada um", Icon: User, color: "#60A5FA" },
   { href: "/portfolio", label: "Portfólio", hint: "Página pública e posts nas redes", Icon: Clapperboard, color: "#22D3EE" },
   { href: "/equipe", label: "Equipe", hint: "Freelancers e núcleo fixo, com diária", Icon: Users, color: "#60A5FA" },

@@ -25,3 +25,15 @@ export async function requireLaunchAccess(supabase: Awaited<ReturnType<typeof cr
   const { data: admin } = await supabase.rpc("is_platform_admin");
   if (!admin) redirect("/em-breve");
 }
+
+// Comentários do cliente ainda abertos em vídeos não aprovados (selo de Projetos e botão Revisões).
+export const pendingReviews = cache(async () => {
+  const { supabase } = await requireOrg();
+  const { count } = await supabase
+    .from("review_comments")
+    .select("id, deliverable_versions!inner(deliverables!inner(approved_at))", { count: "exact", head: true })
+    .eq("from_client", true)
+    .eq("resolved", false)
+    .is("deliverable_versions.deliverables.approved_at", null);
+  return count ?? 0;
+});

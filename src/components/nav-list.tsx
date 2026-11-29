@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, FolderOpen, CalendarDays, MessageSquareText, User, ReceiptText, FileText, Clapperboard, Settings, Plus,
+  LayoutDashboard, FolderOpen, CalendarDays, User, ReceiptText, FileText, Clapperboard, Settings, Plus,
   FolderPlus, UserPlus, BadgeDollarSign, Film, Ellipsis,
   type LucideIcon,
 } from "lucide-react";
@@ -13,21 +13,19 @@ type Item = { href: string; label: string; full?: string; icon: LucideIcon; coun
 // "side": menu lateral do desktop. "dock": barra flutuante do celular, com o botão de criar no meio.
 export function NavList({ reviews, variant }: { reviews: number; variant: "side" | "dock" }) {
   const pathname = usePathname();
-  const left: Item[] = [
+  // ordem do menu; Revisões fica dentro de Projetos (o selo de pendências vai no Projetos)
+  const all: Item[] = [
     { href: "/painel", label: "Painel", icon: LayoutDashboard },
-    { href: "/projetos", label: "Projetos", icon: FolderOpen },
     { href: "/agenda", label: "Agenda", icon: CalendarDays },
-    { href: "/revisoes", label: "Revisões", icon: MessageSquareText, count: reviews, alert: reviews > 0 },
-    { href: "/orcamentos", label: "Orçam.", full: "Orçamentos", icon: FileText },
-  ];
-  const right: Item[] = [
     { href: "/clientes", label: "Clientes", icon: User },
     { href: "/financeiro", label: "Finanças", full: "Financeiro", icon: ReceiptText },
+    { href: "/projetos", label: "Projetos", icon: FolderOpen, count: reviews, alert: reviews > 0 },
+    { href: "/orcamentos", label: "Orçam.", full: "Orçamentos", icon: FileText },
     { href: "/portfolio", label: "Portfólio", icon: Clapperboard },
     { href: "/configuracoes", label: "Config", full: "Configurações", icon: Settings },
   ];
   const isActive = (href: string) =>
-    href === "/projetos" ? pathname.startsWith("/projetos") || pathname.startsWith("/diarias")
+    href === "/projetos" ? ["/projetos", "/diarias", "/revisoes"].some((p) => pathname.startsWith(p))
     : href === "/configuracoes" ? ["/configuracoes", "/equipe", "/equipamentos"].some((p) => pathname.startsWith(p))
     : pathname.startsWith(href);
   const side = variant === "side";
@@ -72,12 +70,11 @@ export function NavList({ reviews, variant }: { reviews: number; variant: "side"
       <nav aria-label="Principal" className="flex flex-col gap-1">
         {create}
         <div className="h-3" />
-        {[...left, ...right].map(link)}
+        {all.map(link)}
       </nav>
     );
   // No celular cabem 4 atalhos + o botão de criar; o resto vai para "Mais".
-  const all = [...left, ...right];
-  const main = ["/painel", "/projetos", "/revisoes", "/financeiro"].map((h) => all.find((i) => i.href === h)!);
+  const main = ["/painel", "/agenda", "/financeiro", "/projetos"].map((h) => all.find((i) => i.href === h)!);
   const more = all.filter((i) => !main.includes(i));
   const moreActive = more.some((i) => isActive(i.href));
   return (
