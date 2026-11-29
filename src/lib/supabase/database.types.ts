@@ -1431,6 +1431,7 @@ export type Database = {
           trial_ends_at: string
         }[]
       }
+      admin_reset_subscription: { Args: { p_org: string }; Returns: undefined }
       admin_users: {
         Args: never
         Returns: {

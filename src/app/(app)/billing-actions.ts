@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { requireOrg } from "@/lib/org";
 import { money, str } from "@/lib/form";
-import { PLATFORM_HOOK_EVENTS, PLATFORM_HOOK_PATH, ensureWebhookAt, platformAsaas } from "@/lib/asaas";
+import { PLATFORM_ALERT_EMAIL, PLATFORM_HOOK_EVENTS, PLATFORM_HOOK_PATH, ensureWebhookAt, platformAsaas } from "@/lib/asaas";
 import { todaySP } from "@/lib/dates";
 import { founderPrice } from "@/lib/billing";
 
@@ -62,13 +62,13 @@ export async function choosePlan(_: S, f: FormData): Promise<S> {
 
 // Registra o webhook das assinaturas na conta Asaas da plataforma (uma vez, ou de novo se mudar o endereço).
 export async function connectPlatformWebhook(): Promise<S> {
-  const { supabase, user } = await requireOrg();
+  const { supabase } = await requireOrg();
   const pay = platformAsaas();
   if (!pay) return { error: "Falta a chave ASAAS_PLATFORM_KEY no servidor." };
   const { data: token, error } = await supabase.rpc("platform_asaas_token");
   if (error || !token) return { error: "Sem permissão." };
   try {
-    const r = await ensureWebhookAt(pay.env, pay.key, PLATFORM_HOOK_PATH, token, user.email ?? "", PLATFORM_HOOK_EVENTS);
+    const r = await ensureWebhookAt(pay.env, pay.key, PLATFORM_HOOK_PATH, token, PLATFORM_ALERT_EMAIL, PLATFORM_HOOK_EVENTS);
     return r === "ok" ? { ok: `Webhook conectado (${pay.env === "production" ? "produção" : "sandbox"}).` } : { error: "Defina APP_URL com https para conectar o webhook." };
   } catch (e) {
     return { error: (e as Error).message };
@@ -87,4 +87,44 @@ export async function savePlanPrices(_: S, f: FormData): Promise<S> {
   }
   refresh();
   return { ok: "Preços salvos." };
+}
+
+// ---------- Teste do Asaas (só sandbox, só admin da plataforma) ----------
+async function sandboxContext() {
+  const { supabase, org } = await requireOrg();
+  const pay = platformAsaas();
+  const { data: admin } = await supabase.rpc("is_platform_admin");
+  if (!admin) throw new Error("Sem permissão.");
+  if (!pay || pay.env !== "sandbox") throw new Error("A página de teste só funciona com a chave do sandbox.");
+  const { data: sub } = await supabase.from("subscriptions").select("asaas_customer_id, asaas_subscription_id").eq("org_id", org.id).single();
+  return { supabase, org, pay, sub };
+}
+
+// Marca a cobrança em aberto como paga no sandbox; o Asaas chama o webhook e a assinatura vira "ativa".
+export async function sandboxPay(): Promise<S> {
+  try {
+    const { pay, sub } = await sandboxContext();
+    if (!sub?.asaas_subscription_id) return { error: "Assine um plano primeiro em Configurações → Assinatura." };
+    const { data } = await pay.call<{ data: { id: string; value: number }[] }>(`/subscriptions/${sub.asaas_subscription_id}/payments?status=PENDING&limit=1`);
+    if (!data[0]) return { error: "Não há cobrança em aberto." };
+    await pay.call(`/payments/${data[0].id}/receiveInCash`, { paymentDate: todaySP(), value: data[0].value });
+    return { ok: "Pagamento confirmado no sandbox. O Asaas avisa o SETDESK em alguns segundos: atualize a página." };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+
+// Apaga a assinatura e o cliente do sandbox e volta a produtora para o teste grátis.
+export async function sandboxReset(): Promise<S> {
+  try {
+    const { supabase, org, pay, sub } = await sandboxContext();
+    if (sub?.asaas_subscription_id) await pay.call(`/subscriptions/${sub.asaas_subscription_id}`, undefined, "DELETE").catch(() => {});
+    if (sub?.asaas_customer_id) await pay.call(`/customers/${sub.asaas_customer_id}`, undefined, "DELETE").catch(() => {});
+    const { error } = await supabase.rpc("admin_reset_subscription", { p_org: org.id });
+    if (error) return { error: "Não foi possível zerar." };
+    refresh();
+    return { ok: "Tudo zerado: a produtora voltou para o teste grátis." };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
 }

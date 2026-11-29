@@ -5,7 +5,7 @@ const BASE = { sandbox: "https://api-sandbox.asaas.com/v3", production: "https:/
 
 export type AsaasEnv = keyof typeof BASE;
 
-export async function asaas<T>(env: AsaasEnv, apiKey: string, path: string, body?: unknown, method?: "PUT"): Promise<T> {
+export async function asaas<T>(env: AsaasEnv, apiKey: string, path: string, body?: unknown, method?: "PUT" | "DELETE"): Promise<T> {
   const res = await fetch(BASE[env] + path, {
     method: method ?? (body ? "POST" : "GET"),
     headers: { access_token: apiKey, "Content-Type": "application/json", "User-Agent": "SetDesk" },
@@ -44,8 +44,10 @@ export function platformAsaas() {
   const key = process.env.ASAAS_PLATFORM_KEY;
   if (!key) return null;
   const env: AsaasEnv = process.env.ASAAS_PLATFORM_ENV === "production" ? "production" : "sandbox";
-  return { env, call: <T>(path: string, body?: unknown, method?: "PUT") => asaas<T>(env, key, path, body, method), key };
+  return { env, call: <T>(path: string, body?: unknown, method?: "PUT" | "DELETE") => asaas<T>(env, key, path, body, method), key };
 }
 
+// e-mail que recebe os avisos do Asaas sobre o webhook da plataforma (falhas, fila parada)
+export const PLATFORM_ALERT_EMAIL = "setdesk.app.br@gmail.com";
 export const PLATFORM_HOOK_PATH = "/api/assinatura/asaas";
 export const PLATFORM_HOOK_EVENTS = ["PAYMENT_CREATED", "PAYMENT_RECEIVED", "PAYMENT_CONFIRMED", "PAYMENT_OVERDUE", "SUBSCRIPTION_DELETED", "SUBSCRIPTION_INACTIVATED"];
