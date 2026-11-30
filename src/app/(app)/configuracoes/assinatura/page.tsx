@@ -44,12 +44,6 @@ export default async function SubscriptionSettings() {
         </div>
       )}
 
-      {isAdmin && sub?.asaas_subscription_id && sub.status !== "ativa" && sub.status !== "cancelada" && (
-        <Suspense fallback={<div className="h-64 animate-pulse rounded-[var(--radius-lg)] border border-line bg-surface-raised" />}>
-          <CheckoutSection subscriptionId={sub.asaas_subscription_id} defaults={{ doc: legal?.document ?? "", email: user.email ?? "" }} />
-        </Suspense>
-      )}
-
       {founder && (
         <p className="rounded-[var(--radius-md)] bg-sinal-soft px-4 py-3 small text-sinal-ink">
           <b>Preço de fundador:</b> por ter entrado na lista de espera, você paga {FOUNDER_OFF}% a menos enquanto a assinatura estiver ativa.
@@ -103,6 +97,12 @@ export default async function SubscriptionSettings() {
             : "O pagamento (Pix, boleto ou cartão) pelo Asaas será liberado em breve. Até lá, você usa tudo no teste grátis."}</p>
         </StateForm>
       </Card>
+
+      {isAdmin && sub?.asaas_subscription_id && sub.status !== "ativa" && sub.status !== "cancelada" && (
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-[var(--radius-lg)] border border-line bg-surface-raised" />}>
+          <CheckoutSection subscriptionId={sub.asaas_subscription_id} defaults={{ doc: legal?.document ?? "", email: user.email ?? "" }} />
+        </Suspense>
+      )}
 
     </div>
   );
