@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, X } from "lucide-react";
 import { WaitlistForm } from "@/components/waitlist-form";
-import { LAUNCHED } from "@/lib/launch";
+import { LAUNCHED, LP_OPEN } from "@/lib/launch";
 import { publicPlans } from "@/lib/public-plans";
 import { formatBRL } from "@/lib/format";
 import { Flap, LpFx } from "@/components/lp-fx";
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 const LISTA = "#lista";
 // Antes do lançamento tudo leva à lista de espera; depois, ao cadastro com teste grátis (src/lib/launch.ts).
-const CTA = LAUNCHED ? { href: "/criar-conta", label: "Testar 14 dias grátis", short: "Começar grátis" } : { href: LISTA, label: "Entrar na lista de espera", short: "Lista de espera" };
+const CTA = LP_OPEN ? { href: "/criar-conta", label: "Testar 14 dias grátis", short: "Começar grátis" } : { href: LISTA, label: "Entrar na lista de espera", short: "Lista de espera" };
 
 const PLACES = [
   { bg: "/lp/bg-mesa.webp", word: "No escritório." },
@@ -57,7 +57,7 @@ const PLANS = [
 const ALL_IN = ["Projetos e clientes ilimitados", "Equipe, equipamento e agenda", "Orçamento, contrato e entrega", "Cobrança com baixa automática", "Google Calendar e app no celular", "Freelas não contam como usuário"];
 
 const FAQ = [
-  ...(LAUNCHED ? [{ q: "Tem teste grátis?", a: "Sim. São 14 dias com tudo liberado e sem cartão de crédito. Depois, você escolhe o plano e paga por Pix ou cartão dentro do próprio SETDESK." }] : []),
+  ...(LP_OPEN ? [{ q: "Tem teste grátis?", a: "Sim. São 14 dias com tudo liberado e sem cartão de crédito. Depois, você escolhe o plano e paga por Pix ou cartão dentro do próprio SETDESK." }] : []),
   { q: "O que dá para gerenciar no SETDESK?", a: "Clientes, orçamentos, contratos, projetos por etapa, diárias com equipe e equipamento, agenda, entregas, cobranças, despesas e a margem de cada job. Também tem página de portfólio e publicação nas redes." },
   { q: "O cliente precisa criar conta?", a: "Não. Ele recebe um link para aprovar o orçamento, assinar o contrato, comentar o vídeo ou baixar a entrega." },
   { q: "Como funciona a cobrança?", a: "Você conecta a sua conta do Asaas e gera Pix, boleto ou cartão a partir do financeiro. Quando o cliente paga, a parcela é baixada sozinha." },
@@ -77,7 +77,7 @@ function Browser({ children, url = "setdesk.app" }: { children: React.ReactNode;
 }
 
 export default async function Landing() {
-  const prices = LAUNCHED ? await publicPlans() : [];
+  const prices = LP_OPEN ? await publicPlans() : [];
   return (
     <div className="lp" data-theme="ilha">
       <LpFx />
@@ -230,15 +230,15 @@ export default async function Landing() {
       {/* LISTA DE ESPERA (antes do lançamento) ou CADASTRO (depois) */}
       <section id="lista" className="sd-split lp-split" data-reveal>
         <div data-theme="ilha" className="sd-split-art">
-          <p className="lp-kicker">{LAUNCHED ? "Teste grátis" : "Lista de espera"}</p>
+          <p className="lp-kicker">{LP_OPEN ? "Teste grátis" : "Lista de espera"}</p>
           <div>
             <h2 className="sd-split-title">Chega de tocar a produtora<br /><em>no improviso.</em></h2>
-            <p className="sd-split-lead">{LAUNCHED ? "Crie sua conta e use tudo por 14 dias. Sem cartão de crédito." : "O SETDESK está abrindo vagas aos poucos. Entre na lista e seja avisado primeiro."}</p>
+            <p className="sd-split-lead">{LP_OPEN ? "Crie sua conta e use tudo por 14 dias. Sem cartão de crédito." : "O SETDESK está abrindo vagas aos poucos. Entre na lista e seja avisado primeiro."}</p>
           </div>
         </div>
         <div data-theme="papel" className="sd-split-pane">
           <div className="sd-split-form">
-            {LAUNCHED ? (
+            {LP_OPEN ? (
               <>
                 <div>
                   <h3 className="text-[28px] font-bold leading-tight tracking-[-0.01em]">Comece hoje</h3>
