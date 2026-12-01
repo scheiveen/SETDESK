@@ -41,7 +41,7 @@ export function LpDemos() {
     <>
       <Stripes />
 
-      <Demo n="01" color="#FF4D17" ink="#14120F" title="Orçamento." lead="O pedido chega no zap. O orçamento sai pronto.">
+      <Demo n="01" color="#FF4D17" ink="#14120F" title="Orçamento." lead="Pediu no zap, recebe pronto.">
         <div className="lp-phone-chat lp-pop" data-at="0.05">
           <div className="lp-chat-top"><MessageCircle size={14} /> Marina · noiva</div>
           <p className="lp-bubble">Oi! Casamento dia 14/03, cerimônia às 8h e festa à noite. Queria filme de 8 min, teaser pras redes e drone na saída 🙏</p>
@@ -56,7 +56,7 @@ export function LpDemos() {
         </div>
       </Demo>
 
-      <Demo n="02" color="#F4F0E8" ink="#14120F" title="Ordem do dia." lead="Cronograma, equipe e equipamento num link só.">
+      <Demo n="02" color="#F4F0E8" ink="#14120F" title="Ordem do dia." lead="Todo mundo sabe onde estar.">
         <div className="lp-app-card lp-wide lp-pop" data-at="0.05">
           <p className="lp-app-k">Ordem do dia · Sáb 14/03 · call 06:30</p>
           {SCHEDULE.map(([h, t, d], i) => (
@@ -74,7 +74,7 @@ export function LpDemos() {
         </div>
       </Demo>
 
-      <Demo n="03" color="#24211C" ink="#F4F0E8" title="Financeiro." lead="O Pix cai, a parcela baixa e a margem aparece.">
+      <Demo n="03" color="#24211C" ink="#F4F0E8" title="Financeiro." lead="O Pix cai, a margem aparece.">
         <div className="lp-notif lp-pop" data-at="0.08"><Zap size={16} /> <span><b>Pix recebido</b> · Sinal 50% · Marina &amp; Pedro</span><b className="lp-mono">R$ 5.450</b></div>
         <div className="lp-app-card lp-wide lp-pop" data-at="0.2">
           <p className="lp-app-k">Casamento Marina &amp; Pedro</p>

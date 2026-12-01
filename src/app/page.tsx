@@ -25,28 +25,28 @@ const PLACES = [
 ];
 
 const PAINS = [
-  { t: "Orçamento feito em cima do outro", hoje: "Você copia o último, troca o nome e torce para não sobrar dado do cliente anterior.", nos: "Catálogo com seus serviços e preços. O orçamento sai pronto, com link para o cliente aprovar." },
-  { t: "Diária combinada no WhatsApp", hoje: "Horário, endereço e equipe espalhados em áudio. Alguém sempre chega no lugar errado.", nos: "Ordem do dia com horários, local, equipe e equipamento, na agenda de todo mundo." },
-  { t: "O sinal que ninguém conferiu", hoje: "Os 50% caíram? Alguém olhou o extrato? Ninguém sabe ao certo.", nos: "Sinal e saldo gerados na aprovação, cobrança por Pix e baixa automática." },
-  { t: "O job que não deu lucro", hoje: "A diária do freela e o aluguel saíram do seu bolso e sumiram da conta.", nos: "Diárias, aluguel e despesas entram no projeto. A margem real aparece pronta." },
+  { t: "Orçamento", hoje: "Copiado do último job.", nos: "Sai pronto do seu catálogo." },
+  { t: "Diária", hoje: "Combinada em áudio no WhatsApp.", nos: "Ordem do dia na agenda de todos." },
+  { t: "Sinal", hoje: "Caiu? Ninguém conferiu.", nos: "Pix com baixa automática." },
+  { t: "Lucro", hoje: "Freela e aluguel somem da conta.", nos: "A margem real de cada job." },
 ];
 
 const MODULES = [
-  { short: "Projetos", color: "#FF4D17", img: "/lp/projetos.webp", t: "Cada job no seu lugar.", d: "Um quadro por etapa de audiovisual, do briefing à entrega. Prazos, atrasos e o próximo passo à vista.", b: ["Briefing, pré, captação, pós e entrega", "Arrasta o card e muda a etapa", "Atrasos destacados sozinhos"] },
-  { short: "Financeiro", color: "#34D399", img: "/lp/financeiro.webp", t: "Cada real na conta certa.", d: "Receitas, despesas, sinal e saldo. A margem real de cada job, já com diárias e aluguel descontados.", b: ["Cobrança por Pix e boleto (Asaas)", "Baixa automática quando cai", "Margem por projeto e por serviço"] },
-  { short: "Orçamento", color: "#A78BFA", img: "/lp/orcamento.webp", t: "Orçou, o cliente aprova.", d: "Monte com o seu catálogo, mande o link e receba a aprovação online. O contrato sai com os mesmos dados.", b: ["Catálogo com seus preços", "Aprovação online pelo cliente", "Contrato com assinatura"] },
-  { short: "Diárias", color: "#FBBF24", img: "/lp/diaria.webp", t: "A diária redondinha.", d: "Ordem do dia com cronograma, equipe e equipamento. Cada um sabe onde estar e o custo entra no projeto.", b: ["Equipe e freelas com diária", "Equipamento próprio e alugado", "Envio para a equipe pelo WhatsApp"] },
-  { short: "Agenda", color: "#60A5FA", img: "/lp/agenda.webp", t: "O mês inteiro numa tela.", d: "Captações e entregas no calendário, sincronizadas com o Google Calendar de cada pessoa da equipe.", b: ["Diárias e prazos de entrega", "Google Calendar nos dois sentidos", "No celular, como app"] },
-  { short: "Entrega", color: "#F472B6", img: "/lp/revisao.webp", t: "Do corte à aprovação.", d: "O cliente comenta no ponto exato do vídeo, você entrega por link com a sua marca e libera o download após o pagamento.", b: ["Comentário no timecode", "Versões numeradas", "Download liberado após o pagamento"] },
+  { short: "Projetos", color: "#FF4D17", img: "/lp/projetos.webp", t: "Cada job no seu lugar.", d: "Do briefing à entrega, com o próximo passo e os atrasos à vista." },
+  { short: "Financeiro", color: "#34D399", img: "/lp/financeiro.webp", t: "Cada real na conta certa.", d: "Cobre por Pix ou boleto. Quando cai, baixa sozinho." },
+  { short: "Orçamento", color: "#A78BFA", img: "/lp/orcamento.webp", t: "Orçou, o cliente aprova.", d: "Mande o link. Ele aprova online e o contrato sai junto." },
+  { short: "Diárias", color: "#FBBF24", img: "/lp/diaria.webp", t: "Todo mundo no lugar certo.", d: "Horário, local, equipe e equipamento num link só." },
+  { short: "Agenda", color: "#60A5FA", img: "/lp/agenda.webp", t: "O mês inteiro numa tela.", d: "Captações e entregas, sincronizadas com o Google Calendar." },
+  { short: "Entrega", color: "#F472B6", img: "/lp/revisao.webp", t: "Do corte à aprovação.", d: "O cliente comenta no vídeo. O download libera depois do pagamento." },
 ];
 
 const AUDIENCE = [
-  { t: "Casamento e eventos", d: "Contrato, sinal e entrega do filme sem perder data." },
-  { t: "Institucional e publicidade", d: "Orçamento profissional e cobrança em dia." },
-  { t: "Clipe e documentário", d: "Diárias, equipe e equipamento de cada gravação." },
-  { t: "Social e reels", d: "Vários entregáveis por mês, cada um com seu status." },
-  { t: "Videomaker solo", d: "Do primeiro contato à cobrança, sem planilha." },
-  { t: "Produtora de 2 a 10", d: "Núcleo fixo e freelas, com o custo de cada um no job." },
+  { t: "Casamento e eventos", d: "Nenhuma data perdida." },
+  { t: "Institucional", d: "Orçamento que fecha." },
+  { t: "Clipe e doc", d: "Set organizado." },
+  { t: "Social e reels", d: "Cada entrega no prazo." },
+  { t: "Videomaker solo", d: "Adeus, planilha." },
+  { t: "Produtora até 10", d: "Equipe e freelas juntos." },
 ];
 
 const PLANS = [
@@ -54,17 +54,14 @@ const PLANS = [
   { id: "produtora", n: "Produtora", who: "Para o núcleo fixo pequeno", people: "Até 3 pessoas", hi: true },
   { id: "estudio", n: "Estúdio", who: "Para a produtora estruturada", people: "Até 10 pessoas" },
 ];
-const ALL_IN = ["Projetos e clientes ilimitados", "Equipe, equipamento e agenda", "Orçamento, contrato e entrega", "Cobrança com baixa automática", "Google Calendar e app no celular", "Freelas não contam como usuário"];
+const ALL_IN = ["Todos os módulos", "Projetos e clientes ilimitados", "Freelas não contam como usuário"];
 
 const FAQ = [
-  ...(LP_OPEN ? [{ q: "Tem teste grátis?", a: "Sim. São 14 dias com tudo liberado e sem cartão de crédito. Depois, você escolhe o plano e paga por Pix ou cartão dentro do próprio SETDESK." }] : []),
-  { q: "O que dá para gerenciar no SETDESK?", a: "Clientes, orçamentos, contratos, projetos por etapa, diárias com equipe e equipamento, agenda, entregas, cobranças, despesas e a margem de cada job. Também tem página de portfólio e publicação nas redes." },
-  { q: "O cliente precisa criar conta?", a: "Não. Ele recebe um link para aprovar o orçamento, assinar o contrato, comentar o vídeo ou baixar a entrega." },
-  { q: "Como funciona a cobrança?", a: "Você conecta a sua conta do Asaas e gera Pix, boleto ou cartão a partir do financeiro. Quando o cliente paga, a parcela é baixada sozinha." },
-  { q: "Funciona no celular?", a: "Sim. É um app web: abra no navegador e adicione à tela de início. Abre em tela cheia, como um app, no Android e no iPhone." },
-  { q: "Conecta com a minha agenda?", a: "Sim. Entrando com Google, sua agenda já fica conectada: você vê seus compromissos no SETDESK e as diárias e entregas aparecem no Google Calendar." },
-  { q: "Freelancer conta como usuário?", a: "Não. Freela chamado por diária só recebe a ordem do dia e o link do projeto. Usuário é quem trabalha no sistema." },
-  { q: "Onde ficam os vídeos da revisão?", a: "Onde você já hospeda: Vimeo, YouTube, Google Drive ou link direto do arquivo. O SETDESK guarda o link e os comentários no timecode." },
+  ...(LP_OPEN ? [{ q: "Tem teste grátis?", a: "Sim. 14 dias com tudo liberado, sem cartão." }] : []),
+  { q: "O cliente precisa criar conta?", a: "Não. Ele aprova, assina, comenta e baixa por link." },
+  { q: "Como funciona a cobrança?", a: "Conecte seu Asaas e gere Pix, boleto ou cartão. Quando o cliente paga, baixa sozinho." },
+  { q: "Funciona no celular?", a: "Sim. Abre em tela cheia, como app, no Android e no iPhone." },
+  { q: "Freelancer conta como usuário?", a: "Não. Freela só recebe a ordem do dia por link." },
 ];
 
 function Browser({ children, url = "setdesk.app" }: { children: React.ReactNode; url?: string }) {
@@ -105,7 +102,7 @@ export default async function Landing() {
         <div className="lp-hero-in">
           <span className="lp-pill" data-reveal><span className="sd-tc-dot" /> Feito para videomaker e produtora</span>
           <h1 data-reveal>Toda a produtora<br />no <Flap words={["controle.", "lucro.", "prazo.", "azul."]} /></h1>
-          <p className="lp-lead" data-reveal>Orçamentos, projetos, diárias, equipe, equipamento, agenda, entregas e financeiro. O sistema de gestão de quem vive de vídeo, num lugar só.</p>
+          <p className="lp-lead" data-reveal>Orçamento, set e financeiro num lugar só. O sistema de gestão de quem vive de vídeo.</p>
           <div className="lp-ctas" data-reveal>
             <a href={CTA.href} className="sd-btn sd-btn-primary">{CTA.label} <ArrowRight size={18} /></a>
             <a href="#modulos" className="sd-btn sd-btn-secondary">Ver por dentro</a>
@@ -126,7 +123,7 @@ export default async function Landing() {
             <img src="/lp/painel.webp" alt="Painel do SETDESK com recebido do mês, gráfico e próximas entregas" width={1600} height={920} />
           </div>
           {PLACES.map((p, i) => <p key={p.word} className={`lp-place-word ${p.hi ? "is-hi" : ""}`} data-i={i + 1}>{p.word}</p>)}
-          <p className="lp-place-foot">Mesmo login. Mesmos dados. No computador e no celular.</p>
+          <p className="lp-place-foot">No computador e no celular.</p>
         </div>
       </section>
 
@@ -158,7 +155,6 @@ export default async function Landing() {
                     <p className="lp-mod-n" style={{ color: m.color }}>0{i + 1} — {m.short}</p>
                     <h3>{m.t}</h3>
                     <p>{m.d}</p>
-                    <ul>{m.b.map((x) => <li key={x}><Check size={15} style={{ color: m.color }} aria-hidden /> {x}</li>)}</ul>
                   </article>
                 ))}
               </div>
@@ -202,8 +198,7 @@ export default async function Landing() {
       <section id="planos" className="lp-sec">
         <p className="lp-kicker" data-reveal>Planos</p>
         <h2 data-reveal>Tudo incluso.<br />Só muda quantas pessoas.</h2>
-        <p className="lp-lead" data-reveal>Projetos e clientes ilimitados em todos os planos.</p>
-        <div className="lp-grid lp-grid-3">
+                <div className="lp-grid lp-grid-3">
           {PLANS.map((p, i) => (
             <article key={p.n} className={`lp-card lp-plan ${p.hi ? "is-hi" : ""}`} data-reveal data-tilt style={{ transitionDelay: `${i * 90}ms` }}>
               {p.hi && <span className="lp-badge">Mais escolhido</span>}
@@ -242,7 +237,7 @@ export default async function Landing() {
               <>
                 <div>
                   <h3 className="text-[28px] font-bold leading-tight tracking-[-0.01em]">Comece hoje</h3>
-                  <p className="mt-2 text-ink-muted">Em 1 minuto sua produtora está no ar.</p>
+                  <p className="mt-2 text-ink-muted">Pronto em 1 minuto.</p>
                 </div>
                 <ul className="flex flex-col gap-2">
                   {["14 dias com tudo liberado", "Sem cartão de crédito", "Cancele quando quiser"].map((t) => <li key={t} className="flex items-center gap-2"><Check size={16} aria-hidden /> {t}</li>)}
