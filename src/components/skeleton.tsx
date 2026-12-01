@@ -21,7 +21,7 @@ const Stats = () => (
   </div>
 );
 
-export function PageSkeleton({ variant = "list" }: { variant?: "list" | "dashboard" | "stats" | "board" }) {
+export function PageSkeleton({ variant = "list" }: { variant?: "list" | "dashboard" | "stats" | "board" | "options" | "calendar" }) {
   return (
     <div role="status" aria-label="Carregando" className="flex flex-col gap-8">
       <Bar className="h-9 w-56 rounded-[12px]" />
@@ -38,6 +38,16 @@ export function PageSkeleton({ variant = "list" }: { variant?: "list" | "dashboa
       {variant === "board" && (
         <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-5">
           {[0, 1, 2, 3, 4].map((c) => <div key={c} className="flex flex-col gap-3"><Bar className="h-3 w-24" />{[0, 1, 2].map((i) => <div key={i} className="sd-sk-card flex flex-col gap-2 p-4"><Bar className="h-4 w-3/4" /><Bar className="h-3 w-1/2" /></div>)}</div>)}
+        </div>
+      )}
+      {variant === "options" && (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => <div key={i} className="sd-sk-card flex items-center gap-4 p-5"><span className="sd-sk size-11 shrink-0 rounded-[12px]" /><div className="flex flex-1 flex-col gap-2"><Bar className="h-4 w-2/5" /><Bar className="h-3 w-3/4" /></div></div>)}
+        </div>
+      )}
+      {variant === "calendar" && (
+        <div className="sd-sk-card grid grid-cols-7">
+          {Array.from({ length: 35 }, (_, i) => <div key={i} className="min-h-20 border-b border-r border-line p-1 sm:min-h-28 sm:p-2 [&:nth-child(7n)]:border-r-0"><Bar className="h-3 w-4" /></div>)}
         </div>
       )}
       {variant === "list" && <Rows />}

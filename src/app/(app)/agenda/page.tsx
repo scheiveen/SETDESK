@@ -44,7 +44,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
             )}
             <div className="flex items-center gap-2">
               <Link href={`/agenda?m=${shift(month, -1)}`} aria-label="Mês anterior" className="sd-btn sd-btn-secondary sd-btn-icon"><ChevronLeft size={18} /></Link>
-              <span className="body-strong w-44 text-center">{label}</span>
+              <span className="body-strong min-w-32 text-center sm:w-44">{label}</span>
               <Link href={`/agenda?m=${shift(month, 1)}`} aria-label="Próximo mês" className="sd-btn sd-btn-secondary sd-btn-icon"><ChevronRight size={18} /></Link>
             </div>
           </>
@@ -58,7 +58,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
       {(editing || newDate) && <EventForm ev={editing} date={newDate} back={here} month={month} />}
       <Card className="overflow-hidden">
         <div className="grid grid-cols-7 border-b border-line">
-          {WEEKDAYS.map((w) => <div key={w} className="label px-3 py-2 uppercase text-ink-muted">{w}</div>)}
+          {WEEKDAYS.map((w) => <div key={w} className="label truncate px-1 py-2 text-center uppercase text-ink-muted sm:px-3 sm:text-left">{w}</div>)}
         </div>
         <div className="grid grid-cols-7">
           {days.map((d) => {
@@ -66,7 +66,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
             const e = due?.filter((x) => x.due_date === d) ?? [];
             const out = !d.startsWith(month);
             return (
-              <div key={d} className={`min-h-28 border-b border-r border-line p-2 [&:nth-child(7n)]:border-r-0 ${out ? "opacity-40" : ""} ${d === today ? "bg-sinal-soft" : ""}`}>
+              <div key={d} className={`min-h-20 min-w-0 border-b border-r border-line p-1 sm:min-h-28 sm:p-2 [&:nth-child(7n)]:border-r-0 ${out ? "opacity-40" : ""} ${d === today ? "bg-sinal-soft" : ""}`}>
                 {google ? (
                   <Link href={`/agenda?m=${month}&novo=${d}`} title="Novo evento neste dia" className={`font-mono text-sm hover:text-[var(--accent-ink)] ${d === today ? "text-sinal-ink" : ""}`}>{d.slice(8)}</Link>
                 ) : (
@@ -75,21 +75,21 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
                 <ul className="mt-1 flex flex-col gap-1">
                   {s.map((x) => (
                     <li key={x.id}>
-                      <Link href={`/diarias/${x.id}`} className="block truncate rounded-[var(--radius-xs)] border-l-2 border-sinal bg-surface-sunken px-1.5 py-0.5 text-xs hover:text-sinal-ink">
+                      <Link href={`/diarias/${x.id}`} className="block truncate rounded-[var(--radius-xs)] border-l-2 border-sinal bg-surface-sunken px-1 py-0.5 text-[10px] sm:px-1.5 sm:text-xs hover:text-sinal-ink">
                         {x.call_time ? <span className="font-mono">{x.call_time.slice(0, 5)} </span> : null}{x.projects?.title}
                       </Link>
                     </li>
                   ))}
                   {gEvents.filter((g) => g.date === d).map((g) => (
                     <li key={g.id}>
-                      <Link href={`${here}&ev=${encodeURIComponent(g.id)}`} className="block truncate rounded-[var(--radius-xs)] border-l-2 border-[#60A5FA] bg-surface-sunken px-1.5 py-0.5 text-xs hover:text-[#60A5FA]">
+                      <Link href={`${here}&ev=${encodeURIComponent(g.id)}`} className="block truncate rounded-[var(--radius-xs)] border-l-2 border-[#60A5FA] bg-surface-sunken px-1 py-0.5 text-[10px] sm:px-1.5 sm:text-xs hover:text-[#60A5FA]">
                         {g.start ? <span className="font-mono">{g.start} </span> : null}{g.title}
                       </Link>
                     </li>
                   ))}
                   {e.map((x) => (
                     <li key={x.id}>
-                      <Link href={`/projetos/${x.id}`} className="block truncate rounded-[var(--radius-xs)] border-l-2 border-croma bg-surface-sunken px-1.5 py-0.5 text-xs hover:text-croma-ink">Entrega · {x.title}</Link>
+                      <Link href={`/projetos/${x.id}`} className="block truncate rounded-[var(--radius-xs)] border-l-2 border-croma bg-surface-sunken px-1 py-0.5 text-[10px] sm:px-1.5 sm:text-xs hover:text-croma-ink">Entrega · {x.title}</Link>
                     </li>
                   ))}
                 </ul>

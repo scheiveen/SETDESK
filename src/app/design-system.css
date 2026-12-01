@@ -393,7 +393,7 @@ body { overscroll-behavior-y: none; }
 .sd-topbar { padding-top: env(safe-area-inset-top); height: calc(64px + env(safe-area-inset-top)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
 .sd-dock, .sd-nav, .sd-create summary, .sd-snav { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .sd-create-menu { bottom: calc(96px + env(safe-area-inset-bottom)); }
-@media (max-width: 1023px) { main { padding-bottom: calc(120px + env(safe-area-inset-bottom)) !important; } }
+@media (max-width: 1023px) { body:has(.sd-dock) main { padding-bottom: calc(120px + env(safe-area-inset-bottom)) !important; } }
 @media (display-mode: standalone) { .sd-hide-installed { display: none !important; } }
 .sd-install { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--radius-md); border: 1px solid color-mix(in srgb, var(--sinal) 35%, var(--line)); background: var(--sheen), var(--surface-raised); }
 .sd-install[hidden] { display: none; }
