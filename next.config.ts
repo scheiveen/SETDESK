@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   // service worker sempre fresco (senão o celular pode ficar preso numa versão velha)
   async headers() {
     return [
+      { source: "/:path*", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }] },
+      // ninguém embute o app num iframe (clickjacking); o portfólio público (/p/) pode ser embutido no site da produtora
+      { source: "/:path((?!p/).*)", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" }] },
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
       // imagens da landing e da marca: sem hash no nome, então 1 dia de cache + 1 semana servindo a cópia enquanto revalida
       ...["/lp/:path*", "/brand/:path*", "/pwa/:path*"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] })),
