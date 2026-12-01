@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { requireOrg } from "@/lib/org";
 import { money, str } from "@/lib/form";
 import { headers } from "next/headers";
-import { PLATFORM_ALERT_EMAIL, PLATFORM_HOOK_EVENTS, PLATFORM_HOOK_PATH, ensureWebhookAt, openSubscriptionPayment, platformAsaas, type AsaasPayment } from "@/lib/asaas";
+import { PLATFORM_ALERT_EMAIL, PLATFORM_HOOK_EVENTS, PLATFORM_HOOK_PATH, ensureWebhookAt, openSubscriptionPayment, ownSubscription, platformAsaas, type AsaasPayment } from "@/lib/asaas";
 import { todaySP } from "@/lib/dates";
 import { founderPrice } from "@/lib/billing";
 
@@ -41,6 +41,7 @@ export async function choosePlan(_: S, f: FormData): Promise<S> {
     const value = cents / 100, asaasCycle = cycle === "anual" ? "YEARLY" : "MONTHLY", description = `SETDESK · plano ${plan.name} (${cycle})${founder ? " · preço de fundador" : ""}`;
     let subscription = sub.asaas_subscription_id;
     if (subscription) {
+      await ownSubscription(pay.call, subscription, org.id);
       await pay.call(`/subscriptions/${subscription}`, { value, cycle: asaasCycle, description, updatePendingPayments: true }, "PUT");
     } else {
       // no teste, a primeira cobrança vence quando o teste acaba
@@ -118,7 +119,8 @@ export async function payWithCard(_: S, f: FormData): Promise<S> {
   const creditCardHolderInfo = { name: str(f, "holder"), email: str(f, "email") || user.email, cpfCnpj: doc, postalCode: cep, addressNumber: str(f, "address_number"), phone };
   const remoteIp = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "127.0.0.1";
   try {
-    const open = await openSubscriptionPayment(pay.call, sub.asaas_subscription_id);
+    await ownSubscription(pay.call, sub.asaas_subscription_id, org.id); // antes de salvar o cartão nela
+    const open = await openSubscriptionPayment(pay.call, sub.asaas_subscription_id, org.id);
     if (open) {
       const r = await pay.call<{ status: string }>(`/payments/${open.id}/payWithCreditCard`, { creditCard, creditCardHolderInfo });
       if (!["CONFIRMED", "RECEIVED"].includes(r.status)) return { error: "O cartão não foi aprovado. Confira os dados ou tente outro cartão." };
@@ -155,7 +157,7 @@ export async function sandboxPay(): Promise<S> {
   try {
     const { supabase, org, pay, sub } = await sandboxContext();
     if (!sub?.asaas_subscription_id) return { error: "Assine um plano primeiro em Configurações → Assinatura." };
-    const open = await openSubscriptionPayment(pay.call, sub.asaas_subscription_id);
+    const open = await openSubscriptionPayment(pay.call, sub.asaas_subscription_id, org.id);
     if (open) await pay.call(`/payments/${open.id}/receiveInCash`, { paymentDate: todaySP(), value: open.value });
     const { data } = await pay.call<{ data: AsaasPayment[] }>(`/subscriptions/${sub.asaas_subscription_id}/payments?limit=20`);
     const paid = data.filter((p) => ["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"].includes(p.status)).sort((a, b) => b.dueDate.localeCompare(a.dueDate))[0];

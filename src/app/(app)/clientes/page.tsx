@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
-import { requireOrg } from "@/lib/org";
+import { isPlatformAdmin, requireOrg } from "@/lib/org";
+import { OrgRows } from "@/components/org-rows";
 import { Card, Empty, PageHeader } from "@/components/page";
 import { ClientFields } from "./client-fields";
 import { Modal } from "@/components/modal";
@@ -13,10 +14,13 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clientes
   const { n } = await searchParams;
   const limit = Math.min(Math.max(Number(n) || PAGE, PAGE), 1000);
   const { supabase } = await requireOrg();
-  const [{ data: clients, count }, { data: leads }] = await Promise.all([
+  const [{ data: clients, count }, { data: leads }, admin] = await Promise.all([
     supabase.from("clients").select("id, name, company, email, phone, projects(count)", { count: "exact" }).order("name").order("id").range(0, limit - 1),
     supabase.from("leads").select("id, name, email, phone, message, created_at").eq("handled", false).order("created_at", { ascending: false }),
+    isPlatformAdmin(),
   ]);
+  // dono do SETDESK: as produtoras assinantes também são clientes dele
+  const orgs = admin ? (await supabase.rpc("admin_orgs")).data ?? [] : [];
 
   return (
     <div className="flex flex-col gap-8">
@@ -42,6 +46,12 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clientes
               <form action={archiveLead.bind(null, l.id)}><button className="sd-btn sd-btn-ghost sd-btn-sm">Arquivar</button></form>
             </div>
           ))}
+        </Card>
+      )}
+
+      {admin && (
+        <Card title={`Produtoras do SETDESK (${orgs.length})`} aside={<Link href="/admin/assinaturas" className="small text-ink-muted hover:text-ink">Assinaturas</Link>}>
+          {orgs.length ? <OrgRows orgs={orgs} /> : <Empty title="Nenhuma produtora ainda" />}
         </Card>
       )}
 

@@ -100,7 +100,7 @@ export default async function SubscriptionSettings() {
 
       {isAdmin && sub?.asaas_subscription_id && sub.status !== "ativa" && sub.status !== "cancelada" && (
         <Suspense fallback={<div className="h-64 animate-pulse rounded-[var(--radius-lg)] border border-line bg-surface-raised" />}>
-          <CheckoutSection subscriptionId={sub.asaas_subscription_id} defaults={{ doc: legal?.document ?? "", email: user.email ?? "" }} />
+          <CheckoutSection subscriptionId={sub.asaas_subscription_id} orgId={org.id} defaults={{ doc: legal?.document ?? "", email: user.email ?? "" }} />
         </Suspense>
       )}
 
@@ -109,10 +109,10 @@ export default async function SubscriptionSettings() {
 }
 
 // Busca a cobrança em aberto e o QR do Pix no Asaas (em streaming, sem segurar o resto da página).
-async function CheckoutSection({ subscriptionId, defaults }: { subscriptionId: string; defaults: { doc: string; email: string } }) {
+async function CheckoutSection({ subscriptionId, orgId, defaults }: { subscriptionId: string; orgId: string; defaults: { doc: string; email: string } }) {
   const pay = platformAsaas();
   if (!pay) return null;
-  const open = await openSubscriptionPayment(pay.call, subscriptionId).catch(() => null);
+  const open = await openSubscriptionPayment(pay.call, subscriptionId, orgId).catch(() => null);
   if (!open) return null;
   const pix = await pay.call<{ encodedImage?: string; payload?: string }>(`/payments/${open.id}/pixQrCode`).catch(() => null);
   return (

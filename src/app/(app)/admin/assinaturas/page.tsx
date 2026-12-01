@@ -1,12 +1,11 @@
 import { requirePlatformAdmin } from "@/lib/org";
-import { Card, Empty, Field, PageHeader, Row } from "@/components/page";
+import { Card, Empty, Field, PageHeader } from "@/components/page";
 import { StateForm } from "@/components/state-form";
 import { AdminTabs } from "@/components/admin-tabs";
-import { SUB_STATUS, trialDaysLeft } from "@/lib/billing";
+import { OrgRows } from "@/components/org-rows";
 import { connectPlatformWebhook, savePlanPrices } from "../../billing-actions";
 
 export const metadata = { title: "Assinaturas · Admin" };
-const TAG = { teste: "sd-tag-revisao", ativa: "sd-tag-aprovado", atrasada: "sd-tag-atrasado", cancelada: "" } as const;
 
 export default async function SubscriptionsAdmin() {
   const { supabase } = await requirePlatformAdmin();
@@ -20,16 +19,7 @@ export default async function SubscriptionsAdmin() {
       <PageHeader title="Admin" kicker="SETDESK" />
       <AdminTabs />
       <Card title={`Produtoras e assinaturas (${orgs?.length ?? 0})`}>
-        {orgs?.length ? orgs.map((o) => (
-          <Row key={o.id} className="flex-wrap">
-            <div className="min-w-0 flex-1">
-              <p className="body-strong truncate">{o.name}</p>
-              <p className="small text-ink-muted">{o.owner_email ?? "sem dono"} · {o.people} pessoa{o.people === 1 ? "" : "s"} · {o.projects} projeto{o.projects === 1 ? "" : "s"}</p>
-            </div>
-            <span className="small text-ink-muted">{o.plan ?? "—"} · {o.cycle ?? "—"}</span>
-            {o.status && <span className={`sd-tag ${TAG[o.status]}`}>{o.status === "teste" && o.trial_ends_at ? `Teste · ${trialDaysLeft(o.trial_ends_at)} dias` : SUB_STATUS[o.status]}</span>}
-          </Row>
-        )) : <Empty title="Nenhuma produtora" />}
+        {orgs?.length ? <OrgRows orgs={orgs} /> : <Empty title="Nenhuma produtora" />}
       </Card>
       <Card title="Cobrança pelo Asaas">
         <StateForm action={connectPlatformWebhook}>

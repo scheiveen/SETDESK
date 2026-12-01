@@ -26,4 +26,6 @@ test("bloqueio: teste vencido, cancelada, atrasada além da carência", () => {
   assert.equal(isBlocked({ ...base, status: "cancelada" }, now), true);
   assert.equal(isBlocked({ ...base, status: "atrasada", current_period_end: "2026-12-15T00:00:00Z" }, now), false); // carência até 22/12
   assert.equal(isBlocked({ ...base, status: "atrasada", current_period_end: "2026-12-01T00:00:00Z" }, now), true);
+  assert.equal(isBlocked({ ...base, status: "ativa", current_period_end: "2026-12-15T00:00:00Z" }, now), false);
+  assert.equal(isBlocked({ ...base, status: "ativa", current_period_end: "2026-12-01T00:00:00Z" }, now), true); // webhook de atraso não chegou
 });

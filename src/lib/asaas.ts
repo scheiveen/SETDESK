@@ -52,10 +52,21 @@ export const PLATFORM_ALERT_EMAIL = "setdesk.app.br@gmail.com";
 export const PLATFORM_HOOK_PATH = "/api/assinatura/asaas";
 export const PLATFORM_HOOK_EVENTS = ["PAYMENT_CREATED", "PAYMENT_RECEIVED", "PAYMENT_CONFIRMED", "PAYMENT_OVERDUE", "SUBSCRIPTION_DELETED", "SUBSCRIPTION_INACTIVATED"];
 
-export type AsaasPayment = { id: string; status: string; value: number; dueDate: string; invoiceUrl: string };
+export type AsaasPayment = { id: string; status: string; value: number; dueDate: string; invoiceUrl: string; externalReference?: string };
+type Call = NonNullable<ReturnType<typeof platformAsaas>>["call"];
 
-// Cobrança em aberto (pendente ou vencida) de uma assinatura: é ela que o checkout paga.
-export async function openSubscriptionPayment(call: NonNullable<ReturnType<typeof platformAsaas>>["call"], subscriptionId: string) {
+// O id gravado no banco pode ser trocado pelo dono/admin da produtora (RPC link_asaas_subscription):
+// só usamos o que tem formato de id do Asaas e cujo externalReference é a própria produtora.
+const SUB_ID = /^sub_[A-Za-z0-9]+$/;
+export async function ownSubscription(call: Call, subscriptionId: string, orgId: string) {
+  if (!SUB_ID.test(subscriptionId)) throw new Error("Assinatura inválida.");
+  const s = await call<{ externalReference?: string }>(`/subscriptions/${subscriptionId}`);
+  if (s.externalReference !== orgId) throw new Error("Assinatura inválida.");
+}
+
+// Cobrança em aberto (pendente ou vencida) de uma assinatura da produtora: é ela que o checkout paga.
+export async function openSubscriptionPayment(call: Call, subscriptionId: string, orgId: string) {
+  if (!SUB_ID.test(subscriptionId)) return null;
   const { data } = await call<{ data: AsaasPayment[] }>(`/subscriptions/${subscriptionId}/payments?limit=20`);
-  return data.filter((p) => p.status === "PENDING" || p.status === "OVERDUE").sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0] ?? null;
+  return data.filter((p) => p.externalReference === orgId && (p.status === "PENDING" || p.status === "OVERDUE")).sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0] ?? null;
 }

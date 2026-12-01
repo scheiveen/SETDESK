@@ -18,10 +18,11 @@ export function founderPrice(cents: number) {
 }
 
 // Assinatura sem acesso: teste vencido, cancelada, ou atrasada há mais de 7 dias.
+// "Ativa" com o período pago vencido há mais de 7 dias também bloqueia (webhook de atraso que não chegou).
 export const GRACE_DAYS = 7;
 export function isBlocked(s: { status: keyof typeof SUB_STATUS; trial_ends_at: string; current_period_end: string | null }, now = Date.now()) {
   if (s.status === "cancelada") return true;
   if (s.status === "teste") return Date.parse(s.trial_ends_at) < now;
   if (s.status === "atrasada") return Date.parse(s.current_period_end ?? s.trial_ends_at) + GRACE_DAYS * 86_400_000 < now;
-  return false;
+  return !!s.current_period_end && Date.parse(s.current_period_end) + GRACE_DAYS * 86_400_000 < now;
 }

@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 
-const cell = (v: string | null) => `"${(v ?? "").replaceAll('"', '""')}"`;
+// nome/empresa vêm do formulário público: "=", "+", "-", "@" no começo viram fórmula no Excel/Sheets, então ganham um ' na frente
+const cell = (v: string | null) => `"${(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""')}"`;
 
 // CSV da lista de espera (abre no Excel/Sheets). Só admins da plataforma.
 export async function GET() {

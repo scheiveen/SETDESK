@@ -1420,6 +1420,7 @@ export type Database = {
         Args: never
         Returns: {
           created_at: string
+          current_period_end: string
           cycle: Database["public"]["Enums"]["billing_cycle"]
           id: string
           name: string
