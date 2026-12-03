@@ -45,3 +45,12 @@ export const MEDIA_MAX = 5 * 1024 ** 3; // limite do Zernio: 5 GB
 export type Presigned = { uploadUrl: string; publicUrl: string };
 export const presignMedia = (key: string, filename: string, contentType: string, size: number) =>
   zernio<Presigned>(key, "/media/presign", { body: { filename, contentType, size } });
+
+export type ZPostStats = {
+  _id: string; content?: string; publishedAt?: string; platformPostUrl?: string; thumbnailUrl?: string | null;
+  mediaType?: string; mediaProductType?: string;
+  analytics?: { impressions?: number; reach?: number; likes?: number; comments?: number; shares?: number; saves?: number; views?: number; engagementRate?: number };
+};
+// Métricas por post de uma conta (até 40 por página; mais recentes primeiro).
+export const postAnalytics = (key: string, accountId: string, fromDate: string) =>
+  zernio<{ posts: ZPostStats[]; overview?: { lastSync?: string } }>(key, `/analytics?accountId=${encodeURIComponent(accountId)}&fromDate=${fromDate}&limit=40&view=summary`);
