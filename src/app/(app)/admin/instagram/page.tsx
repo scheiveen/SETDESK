@@ -2,15 +2,17 @@ import { ExternalLink } from "lucide-react";
 import { requirePlatformAdmin } from "@/lib/org";
 import { Card, Empty, PageHeader, Stat } from "@/components/page";
 import { AdminTabs } from "@/components/admin-tabs";
+import { todaySP } from "@/lib/dates";
 import { listAccounts, postAnalytics, type ZPostStats } from "@/lib/zernio";
 
 export const metadata = { title: "Instagram · Admin" };
 
 const HANDLE = "setdesk.app"; // perfil da marca no Zernio
-const PERIODS = { "30": "30 dias", "90": "90 dias", "365": "1 ano" } as const;
+const PERIODS = { "0": "Hoje", "7": "7 dias", "30": "30 dias", "90": "90 dias", "365": "1 ano" } as const;
 const SORTS = { recentes: "Mais recentes", alcance: "Maior alcance", engajamento: "Mais engajamento" } as const;
 const KIND: Record<string, string> = { REELS: "Reels", STORY: "Story", FEED: "Feed" };
-const sinceDays = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString().slice(0, 10);
+// conta a partir do dia de hoje em São Paulo ("Hoje" = 0), não do dia em UTC
+const sinceDays = (d: number) => new Date(Date.parse(todaySP()) - d * 86_400_000).toISOString().slice(0, 10);
 const n = (v?: number) => (v ?? 0).toLocaleString("pt-BR");
 const sum = (p: ZPostStats[], k: keyof NonNullable<ZPostStats["analytics"]>) => p.reduce((a, x) => a + (x.analytics?.[k] ?? 0), 0);
 
@@ -30,8 +32,10 @@ export default async function InstagramAdmin({ searchParams }: PageProps<"/admin
     try {
       const acc = (await listAccounts(key)).find((a) => a.platform === "instagram" && a.username?.replace(/^@/, "") === HANDLE);
       if (!acc) throw new Error(`A conta @${HANDLE} não está conectada no Zernio.`);
-      const r = await postAnalytics(key, acc._id, sinceDays(Number(days)));
-      posts = r.posts;
+      const since = sinceDays(Number(days));
+      const r = await postAnalytics(key, acc._id, since);
+      // o Zernio corta pelo dia em UTC; aqui o corte é a meia-noite de São Paulo (sem horário de verão)
+      posts = r.posts.filter((p) => !p.publishedAt || new Date(p.publishedAt) >= new Date(`${since}T00:00:00-03:00`));
       lastSync = r.overview?.lastSync;
     } catch (e) {
       error = (e as Error).message;
