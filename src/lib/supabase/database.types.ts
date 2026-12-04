@@ -1401,66 +1401,6 @@ export type Database = {
         }
         Relationships: []
       }
-      telegram_config: {
-        Row: {
-          bot_token: string
-          chat_id: number | null
-          id: boolean
-          webhook_secret: string
-        }
-        Insert: {
-          bot_token: string
-          chat_id?: number | null
-          id?: boolean
-          webhook_secret?: string
-        }
-        Update: {
-          bot_token?: string
-          chat_id?: number | null
-          id?: boolean
-          webhook_secret?: string
-        }
-        Relationships: []
-      }
-      telegram_messages: {
-        Row: {
-          chat_id: number
-          created_at: string
-          file_id: string | null
-          file_kind: string | null
-          file_name: string | null
-          from_me: boolean
-          id: number
-          message_id: number | null
-          sender: string | null
-          text: string | null
-        }
-        Insert: {
-          chat_id: number
-          created_at?: string
-          file_id?: string | null
-          file_kind?: string | null
-          file_name?: string | null
-          from_me: boolean
-          id?: never
-          message_id?: number | null
-          sender?: string | null
-          text?: string | null
-        }
-        Update: {
-          chat_id?: number
-          created_at?: string
-          file_id?: string | null
-          file_kind?: string | null
-          file_name?: string | null
-          from_me?: boolean
-          id?: never
-          message_id?: number | null
-          sender?: string | null
-          text?: string | null
-        }
-        Relationships: []
-      }
     }
     Views: {
       [_ in never]: never
@@ -1602,19 +1542,6 @@ export type Database = {
           p_name: string
           p_phone: string
           p_slug: string
-        }
-        Returns: undefined
-      }
-      telegram_webhook: {
-        Args: {
-          p_chat_id: number
-          p_file_id: string | null
-          p_file_kind: string | null
-          p_file_name: string | null
-          p_message_id: number | null
-          p_secret: string
-          p_sender: string | null
-          p_text: string | null
         }
         Returns: undefined
       }

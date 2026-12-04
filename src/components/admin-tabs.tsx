@@ -8,7 +8,6 @@ export function AdminTabs() {
     { href: "/usuarios", label: "Usuários" },
     { href: "/lista-de-espera", label: "Lista de espera" },
     { href: "/instagram", label: "Instagram" },
-    { href: "/telegram", label: "Telegram" },
     { href: "/teste-asaas", label: "Teste do Asaas" },
   ]} />;
 }
