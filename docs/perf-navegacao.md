@@ -36,3 +36,10 @@ E nada do período seguinte vinha pré-carregado: só o esqueleto da rota (`load
 - Cada visita à Agenda dispara até 5 prefetches com dados, ou seja, 5 invocações da função. Com o cache do Google, a maioria não chama o Google.
 - Um evento criado direto no Google (fora do SETDESK) leva até cerca de 1 min para aparecer.
 - A região continua em cle1: o Supabase está em us-east-2. Os ~130 ms Brasil ↔ Ohio de cada navegação não somem; o prefetch os esconde nos períodos vizinhos.
+
+## Também nesta branch: rolagem horizontal e esqueletos (celular, 390px)
+
+- **Rolagem horizontal** (`sd-hscroll` + `HScroll`): abas do projeto e do Admin, quadro de Projetos, tabelas do Orçamento e do Financeiro. A barra fica escondida, sem `overflow-y` (acabou a barra vertical), com padding para a sombra e o foco da aba ativa. Tem snap e esmaecido nas bordas quando há mais conteúdo para o lado, e a aba ativa rola sozinha para a vista. A linha das abas passou a ser fundo, não borda, então a aba ativa continua cobrindo a linha.
+- **Esqueletos**: cada `loading.tsx` tem uma variante que segue a tela real. Exemplos: Painel com anel, 3 mini cartões, barras e pipeline; Agenda em lista no celular e em grade no computador; Projetos com quadro de colunas de 220px. Toda barra tem `max-w-full`, e as linhas flex usam `min-w-0 flex-1`.
+- Conferido com Chrome headless a 390px, numa página de prévia temporária (não commitada): scrollWidth = 390 nas 25 variantes, nas abas e na tabela.
+- Como ver: no celular, abra um projeto e arraste as abas. Depois troque de tela: o esqueleto já tem o formato da página.
