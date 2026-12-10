@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { requireOrg } from "@/lib/org";
 import { summarize } from "@/lib/finance";
+import { monthReport } from "@/lib/report";
 import { formatBRL } from "@/lib/format";
 import { KIND_LABEL, type Kind } from "@/lib/stages";
 import { Card, Empty, Field, PageHeader, Row, Stat } from "@/components/page";
@@ -18,28 +19,22 @@ export default async function FinancePage({ searchParams }: PageProps<"/financei
   const today = todaySP();
   const month = typeof m === "string" && /^\d{4}-\d{2}$/.test(m) ? m : today.slice(0, 7);
   const [{ data: tx }, { data: projects }] = await Promise.all([
-    supabase.from("transactions").select("id, kind, description, amount_cents, due_date, paid_at, status, invoice_url, external_id, category, project_id, projects(id, title)").order("due_date"),
-    supabase.from("projects").select("id, title, kind, stage, shoot_days(shoot_crew(rate_cents), shoot_equipment(cost_cents))").neq("stage", "cancelado"),
+    supabase.from("transactions").select("id, kind, description, amount_cents, due_date, paid_at, status, invoice_url, external_id, category, project_id, projects(id, title, clients(phone))").order("due_date"),
+    supabase.from("projects").select("id, title, kind, stage, shoot_days(date, shoot_crew(rate_cents), shoot_equipment(cost_cents))").neq("stage", "cancelado"),
   ]);
   const all = tx ?? [];
   const inMonth = (d: string | null) => !!d && d.startsWith(month);
   const receitas = all.filter((t) => t.kind === "receita" && t.status !== "cancelado");
-  const recebido = receitas.filter((t) => t.status === "pago" && inMonth(t.paid_at)).reduce((a, t) => a + t.amount_cents, 0);
-  const aReceber = receitas.filter((t) => t.status !== "pago" && inMonth(t.due_date)).reduce((a, t) => a + t.amount_cents, 0);
   const vencidas = receitas.filter((t) => t.status === "atrasado" || (t.status === "pendente" && !!t.due_date && t.due_date < today));
   const custosMes = all.filter((t) => t.kind === "despesa" && t.status !== "cancelado" && (inMonth(t.paid_at) || inMonth(t.due_date))).reduce((a, t) => a + t.amount_cents, 0);
+  const rep = monthReport(month, today, all, projects ?? []);
+  const semCusto = rep.byKind.reduce((a, k) => a + k.semCusto, 0);
 
   const perProject = (projects ?? []).map((p) => {
     const mine = all.filter((t) => t.project_id === p.id);
     const money = summarize(mine, p.shoot_days.flatMap((d) => d.shoot_crew), p.shoot_days.flatMap((d) => d.shoot_equipment));
     return { ...p, money };
   }).filter((p) => p.money.receita || p.money.custos);
-  const byKind = Object.entries(KIND_LABEL).map(([k, label]) => {
-    const ps = perProject.filter((p) => p.kind === (k as Kind));
-    const receita = ps.reduce((a, p) => a + p.money.receita, 0);
-    const margem = ps.reduce((a, p) => a + p.money.margem, 0);
-    return { label, receita, margem, pct: receita ? Math.round((margem / receita) * 100) : null, n: ps.length };
-  }).filter((k) => k.n);
 
   return (
     <div className="flex flex-col gap-8">
@@ -55,14 +50,59 @@ export default async function FinancePage({ searchParams }: PageProps<"/financei
         }
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Recebido no mês" value={formatBRL(recebido)} tone={recebido ? "ok" : undefined} />
-        <Stat label="A receber no mês" value={formatBRL(aReceber)} tone={aReceber ? "warn" : undefined} />
-        <Stat label="Vencido (total)" value={formatBRL(vencidas.reduce((a, t) => a + t.amount_cents, 0))} tone={vencidas.length ? "bad" : undefined} />
+        <Stat label="Recebido no mês" value={formatBRL(rep.recebido)} tone={rep.recebido ? "ok" : undefined} />
+        <Stat label="Pendente no mês" value={formatBRL(rep.pendente)} tone={rep.pendente ? "warn" : undefined} />
+        <Stat label="Vencido no mês" value={formatBRL(rep.vencido)} tone={rep.vencido ? "bad" : undefined} />
         <Stat label="Despesas no mês" value={formatBRL(custosMes)} />
       </div>
 
+      <Card title={`Relatório de ${monthName(month)}`} aside={<span className="mono-sm text-ink-muted">margem por tipo de serviço</span>}>
+        {rep.byKind.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead>
+                <tr className="label border-b border-line uppercase text-ink-muted">
+                  <th className="px-5 py-3 text-left font-normal">Tipo</th>
+                  <th className="px-3 py-3 text-right font-normal">Recebido</th>
+                  <th className="px-3 py-3 text-right font-normal">Pendente</th>
+                  <th className="px-3 py-3 text-right font-normal">Vencido</th>
+                  <th className="px-3 py-3 text-right font-normal">Receita</th>
+                  <th className="px-3 py-3 text-right font-normal">Custos</th>
+                  <th className="px-5 py-3 text-right font-normal">Margem</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rep.byKind.map((k) => (
+                  <tr key={k.kind} className="border-b border-line last:border-b-0">
+                    <td className="px-5 py-4"><span className="body-strong">{KIND_LABEL[k.kind as Kind] ?? k.kind}</span> <span className="small text-ink-muted">· {k.projetos} projeto(s)</span></td>
+                    <td className="px-3 py-4 text-right font-mono">{formatBRL(k.recebido)}</td>
+                    <td className="px-3 py-4 text-right font-mono">{formatBRL(k.pendente)}</td>
+                    <td className={`px-3 py-4 text-right font-mono ${k.vencido ? "text-erro-ink" : ""}`}>{formatBRL(k.vencido)}</td>
+                    <td className="px-3 py-4 text-right font-mono">{formatBRL(k.receita)}</td>
+                    <td className="px-3 py-4 text-right font-mono text-ink-muted">{formatBRL(k.custos)}</td>
+                    <td className={`px-5 py-4 text-right font-mono ${k.margem < 0 ? "text-erro-ink" : "text-croma-ink"}`}>{formatBRL(k.margem)} · {k.pct ?? "—"}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <Empty title="Sem movimento neste mês">O relatório aparece quando houver parcela ou custo de projeto no mês.</Empty>}
+        <div className="flex flex-col gap-1 border-t border-line px-5 py-4">
+          <p className="flex flex-wrap justify-between gap-2"><span className="text-ink-muted">Despesas gerais (sem projeto)</span><span className="font-mono">{formatBRL(rep.despesasGerais)}</span></p>
+          <p className="flex flex-wrap justify-between gap-2"><span className="body-strong">Resultado do mês</span><span className={`font-mono ${rep.resultado < 0 ? "text-erro-ink" : ""}`}>{formatBRL(rep.resultado)}</span></p>
+        </div>
+        <div className="small flex flex-col gap-1 border-t border-line px-5 py-4 text-ink-muted">
+          <p>Receita = parcelas que vencem no mês. Custos = despesas do projeto lançadas no mês + equipe e aluguel das diárias do mês. Recebido usa a data do pagamento; vencido = em aberto com vencimento já passado.</p>
+          {semCusto > 0 && <p>{semCusto} projeto(s) com receita no mês ainda não têm custo lançado neste mês: a margem deles aparece cheia até você lançar diárias ou despesas.</p>}
+          {rep.semVencimento > 0 && <p>{rep.semVencimento} parcela(s) em aberto sem vencimento ficam fora de pendente e vencido. Defina o vencimento no projeto.</p>}
+          {(rep.avulsas.recebido + rep.avulsas.pendente + rep.avulsas.vencido) > 0 && <p>Receitas sem projeto entram nos totais e no resultado, mas não têm tipo de serviço.</p>}
+        </div>
+      </Card>
+
       {vencidas.length > 0 && (
-        <Card title="Vencidas"><TxList items={vencidas as Tx[]} kind="receita" showProject /></Card>
+        <Card title="Vencidas" aside={<span className="mono-sm text-ink-muted">todos os meses · {formatBRL(vencidas.reduce((a, t) => a + t.amount_cents, 0))}</span>}>
+          <TxList items={vencidas as Tx[]} kind="receita" showProject />
+        </Card>
       )}
 
       <Card title={`Recebíveis de ${monthName(month)}`}>
@@ -81,15 +121,6 @@ export default async function FinancePage({ searchParams }: PageProps<"/financei
           )) : <Empty title="Sem dados ainda">A margem aparece quando houver receita ou custo lançado.</Empty>}
         </Card>
         <div className="flex flex-col gap-6">
-          <Card title="Margem por tipo de serviço">
-            {byKind.length ? byKind.map((k) => (
-              <Row key={k.label}>
-                <span className="body-strong flex-1">{k.label} <span className="small text-ink-muted">· {k.n} projeto(s)</span></span>
-                <span className="font-mono">{formatBRL(k.margem)}</span>
-                <span className="w-12 text-right font-mono text-sm">{k.pct ?? "—"}%</span>
-              </Row>
-            )) : <Empty title="Sem dados ainda" />}
-          </Card>
           <Card title="Despesa geral (sem projeto)">
             <form action={addTransaction.bind(null, null, "despesa")} className="flex flex-col gap-3 p-5">
               <div className="grid grid-cols-2 gap-3">
