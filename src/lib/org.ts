@@ -50,6 +50,9 @@ export function requireOrgPrivate(supabase: Supa) {
 }
 
 // Teste vencido, cancelada ou atrasada além da carência: só a página da assinatura abre (o admin da plataforma nunca é bloqueado).
+// Convite guardado de quem abriu o link sem estar logado (usado no /onboarding depois do login).
+export const INVITE_COOKIE = "sd_invite";
+
 export const BLOCKED_HOME = "/configuracoes/assinatura";
 async function requireActiveSubscription(sub: Parameters<typeof isBlocked>[0] | null, admin: () => Promise<boolean>) {
   if (!sub || !isBlocked(sub)) return;

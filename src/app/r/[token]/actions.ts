@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { notify } from "@/lib/push";
 
 export async function addComment(token: string, versionId: string, body: string, timecode: number | null, author: string) {
   const a = author.trim();
@@ -26,6 +27,7 @@ export async function approve(token: string, name: string) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("approve_deliverable", { p_token: token, p_name: name });
   if (error) return { error: "Não foi possível aprovar." };
+  notify("review", token, { title: "Corte aprovado", body: `${name.trim()} aprovou o vídeo.`, url: "/revisoes" });
   refresh();
   return {};
 }

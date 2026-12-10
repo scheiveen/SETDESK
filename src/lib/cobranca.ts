@@ -80,3 +80,23 @@ export function whatsappReminder(t: { description: string; amount_cents: number;
   const when = !t.due_date ? "está em aberto" : t.due_date > today ? `vence em ${dm(t.due_date)}` : t.due_date === today ? "vence hoje" : `venceu em ${dm(t.due_date)} e ainda está em aberto`;
   return `Olá! Passando para lembrar que a parcela ${what} ${when}.${t.invoice_url ? ` Link para pagamento: ${t.invoice_url}` : ""}`;
 }
+
+// Aviso de que o link de entrega vai expirar: sai de 3 a 1 dia antes (uma vez só, marcado no banco).
+export function deliveryWarnWindow(today: string) {
+  return { from: addDays(today, 1), to: addDays(today, 3) };
+}
+
+export function deliveryExpiryEmail(d: { clientName: string | null; orgName: string; project: string; title: string; expiresAt: string; url: string; orgContact: string | null }) {
+  const subject = `Seus arquivos de "${d.project}" ficam disponíveis até ${dm(d.expiresAt)}`;
+  const text = [
+    `Olá${d.clientName ? `, ${d.clientName.split(" ")[0]}` : ""}!`,
+    "",
+    `${d.orgName} avisa que o link de entrega "${d.title}" fica no ar até ${dm(d.expiresAt)}. Baixe e guarde os arquivos antes disso:`,
+    d.url,
+    "",
+    d.orgContact ? `Dúvidas: ${d.orgContact}` : null,
+    "",
+    `— ${d.orgName}`,
+  ].filter((l) => l !== null).join("\n");
+  return { subject, text };
+}

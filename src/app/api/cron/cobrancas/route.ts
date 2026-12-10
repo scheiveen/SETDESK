@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { todaySP } from "@/lib/dates";
-import { dueWindow, reminderEmail, reminderStage } from "@/lib/cobranca";
+import { deliveryExpiryEmail, deliveryWarnWindow, dueWindow, reminderEmail, reminderStage } from "@/lib/cobranca";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { dateSP } from "@/lib/report";
 
@@ -12,12 +12,17 @@ type Row = {
   org_name: string; org_email: string | null; org_whatsapp: string | null; pix_key: string | null; sent: string[];
 };
 
+type Delivery = {
+  id: string; title: string; token: string; expires_at: string; project_title: string; client_name: string | null; client_email: string | null;
+  org_name: string; org_email: string | null; org_whatsapp: string | null;
+};
+
 function sameSecret(got: string, expected: string) {
   const a = Buffer.from(got), b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-// Lembretes de cobrança. Chamado 1x por dia pelo cron da Vercel (vercel.json), que manda
+// Lembretes de cobrança e aviso de entrega perto de expirar. Chamado 1x por dia pelo cron da Vercel (vercel.json), que manda
 // "Authorization: Bearer <CRON_SECRET>". ?dry=1 só lista o que sairia, sem enviar nem gravar.
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -59,5 +64,29 @@ export async function GET(req: Request) {
     }
     await supabase.rpc("billing_reminder_done", { p_secret: secret, p_transaction: r.id, p_stage: stage, p_error: fail ?? undefined });
   }
-  return Response.json({ ok: true, dry, ...out });
+  // Aviso de link de entrega perto de expirar (um por entrega).
+  const w = deliveryWarnWindow(today);
+  const { data: dels, error: delErr } = await supabase.rpc("delivery_expiry_candidates", { p_secret: secret, p_from: w.from, p_to: w.to });
+  const deliveries = { checked: 0, sent: 0, failed: 0, noEmail: 0, planned: [] as string[], error: delErr ? "erro ao ler entregas" : undefined };
+  const base = process.env.APP_URL?.replace(/\/$/, "") ?? new URL(req.url).origin;
+  for (const d of (dels ?? []) as unknown as Delivery[]) {
+    deliveries.checked++;
+    if (!d.client_email) { deliveries.noEmail++; continue; }
+    deliveries.planned.push(d.id);
+    if (dry) continue;
+    const { data: claimed } = await supabase.rpc("delivery_expiry_claim", { p_secret: secret, p_delivery: d.id, p_claim: true });
+    if (!claimed) continue;
+    const mail = deliveryExpiryEmail({
+      clientName: d.client_name, orgName: d.org_name, project: d.project_title, title: d.title, expiresAt: d.expires_at,
+      url: `${base}/e/${d.token}`, orgContact: [d.org_email, d.org_whatsapp].filter(Boolean).join(" · ") || null,
+    });
+    try {
+      await sendEmail({ to: d.client_email, subject: mail.subject, text: mail.text, replyTo: d.org_email, fromName: d.org_name });
+      deliveries.sent++;
+    } catch {
+      deliveries.failed++;
+      await supabase.rpc("delivery_expiry_claim", { p_secret: secret, p_delivery: d.id, p_claim: false }); // tenta de novo amanhã
+    }
+  }
+  return Response.json({ ok: true, dry, ...out, deliveries });
 }

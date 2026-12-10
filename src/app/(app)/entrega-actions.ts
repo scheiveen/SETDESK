@@ -19,8 +19,11 @@ export async function createDelivery(projectId: string, f: FormData) {
 
 export async function updateDelivery(id: string, f: FormData) {
   const { supabase } = await requireOrg();
+  const expires = date(f, "expires_at");
+  const { data: old } = await supabase.from("deliveries").select("expires_at").eq("id", id).single();
   fail((await supabase.from("deliveries").update({
-    title: required(f, "title"), message: optStr(f, "message"), expires_at: date(f, "expires_at"), require_payment: str(f, "require_payment") === "on",
+    title: required(f, "title"), message: optStr(f, "message"), expires_at: expires, require_payment: str(f, "require_payment") === "on",
+    ...(old && old.expires_at !== expires ? { expiry_warned_at: null } : {}), // prazo novo: novo aviso
   }).eq("id", id)).error);
   refresh();
 }

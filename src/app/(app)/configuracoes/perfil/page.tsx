@@ -4,6 +4,7 @@ import { StateForm } from "@/components/state-form";
 import { ImageField } from "@/components/image-field";
 import { removeAvatar, saveAccent, saveAvatar } from "../../config-actions";
 import { AccentPicker } from "@/components/accent-picker";
+import { PushToggle } from "@/components/push-toggle";
 import { DEFAULT_ACCENT, isHex } from "@/lib/accent";
 
 export default async function ProfileSettings() {
@@ -24,6 +25,12 @@ export default async function ProfileSettings() {
             <button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Remover foto</button>
           </form>
         )}
+      </Card>
+      <Card title="Avisos no celular">
+        <div className="flex flex-col gap-3 p-5">
+          <p className="small text-ink-muted">Receba um aviso quando um pagamento cair, quando o cliente aprovar um orçamento, contrato ou corte, e quando chegar contato novo pelo portfólio. Ligue em cada aparelho que quiser.</p>
+          <PushToggle />
+        </div>
       </Card>
       <Card title="Cor de destaque">
         <StateForm action={saveAccent}>

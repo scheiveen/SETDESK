@@ -201,3 +201,17 @@ export async function saveNav(_: S, f: FormData): Promise<S> {
   refresh();
   return { ok: reset ? "Voltou ao padrão." : "Menu salvo." };
 }
+
+// Avisos no celular: guarda (ou apaga) a inscrição Web Push deste aparelho para a pessoa logada.
+export async function savePushSubscription(sub: { endpoint: string; keys?: { p256dh?: string; auth?: string } }): Promise<S> {
+  const { supabase } = await requireOrg();
+  const { endpoint, keys } = sub;
+  if (!/^https:\/\//.test(endpoint) || !keys?.p256dh || !keys.auth || endpoint.length > 1000) return { error: "Inscrição inválida." };
+  const { error } = await supabase.from("push_subscriptions").upsert({ endpoint, p256dh: keys.p256dh, auth: keys.auth });
+  return error ? { error: "Não foi possível ligar os avisos neste aparelho." } : { ok: "Avisos ligados neste aparelho." };
+}
+
+export async function removePushSubscription(endpoint: string) {
+  const { supabase } = await requireOrg();
+  await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+}

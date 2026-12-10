@@ -70,6 +70,12 @@ export async function toggleCrewConfirmed(id: string, confirmed: boolean) {
   refresh();
 }
 
+export async function toggleCrewPaid(id: string, paid: boolean) {
+  const { supabase } = await requireOrg();
+  fail((await supabase.from("shoot_crew").update({ paid_at: paid ? new Date().toISOString() : null }).eq("id", id)).error);
+  refresh();
+}
+
 export async function removeCrew(id: string) {
   const { supabase } = await requireOrg();
   fail((await supabase.from("shoot_crew").delete().eq("id", id)).error);

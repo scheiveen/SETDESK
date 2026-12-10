@@ -399,6 +399,7 @@ export type Database = {
       }
       deliveries: {
         Row: {
+          expiry_warned_at: string | null
           created_at: string
           expires_at: string | null
           id: string
@@ -410,6 +411,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          expiry_warned_at?: string | null
           created_at?: string
           expires_at?: string | null
           id?: string
@@ -421,6 +423,7 @@ export type Database = {
           title: string
         }
         Update: {
+          expiry_warned_at?: string | null
           created_at?: string
           expires_at?: string | null
           id?: string
@@ -662,6 +665,63 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      org_invites: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          org_id: string
+          role: Database["public"]["Enums"]["member_role"]
+          token: string
+          used_at: string | null
+          used_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          org_id: string
+          role?: Database["public"]["Enums"]["member_role"]
+          token?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          org_id?: string
+          role?: Database["public"]["Enums"]["member_role"]
+          token?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          p256dh: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          p256dh: string
+          user_id?: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          p256dh?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       organizations: {
         Row: {
@@ -1103,6 +1163,7 @@ export type Database = {
       }
       shoot_crew: {
         Row: {
+          paid_at: string | null
           confirmed: boolean
           id: string
           org_id: string
@@ -1112,6 +1173,7 @@ export type Database = {
           shoot_day_id: string
         }
         Insert: {
+          paid_at?: string | null
           confirmed?: boolean
           id?: string
           org_id: string
@@ -1121,6 +1183,7 @@ export type Database = {
           shoot_day_id: string
         }
         Update: {
+          paid_at?: string | null
           confirmed?: boolean
           id?: string
           org_id?: string
@@ -1451,6 +1514,38 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_invite: { Args: { p_token: string }; Returns: string }
+      create_invite: {
+        Args: { p_org: string; p_role: Database["public"]["Enums"]["member_role"] }
+        Returns: string
+      }
+      delivery_expiry_candidates: {
+        Args: { p_from: string; p_secret: string; p_to: string }
+        Returns: Json
+      }
+      delivery_expiry_claim: {
+        Args: { p_claim: boolean; p_delivery: string; p_secret: string }
+        Returns: boolean
+      }
+      get_invite: { Args: { p_token: string }; Returns: Json }
+      org_members: {
+        Args: { p_org: string }
+        Returns: {
+          created_at: string
+          email: string
+          name: string | null
+          role: Database["public"]["Enums"]["member_role"]
+          user_id: string
+        }[]
+      }
+      org_seats: { Args: { p_org: string }; Returns: number }
+      push_forget: { Args: { p_endpoint: string; p_secret: string }; Returns: undefined }
+      push_targets: {
+        Args: { p_key: string; p_kind: string; p_secret: string }
+        Returns: Json
+      }
+      remove_member: { Args: { p_org: string; p_user: string }; Returns: undefined }
+      revoke_invite: { Args: { p_token: string }; Returns: undefined }
       add_review_comment: {
         Args: {
           p_author: string

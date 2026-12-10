@@ -8,7 +8,7 @@ import { Card, Empty, Field, PageHeader, Row } from "@/components/page";
 import { Avatar } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
 import {
-  addCrew, addGear, addScheduleItem, deleteShootDay, removeCrew, removeGear, removeScheduleItem, toggleCrewConfirmed, updateShootDay,
+  addCrew, addGear, addScheduleItem, deleteShootDay, removeCrew, removeGear, removeScheduleItem, toggleCrewConfirmed, toggleCrewPaid, updateShootDay,
 } from "../../diaria-actions";
 
 const hm = (t: string | null) => t?.slice(0, 5) ?? "";
@@ -22,7 +22,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
       .select(
         `id, date, title, call_time, wrap_time, location, notes, projects(id, title),
          shoot_schedule(id, time, title, details),
-         shoot_crew(id, role, rate_cents, confirmed, people(id, name, phone)),
+         shoot_crew(id, role, rate_cents, confirmed, paid_at, people(id, name, phone)),
          shoot_equipment(id, cost_cents, equipment(id, name, owned))`,
       )
       .eq("id", id)
@@ -35,6 +35,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
   const schedule = [...day.shoot_schedule].sort((a, b) => a.time.localeCompare(b.time));
   const { dm, wd } = shortDate(day.date);
   const crewCost = day.shoot_crew.reduce((a, c) => a + c.rate_cents, 0);
+  const crewDue = day.shoot_crew.reduce((a, c) => a + (c.paid_at ? 0 : c.rate_cents), 0);
   const gearCost = day.shoot_equipment.reduce((a, g) => a + g.cost_cents, 0);
   const inCrew = new Set(day.shoot_crew.map((c) => c.people?.id));
   const inGear = new Set(day.shoot_equipment.map((g) => g.equipment?.id));
@@ -108,6 +109,11 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
                 <form action={toggleCrewConfirmed.bind(null, c.id, !c.confirmed)}>
                   <button className={`sd-tag ${c.confirmed ? "sd-tag-aprovado" : ""}`} title="Alternar confirmação">{c.confirmed ? <><Check size={10} /> Confirmado</> : "Confirmar"}</button>
                 </form>
+                {c.rate_cents > 0 && (
+                  <form action={toggleCrewPaid.bind(null, c.id, !c.paid_at)} className="print:hidden">
+                    <button className={`sd-tag ${c.paid_at ? "sd-tag-aprovado" : ""}`} title={c.paid_at ? `Pago em ${new Date(c.paid_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}. Clique para desfazer.` : "Marcar diária como paga"}>{c.paid_at ? <><Check size={10} /> Pago</> : "A pagar"}</button>
+                  </form>
+                )}
                 <form action={removeCrew.bind(null, c.id)} className="print:hidden"><button aria-label="Remover da diária" className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon"><Trash2 size={14} /></button></form>
               </Row>
             ))}
@@ -151,6 +157,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
               <div className="flex justify-between"><dt className="text-ink-muted">Equipe</dt><dd className="font-mono">{formatBRL(crewCost)}</dd></div>
               <div className="flex justify-between"><dt className="text-ink-muted">Equipamento alugado</dt><dd className="font-mono">{formatBRL(gearCost)}</dd></div>
               <div className="flex justify-between border-t border-line pt-2"><dt className="body-strong">Total</dt><dd className="font-mono">{formatBRL(crewCost + gearCost)}</dd></div>
+              {crewDue > 0 && <div className="flex justify-between"><dt className="text-alerta-ink">Equipe a pagar</dt><dd className="font-mono text-alerta-ink">{formatBRL(crewDue)}</dd></div>}
             </dl>
           </Card>
 

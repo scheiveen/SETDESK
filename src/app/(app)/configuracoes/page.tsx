@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck, BriefcaseBusiness, Building2, ChevronRight, CreditCard, PanelsTopLeft, Plug, UserRound, Users, type LucideIcon } from "lucide-react";
+import { BadgeCheck, BriefcaseBusiness, Building2, ChevronRight, CreditCard, PanelsTopLeft, Plug, UserPlus, UserRound, Users, type LucideIcon } from "lucide-react";
 import { requireOrg } from "@/lib/org";
 import { PageHeader } from "@/components/page";
 
@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/page";
 const OPTIONS: { href: string; label: string; hint: string; Icon: LucideIcon; color: string }[] = [
   { href: "/configuracoes/perfil", label: "Perfil", hint: "Sua foto e sua conta", Icon: UserRound, color: "#FF4D17" },
   { href: "/configuracoes/produtora", label: "Produtora", hint: "Nome, contatos e endereço do portfólio", Icon: Building2, color: "#FBBF24" },
+  { href: "/configuracoes/pessoas", label: "Pessoas", hint: "Quem usa o SETDESK da produtora e convites", Icon: UserPlus, color: "#34D399" },
   { href: "/configuracoes/assinatura", label: "Assinatura", hint: "Seu plano do SETDESK e o teste grátis", Icon: BadgeCheck, color: "#FF4D17" },
   { href: "/configuracoes/menu", label: "Menu", hint: "Ordem do menu no computador e atalhos do celular", Icon: PanelsTopLeft, color: "#22D3EE" },
   { href: "/configuracoes/pagamento", label: "Formas de pagamento", hint: "Sinal, parcelas e prazos dos orçamentos", Icon: CreditCard, color: "#F4F0E8" },

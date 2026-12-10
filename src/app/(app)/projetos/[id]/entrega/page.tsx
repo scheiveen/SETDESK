@@ -16,7 +16,7 @@ function DeliveryFields({ d = {} }: { d?: D }) {
     <>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Título"><input name="title" required defaultValue={d.title ?? "Arquivos finais"} className="sd-field-input" /></Field>
-        <Field label="Link vale até" hint="Avisamos o cliente na página."><input name="expires_at" type="date" defaultValue={d.expires_at ?? ""} className="sd-field-input [color-scheme:dark]" /></Field>
+        <Field label="Link vale até" hint="Avisamos o cliente na página e, se ele tiver e-mail, 3 dias antes de vencer."><input name="expires_at" type="date" defaultValue={d.expires_at ?? ""} className="sd-field-input [color-scheme:dark]" /></Field>
       </div>
       <Field label="Mensagem"><input name="message" defaultValue={d.message ?? ""} placeholder="Obrigado pela parceria!" className="sd-field-input" /></Field>
       <label className="flex items-center gap-2 text-sm">

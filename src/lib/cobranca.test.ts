@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dueWindow, reminderEmail, reminderStage, whatsappReminder } from "./cobranca.ts";
+import { deliveryExpiryEmail, deliveryWarnWindow, dueWindow, reminderEmail, reminderStage, whatsappReminder } from "./cobranca.ts";
 
 const due = "2026-12-10";
 const open = (today: string, sent: string[] = [], extra: Partial<Parameters<typeof reminderStage>[0]> = {}) =>
@@ -60,4 +60,13 @@ test("textos do e-mail e do WhatsApp", () => {
   assert.match(whatsappReminder(tx, "2026-12-08"), /vence em 10\/12\. Link para pagamento: https:\/\/pay\/y$/);
   assert.match(whatsappReminder(tx, due), /vence hoje/);
   assert.match(whatsappReminder({ ...tx, invoice_url: null }, "2026-12-12"), /venceu em 10\/12 e ainda está em aberto\.$/);
+});
+
+test("aviso de entrega: janela de 1 a 3 dias e texto com data e link", () => {
+  assert.deepEqual(deliveryWarnWindow("2026-12-30"), { from: "2026-12-31", to: "2027-01-02" });
+  const m = deliveryExpiryEmail({ clientName: "Ana Souza", orgName: "Correnteza", project: "Filme X", title: "Final", expiresAt: "2026-12-12", url: "https://app/e/abc", orgContact: null });
+  assert.match(m.subject, /até 12\/12/);
+  assert.match(m.text, /^Olá, Ana!/);
+  assert.match(m.text, /https:\/\/app\/e\/abc/);
+  assert.doesNotMatch(m.text, /Dúvidas/);
 });

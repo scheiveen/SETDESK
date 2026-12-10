@@ -9,6 +9,7 @@ import { KIND_LABEL, type Kind } from "@/lib/stages";
 import { Card, Empty, Field, PageHeader, Row, Stat } from "@/components/page";
 import { TxList, type Tx } from "@/components/money-tables";
 import { addTransaction } from "../financeiro-actions";
+import { toggleCrewPaid } from "../diaria-actions";
 import { todaySP } from "@/lib/dates";
 
 const monthName = (m: string) => { const t = new Date(m + "-15").toLocaleDateString("pt-BR", { month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
@@ -18,14 +19,17 @@ export default async function FinancePage({ searchParams }: PageProps<"/financei
   const { m } = await searchParams;
   const supabase = await requestClient(); // antes de ler a data: a página é por request
   // portão (login, produtora, assinatura) e dados na mesma ida: o RLS já limita as queries ao usuário
-  const [, { data: tx }, { data: projects }] = await Promise.all([
+  const [, { data: tx }, { data: projects }, { data: crewDue }] = await Promise.all([
     requireOrg(),
     supabase.from("transactions").select("id, kind, description, amount_cents, due_date, paid_at, status, invoice_url, external_id, category, project_id, projects(id, title, clients(phone))").order("due_date"),
     supabase.from("projects").select("id, title, kind, stage, shoot_days(date, shoot_crew(rate_cents), shoot_equipment(cost_cents))").neq("stage", "cancelado"),
+    // diárias de freelancer ainda não pagas (o valor já está no custo do projeto)
+    supabase.from("shoot_crew").select("id, rate_cents, people(name), shoot_days!inner(id, date, projects(title))").is("paid_at", null).gt("rate_cents", 0),
   ]);
   const today = todaySP();
   const month = typeof m === "string" && /^\d{4}-\d{2}$/.test(m) ? m : today.slice(0, 7);
   const all = tx ?? [];
+  const crewOwed = (crewDue ?? []).filter((c) => c.shoot_days.date <= today).sort((a, b) => a.shoot_days.date.localeCompare(b.shoot_days.date));
   const inMonth = (d: string | null) => !!d && d.startsWith(month);
   const receitas = all.filter((t) => t.kind === "receita" && t.status !== "cancelado");
   const vencidas = receitas.filter((t) => t.status === "atrasado" || (t.status === "pendente" && !!t.due_date && t.due_date < today));
@@ -105,6 +109,20 @@ export default async function FinancePage({ searchParams }: PageProps<"/financei
       {vencidas.length > 0 && (
         <Card title="Vencidas" aside={<span className="mono-sm text-ink-muted">todos os meses · {formatBRL(vencidas.reduce((a, t) => a + t.amount_cents, 0))}</span>}>
           <TxList items={vencidas as Tx[]} kind="receita" showProject />
+        </Card>
+      )}
+
+      {crewOwed.length > 0 && (
+        <Card title="Equipe a pagar" aside={<span className="mono-sm text-ink-muted">diárias já feitas · {formatBRL(crewOwed.reduce((a, c) => a + c.rate_cents, 0))}</span>}>
+          {crewOwed.map((c) => (
+            <Row key={c.id}>
+              <Link href={`/diarias/${c.shoot_days.id}`} className="min-w-0 flex-1 hover:underline">
+                <span className="body-strong">{c.people?.name}</span> <span className="small text-ink-muted">· {c.shoot_days.projects?.title} · {c.shoot_days.date.split("-").reverse().join("/")}</span>
+              </Link>
+              <span className="font-mono">{formatBRL(c.rate_cents)}</span>
+              <form action={toggleCrewPaid.bind(null, c.id, true)}><button className="sd-btn sd-btn-secondary sd-btn-sm">Paguei</button></form>
+            </Row>
+          ))}
         </Card>
       )}
 
