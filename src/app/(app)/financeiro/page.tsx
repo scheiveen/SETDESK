@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { requireOrg } from "@/lib/org";
+import { requestClient, requireOrg } from "@/lib/org";
 import { summarize } from "@/lib/finance";
 import { monthReport } from "@/lib/report";
 import { formatBRL } from "@/lib/format";
@@ -15,13 +15,15 @@ const shift = (m: string, d: number) => { const [y, mo] = m.split("-").map(Numbe
 
 export default async function FinancePage({ searchParams }: PageProps<"/financeiro">) {
   const { m } = await searchParams;
-  const { supabase } = await requireOrg(); // antes de ler a data: a página é por request
-  const today = todaySP();
-  const month = typeof m === "string" && /^\d{4}-\d{2}$/.test(m) ? m : today.slice(0, 7);
-  const [{ data: tx }, { data: projects }] = await Promise.all([
+  const supabase = await requestClient(); // antes de ler a data: a página é por request
+  // portão (login, produtora, assinatura) e dados na mesma ida: o RLS já limita as queries ao usuário
+  const [, { data: tx }, { data: projects }] = await Promise.all([
+    requireOrg(),
     supabase.from("transactions").select("id, kind, description, amount_cents, due_date, paid_at, status, invoice_url, external_id, category, project_id, projects(id, title, clients(phone))").order("due_date"),
     supabase.from("projects").select("id, title, kind, stage, shoot_days(date, shoot_crew(rate_cents), shoot_equipment(cost_cents))").neq("stage", "cancelado"),
   ]);
+  const today = todaySP();
+  const month = typeof m === "string" && /^\d{4}-\d{2}$/.test(m) ? m : today.slice(0, 7);
   const all = tx ?? [];
   const inMonth = (d: string | null) => !!d && d.startsWith(month);
   const receitas = all.filter((t) => t.kind === "receita" && t.status !== "cancelado");

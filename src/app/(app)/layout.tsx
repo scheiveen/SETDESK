@@ -35,9 +35,8 @@ function SignOut() {
 // Desktop: menu lateral. Celular: barra no topo + barra flutuante embaixo.
 async function Shell({ children }: { children: React.ReactNode }) {
   const { user, org } = await requireOrg();
-  const reviews = await pendingReviews();
+  const [reviews, admin] = await Promise.all([pendingReviews(), isPlatformAdmin()]);
   const nav = parseNav(user.user_metadata?.nav);
-  const admin = await isPlatformAdmin();
   const email = user.email ?? "";
   const me = <UserAvatar email={email} url={user.user_metadata?.avatar_url as string | undefined} />;
 

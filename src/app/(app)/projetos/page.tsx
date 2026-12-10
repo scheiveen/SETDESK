@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MessageSquareText, Plus } from "lucide-react";
-import { pendingReviews, requireOrg } from "@/lib/org";
+import { pendingReviews, requestClient, requireOrg } from "@/lib/org";
 import { listProjects } from "@/lib/projects";
 import { Board } from "./board";
 
@@ -13,8 +13,8 @@ const FILTERS = [
 
 export default async function ProjectsPage({ searchParams }: PageProps<"/projetos">) {
   const { f } = await searchParams;
-  const { supabase, org } = await requireOrg();
-  const [all, reviews] = await Promise.all([listProjects(supabase), pendingReviews()]);
+  // portão e dados na mesma ida: o RLS já limita as queries ao usuário
+  const [{ org }, all, reviews] = await Promise.all([requireOrg(), listProjects(await requestClient()), pendingReviews()]);
   const count = (key?: string) => (key ? all.filter((p) => p.tag.kind === key).length : all.length);
   const projects = typeof f === "string" ? all.filter((p) => p.tag.kind === f) : all;
 

@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { requireOrg } from "@/lib/org";
+import { requireOrg, updateUserMeta } from "@/lib/org";
 import { asaas, ensureWebhook, type AsaasEnv } from "@/lib/asaas";
 import { optPhone, optStr, str } from "@/lib/form";
 import { revoke, syncGoogle } from "@/lib/google";
@@ -80,7 +80,7 @@ export async function saveAvatar(_: S, f: FormData): Promise<S> {
   if (error) return { error: "Não foi possível enviar a foto." };
   // ?v= força o navegador a buscar a foto nova no mesmo endereço
   const url = `${supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
-  const { error: e2 } = await supabase.auth.updateUser({ data: { avatar_url: url } });
+  const { error: e2 } = await updateUserMeta(supabase, { avatar_url: url });
   if (e2) return { error: "Foto enviada, mas não foi possível salvar no perfil." };
   refresh();
   return { ok: "Foto atualizada." };
@@ -89,7 +89,7 @@ export async function saveAvatar(_: S, f: FormData): Promise<S> {
 export async function removeAvatar() {
   const { supabase, user } = await requireOrg();
   await supabase.storage.from("avatars").remove(Object.values(AVATAR_TYPES).map((e) => `${user.id}/avatar.${e}`));
-  await supabase.auth.updateUser({ data: { avatar_url: null } });
+  await updateUserMeta(supabase, { avatar_url: null });
   refresh();
 }
 
@@ -168,7 +168,7 @@ export async function saveAccent(_: S, f: FormData): Promise<S> {
   const pick = str(f, "accent");
   const hex = pick === "custom" ? str(f, "custom") : pick;
   if (!isHex(hex)) return { error: "Escolha uma cor." };
-  const { error } = await supabase.auth.updateUser({ data: { accent: hex.toUpperCase() } });
+  const { error } = await updateUserMeta(supabase, { accent: hex.toUpperCase() });
   if (error) return { error: "Não foi possível salvar a cor." };
   refresh();
   return { ok: "Cor atualizada." };
@@ -196,7 +196,7 @@ export async function saveNav(_: S, f: FormData): Promise<S> {
   const side = reset === "side" ? DEFAULT_SIDE : read("side") ?? current.side;
   const dock = reset === "dock" ? DEFAULT_DOCK : read("dock") ?? current.dock;
   if (Array.isArray(dock) && dock.length !== DOCK_SIZE) return { error: `Escolha exatamente ${DOCK_SIZE} atalhos para a barra do celular.` };
-  const { error } = await supabase.auth.updateUser({ data: { nav: parseNav({ side, dock }) } });
+  const { error } = await updateUserMeta(supabase, { nav: parseNav({ side, dock }) });
   if (error) return { error: "Não foi possível salvar o menu." };
   refresh();
   return { ok: reset ? "Voltou ao padrão." : "Menu salvo." };

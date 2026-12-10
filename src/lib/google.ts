@@ -1,7 +1,9 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { after } from "next/server";
 import type { createClient } from "@/lib/supabase/server";
 import { MARK, toEvents, type Deadline, type Shoot } from "./google-events.ts";
+import { TtlCache } from "./ttl-cache.ts";
 
 // Google Calendar via OAuth 2.0, por usuário (tabela google_connections), na agenda principal dele: o SETDESK lê os
 // compromissos, cria/edita/apaga eventos e mantém lá as diárias e os prazos de entrega
@@ -40,13 +42,24 @@ async function token(body: Record<string, string>) {
     signal: AbortSignal.timeout(TIMEOUT),
   });
   if (!r.ok) throw new Error(`google token ${r.status}`);
-  return (await r.json()) as { access_token: string; refresh_token?: string; id_token?: string };
+  return (await r.json()) as { access_token: string; expires_in?: number; refresh_token?: string; id_token?: string };
 }
 
 export const exchangeCode = (code: string, origin: string) =>
   token({ grant_type: "authorization_code", code, redirect_uri: redirectUri(origin) });
 
-const accessFrom = async (refresh: string) => (await token({ grant_type: "refresh_token", refresh_token: refresh })).access_token;
+// Access token em cache até 1 min antes de vencer (o Google dá ~1 h): sem um POST no Google a cada clique.
+// Chave = hash do refresh token (nunca o token em texto); reconectar a conta gera outro refresh token e outra chave.
+const tokens = new TtlCache<string>(1000);
+const keyOf = (refresh: string) => createHash("sha256").update(refresh).digest("base64url");
+async function accessFrom(refresh: string) {
+  const k = keyOf(refresh);
+  const hit = tokens.get(k);
+  if (hit) return hit;
+  const t = await token({ grant_type: "refresh_token", refresh_token: refresh });
+  tokens.set(k, t.access_token, Math.max(0, (t.expires_in ?? 3600) - 60) * 1000);
+  return t.access_token;
+}
 
 export async function googleEmail(access: string) {
   const r = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: `Bearer ${access}` }, signal: AbortSignal.timeout(TIMEOUT) });
@@ -97,7 +110,7 @@ export async function syncGoogle(supabase: Supa, orgId: string) {
 }
 
 // Depois de mudar diária ou prazo: sincroniza a agenda de quem fez a mudança, em segundo plano.
-// shortcut: a agenda dos outros membros se atualiza quando eles abrem a Agenda (syncIfStale);
+// shortcut: a agenda dos outros membros se atualiza quando eles abrem a Agenda (listGoogleEvents → stale);
 // sincronizar todos na hora pede um job com acesso aos tokens de todos.
 export function syncLater(supabase: Supa, orgId: string) {
   after(() => syncGoogle(supabase, orgId).catch(() => null));
@@ -107,28 +120,35 @@ export function syncLater(supabase: Supa, orgId: string) {
 
 export type GEvent = { id: string; title: string; date: string; start: string | null; end: string | null; location: string | null; description: string | null; link: string | null; ours: boolean };
 
+// Compromissos do Google por usuário e período, por 60 s (a Agenda troca de Dia/Semana/Mês sem esperar o Google).
+// Criar, editar ou apagar evento pelo SETDESK limpa o cache do usuário; mudanças feitas direto no Google aparecem em até 1 min.
+const EVENTS_TTL = 60_000;
+const events = new TtlCache<GEvent[]>(500);
+
 async function connection(supabase: Supa) {
-  const { data } = await supabase.from("google_connections").select("refresh_token").maybeSingle();
+  const { data } = await supabase.from("google_connections").select("user_id, refresh_token, synced_at").maybeSingle();
   if (!data) return null;
-  return { access: await accessFrom(data.refresh_token), cal: "primary" };
+  return { user: data.user_id, access: await accessFrom(data.refresh_token), cal: "primary", syncedAt: data.synced_at };
 }
 
-// Ao abrir a Agenda: se a última sincronização passou de 10 minutos, sincroniza em segundo plano.
-export async function syncIfStale(supabase: Supa, orgId: string) {
-  const { data } = await supabase.from("google_connections").select("synced_at").maybeSingle();
-  if (data && (!data.synced_at || Date.now() - Date.parse(data.synced_at) > 10 * 60_000)) syncLater(supabase, orgId);
-}
+// Última sincronização há mais de 10 minutos: a página dispara syncLater depois de responder (fora do caminho crítico).
+const isStale = (syncedAt: string | null) => !syncedAt || Date.now() - Date.parse(syncedAt) > 10 * 60_000;
 
 // Compromissos entre duas datas (inclusive), no fuso de São Paulo. null = Google não conectado.
-export async function listGoogleEvents(supabase: Supa, from: string, to: string): Promise<GEvent[] | null> {
+// `version` vem de um cookie trocado a cada mudança: invalida o cache também nas outras instâncias da função.
+export async function listGoogleEvents(supabase: Supa, from: string, to: string, version = ""): Promise<{ events: GEvent[]; stale: boolean } | null> {
   const c = await connection(supabase).catch(() => null);
   if (!c) return null;
+  const stale = isStale(c.syncedAt);
+  const key = `${c.user}|${from}|${to}|${version}`;
+  const hit = events.get(key);
+  if (hit) return { events: hit, stale };
   const q = new URLSearchParams({ timeMin: `${from}T00:00:00-03:00`, timeMax: `${to}T23:59:59-03:00`, singleEvents: "true", orderBy: "startTime", maxResults: "2500", timeZone: TZ });
   const r = await gcal(c.access, "GET", `/calendars/${c.cal}/events?${q}`).catch(() => null); // fora do ar ou lento: Agenda abre sem o Google
   if (!r?.ok) return null;
   type Raw = { id: string; summary?: string; location?: string; description?: string; htmlLink?: string; start: { date?: string; dateTime?: string }; end: { date?: string; dateTime?: string }; extendedProperties?: { private?: Record<string, string> } };
   const { items = [] } = (await r.json()) as { items?: Raw[] };
-  return items.map((e) => ({
+  const list = items.map((e) => ({
     id: e.id,
     title: e.summary ?? "(sem título)",
     date: (e.start.date ?? e.start.dateTime ?? "").slice(0, 10),
@@ -139,7 +159,12 @@ export async function listGoogleEvents(supabase: Supa, from: string, to: string)
     link: e.htmlLink ?? null,
     ours: e.extendedProperties?.private?.[MARK] === "1",
   }));
+  events.set(key, list, EVENTS_TTL);
+  return { events: list, stale };
 }
+
+// Cookie com a versão da agenda do Google: as actions trocam o valor depois de criar, editar ou apagar.
+export const GCAL_VERSION_COOKIE = "sd_gcal_v";
 
 export type EventInput = { title: string; date: string; start: string | null; end: string | null; location: string | null; description: string | null };
 
@@ -158,6 +183,7 @@ export async function saveGoogleEvent(supabase: Supa, input: EventInput, id?: st
   const r = id
     ? await gcal(c.access, "PATCH", `/calendars/${c.cal}/events/${encodeURIComponent(id)}`, body(input))
     : await gcal(c.access, "POST", `/calendars/${c.cal}/events`, body(input));
+  events.deletePrefix(`${c.user}|`);
   if (!r.ok) throw new Error(`O Google recusou (${r.status})`);
 }
 
@@ -165,5 +191,6 @@ export async function deleteGoogleEvent(supabase: Supa, id: string) {
   const c = await connection(supabase);
   if (!c) throw new Error("Google Calendar não conectado");
   const r = await gcal(c.access, "DELETE", `/calendars/${c.cal}/events/${encodeURIComponent(id)}`);
+  events.deletePrefix(`${c.user}|`);
   if (!r.ok && r.status !== 410) throw new Error(`O Google recusou (${r.status})`);
 }

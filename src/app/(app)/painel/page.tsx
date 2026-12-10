@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireOrg } from "@/lib/org";
+import { requestClient, requireOrg } from "@/lib/org";
 import { todaySP } from "@/lib/dates";
 import { formatBRL } from "@/lib/format";
 import { COLUMNS, columnIndex, daysUntil, projectTag, shortDate } from "@/lib/stages";
@@ -12,13 +12,15 @@ const DOTS = ["#9CA3AF", "#A78BFA", "#FF4D17", "#FBBF24", "#34D399"];
 const shiftMonth = (m: string, d: number) => { const [y, mo] = m.split("-").map(Number); return new Date(Date.UTC(y, mo - 1 + d, 1)).toISOString().slice(0, 7); };
 
 export default async function DashboardPage() {
-  const { supabase } = await requireOrg();
-  const today = todaySP();
-  const month = today.slice(0, 7);
-  const [{ data: tx }, { data: projects }] = await Promise.all([
+  const supabase = await requestClient();
+  // portão (login, produtora, assinatura) e dados na mesma ida: o RLS já limita as queries ao usuário
+  const [, { data: tx }, { data: projects }] = await Promise.all([
+    requireOrg(),
     supabase.from("transactions").select("id, kind, status, amount_cents, due_date, paid_at, description, projects(title)").neq("status", "cancelado"),
     supabase.from("projects").select("id, title, stage, due_date, clients(name)").neq("stage", "cancelado"),
   ]);
+  const today = todaySP();
+  const month = today.slice(0, 7);
   const all = tx ?? [];
   const sum = (xs: { amount_cents: number }[]) => xs.reduce((a, t) => a + t.amount_cents, 0);
   const paidIn = (m: string, kind: string) => sum(all.filter((t) => t.kind === kind && t.status === "pago" && t.paid_at?.startsWith(m)));

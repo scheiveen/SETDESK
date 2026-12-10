@@ -1,13 +1,17 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { userAgent } from "next/server";
+import { cacheLife } from "next/cache";
 import { ChevronLeft, ChevronRight, ExternalLink, Plus } from "lucide-react";
-import { requireOrg } from "@/lib/org";
+import { requireOrgPrivate } from "@/lib/org";
+import { createClient, createSessionClient } from "@/lib/supabase/server";
+import { AgendaLink } from "@/components/agenda-link";
 import { WEEKDAYS, addDays, todaySP } from "@/lib/dates";
 import { VIEWS, agendaHref, agendaLabel, agendaRange, agendaStep, byTime, parseAgenda, type AgendaView } from "@/lib/agenda-view";
 import { Card, Empty, Field, PageHeader } from "@/components/page";
 import { StateForm } from "@/components/state-form";
-import { listGoogleEvents, syncIfStale, type GEvent } from "@/lib/google";
+import { GCAL_VERSION_COOKIE, listGoogleEvents, syncLater, type GEvent } from "@/lib/google";
 import { removeAgendaEvent, saveAgendaEvent } from "../agenda-actions";
 
 type Kind = "diaria" | "google" | "entrega";
@@ -17,20 +21,45 @@ type Item = { key: string; date: string; time: string | null; end: string | null
 const BAR: Record<Kind, string> = { diaria: "border-sinal hover:text-sinal-ink", google: "border-[#60A5FA] hover:text-[#60A5FA]", entrega: "border-croma hover:text-croma-ink" };
 const ORDER: Record<Kind, number> = { diaria: 0, google: 1, entrega: 2 };
 
-export default async function AgendaPage({ searchParams }: PageProps<"/agenda">) {
-  const q = await searchParams;
-  const { supabase, org } = await requireOrg(); // antes de ler a data: a página é por request
-  const today = todaySP();
-  // Sem ?v= no celular abre a Semana: a grade do mês fica com células de ~50px e corta os títulos.
-  const mobile = userAgent({ headers: await headers() }).device.type === "mobile";
-  const { view, date } = parseAgenda(q, today, mobile);
-  const { from, to } = agendaRange(view, date);
-  const [{ data: shoots }, { data: due }, google] = await Promise.all([
+// Dados de um período: portão (login, produtora, assinatura), diárias, entregas e Google, tudo em paralelo.
+// "use cache: private": o resultado fica só no navegador desta sessão por 60 s, o que deixa os links de período e
+// visão vizinhos (prefetch={true}) trazerem os dados antes do clique. No servidor não é guardado entre requisições.
+async function agendaData(from: string, to: string) {
+  "use cache: private";
+  cacheLife({ stale: 60 });
+  const version = (await cookies()).get(GCAL_VERSION_COOKIE)?.value ?? "";
+  const supabase = await createSessionClient();
+  const [{ org }, { data: shoots }, { data: due }, google] = await Promise.all([
+    requireOrgPrivate(supabase), // se redirecionar, o resto é descartado (e o RLS já limita tudo ao usuário)
     supabase.from("shoot_days").select("id, date, title, call_time, wrap_time, projects(title)").gte("date", from).lte("date", to).order("call_time"),
     supabase.from("projects").select("id, title, due_date").gte("due_date", from).lte("due_date", to).not("stage", "in", "(pago,cancelado)"),
-    listGoogleEvents(supabase, from, to),
+    listGoogleEvents(supabase, from, to, version),
   ]);
-  if (google) await syncIfStale(supabase, org.id);
+  return { orgId: org.id, shoots: shoots ?? [], due: due ?? [], google };
+}
+
+// Hoje em São Paulo dentro de um cache privado: new Date() solto bloquearia o prefetch dos períodos vizinhos.
+async function todayCached() {
+  "use cache: private";
+  cacheLife({ stale: 60 });
+  return todaySP();
+}
+
+// Sincronização das diárias com o Google depois de responder: não segura a navegação e não roda em prefetch.
+async function SyncLater({ orgId }: { orgId: string }) {
+  syncLater(await createClient(), orgId);
+  return null;
+}
+
+export default async function AgendaPage({ searchParams }: PageProps<"/agenda">) {
+  const q = await searchParams;
+  // Sem ?v= no celular abre a Semana: a grade do mês fica com células de ~50px e corta os títulos.
+  const mobile = userAgent({ headers: await headers() }).device.type === "mobile";
+  const today = await todayCached();
+  const { view, date } = parseAgenda(q, today, mobile);
+  const { from, to } = agendaRange(view, date);
+  const { orgId, shoots, due, google: g } = await agendaData(from, to);
+  const google = g?.events ?? null;
   const here = agendaHref(view, date);
   const gEvents = (google ?? []).filter((g) => !g.ours); // diárias e entregas já aparecem pelo SETDESK
   const items: Item[] = [
@@ -49,6 +78,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
 
   return (
     <div className="flex flex-col gap-6">
+      {g?.stale && <Suspense fallback={null}><SyncLater orgId={orgId} /></Suspense>}
       <PageHeader
         title="Agenda"
         actions={
@@ -62,13 +92,13 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
       <div className="flex flex-wrap items-center gap-3">
         <nav aria-label="Visão da agenda" className="inline-flex rounded-[var(--radius-round)] border border-line bg-surface-sunken p-1">
           {VIEWS.map((x) => (
-            <Link key={x.v} href={agendaHref(x.v, date)} aria-current={x.v === view ? "page" : undefined} className={`sd-btn sd-btn-sm min-w-18 justify-center ${x.v === view ? "sd-btn-primary" : "sd-btn-ghost text-ink-muted"}`}>{x.label}</Link>
+            <AgendaLink key={x.v} href={agendaHref(x.v, date)} prefetch={x.v === view ? "auto" : true} aria-current={x.v === view ? "page" : undefined} className={`sd-btn sd-btn-sm min-w-18 justify-center ${x.v === view ? "sd-btn-primary" : "sd-btn-ghost text-ink-muted"}`}>{x.label}</AgendaLink>
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href={agendaHref(view, today)} className="sd-btn sd-btn-secondary sd-btn-sm">Hoje</Link>
-          <Link href={agendaHref(view, agendaStep(view, date, -1, today))} aria-label={`${unit[0].toUpperCase() + unit.slice(1)} anterior`} className="sd-btn sd-btn-secondary sd-btn-sm sd-btn-icon"><ChevronLeft size={16} /></Link>
-          <Link href={agendaHref(view, agendaStep(view, date, 1, today))} aria-label={view === "semana" ? "Próxima semana" : `Próximo ${unit}`} className="sd-btn sd-btn-secondary sd-btn-sm sd-btn-icon"><ChevronRight size={16} /></Link>
+          <AgendaLink href={agendaHref(view, today)} prefetch={date === today ? "auto" : true} className="sd-btn sd-btn-secondary sd-btn-sm">Hoje</AgendaLink>
+          <AgendaLink href={agendaHref(view, agendaStep(view, date, -1, today))} aria-label={`${unit[0].toUpperCase() + unit.slice(1)} anterior`} className="sd-btn sd-btn-secondary sd-btn-sm sd-btn-icon"><ChevronLeft size={16} /></AgendaLink>
+          <AgendaLink href={agendaHref(view, agendaStep(view, date, 1, today))} aria-label={view === "semana" ? "Próxima semana" : `Próximo ${unit}`} className="sd-btn sd-btn-secondary sd-btn-sm sd-btn-icon"><ChevronRight size={16} /></AgendaLink>
         </div>
         {/* no celular o rótulo desce para a própria linha, inteiro */}
         <h2 className="body-strong w-full sm:w-auto" aria-live="polite">{label}</h2>
