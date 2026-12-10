@@ -208,8 +208,10 @@
 .sd-seg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 
 /* Tabs */
-.sd-tabs { display: flex; gap: 6px; border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); }
-.sd-tab { display: inline-flex; align-items: center; gap: var(--space-2); height: 42px; padding: 0 18px; margin-bottom: -1px; border: 1px solid var(--line); border-bottom-color: transparent; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--surface-sunken); color: var(--ink-muted); font: 500 11px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: color 160ms ease, background-color 160ms ease; }
+/* a linha de baixo é fundo (não borda): com overflow-y oculto, a aba ativa ainda cobre a linha, sem barra vertical.
+   padding em cima e dos lados para a sombra da aba ativa e o foco não serem cortados (margem negativa mantém o alinhamento). */
+.sd-tabs { display: flex; gap: 6px; padding: 12px 6px 0; margin: -12px -6px 0; background: linear-gradient(color-mix(in srgb, var(--accent) 40%, var(--line)), color-mix(in srgb, var(--accent) 40%, var(--line))) bottom / 100% 1px no-repeat; }
+.sd-tab { display: inline-flex; align-items: center; gap: var(--space-2); height: 42px; padding: 0 18px; border: 1px solid var(--line); border-bottom-color: transparent; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--surface-sunken); color: var(--ink-muted); font: 500 11px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: color 160ms ease, background-color 160ms ease; }
 .sd-tab:hover { color: var(--ink); }
 .sd-tab.is-on { color: var(--on-sinal); background: var(--accent); border-color: var(--accent); font-weight: 600; box-shadow: 0 -6px 20px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
 .sd-tab-count { font: 500 12px/1 var(--font-mono); color: var(--ink-muted); background: var(--surface-sunken); padding: 3px 6px; border-radius: var(--radius-xs); }
@@ -487,3 +489,14 @@ html { scroll-behavior: smooth; }
 @keyframes sd-link-in { to { opacity: .7; } }
 @keyframes sd-link-pulse { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .sd-link-pending.is-pending { animation: none; opacity: .7; } }
+
+/* Rolagem horizontal (abas, quadro, tabelas largas): sem barra e sem rolagem vertical; as bordas esmaecem quando há
+   mais conteúdo para o lado (data-start/data-end vêm do componente HScroll). */
+.sd-hscroll { max-width: 100%; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-behavior: smooth; --sd-fade: 28px; }
+.sd-hscroll::-webkit-scrollbar { display: none; }
+.sd-hscroll-snap { scroll-snap-type: x proximity; scroll-padding-inline: var(--sd-fade); }
+.sd-hscroll-snap > * { scroll-snap-align: start; }
+.sd-hscroll[data-start="more"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--sd-fade)); mask-image: linear-gradient(to right, transparent, #000 var(--sd-fade)); }
+.sd-hscroll[data-end="more"] { -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--sd-fade)); mask-image: linear-gradient(to left, transparent, #000 var(--sd-fade)); }
+.sd-hscroll[data-start="more"][data-end="more"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--sd-fade), #000 calc(100% - var(--sd-fade)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--sd-fade), #000 calc(100% - var(--sd-fade)), transparent); }
+@media (prefers-reduced-motion: reduce) { .sd-hscroll { scroll-behavior: auto; } }

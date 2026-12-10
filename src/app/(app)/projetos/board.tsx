@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useOptimistic, useTransition } from "react";
 import { Plus } from "lucide-react";
+import { HScroll } from "@/components/hscroll";
 import { StatusTag } from "@/components/ui";
 import { COLUMNS, KIND_LABEL, columnIndex, shortDate, type Stage } from "@/lib/stages";
 import type { BoardProject } from "@/lib/projects";
@@ -26,7 +27,7 @@ export function Board({ projects }: { projects: BoardProject[] }) {
   }
 
   return (
-    <div className="flex gap-4 overflow-x-auto pb-4">
+    <HScroll snap className="flex gap-4 pb-4">
       {COLUMNS.map((col, i) => {
         const cards = items.filter((p) => columnIndex(p.stage) === i);
         return (
@@ -77,6 +78,6 @@ export function Board({ projects }: { projects: BoardProject[] }) {
           </section>
         );
       })}
-    </div>
+    </HScroll>
   );
 }

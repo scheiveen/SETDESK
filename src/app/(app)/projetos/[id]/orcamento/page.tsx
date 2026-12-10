@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HScroll } from "@/components/hscroll";
 import { ExternalLink, Plus, Send, Trash2 } from "lucide-react";
 import { getProjectHead } from "@/lib/project";
 import { formatBRL } from "@/lib/format";
@@ -69,7 +70,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <Card title="Itens" aside={<span className={`sd-tag ${locked ? "sd-tag-aprovado" : quote.status === "enviado" ? "sd-tag-revisao" : ""}`}>{QUOTE_STATUS[quote.status]}</span>}>
         {items.length ? (
-          <div className="overflow-x-auto">
+          <HScroll>
           <table className="w-full [&_td.font-mono]:whitespace-nowrap">
             <thead className="label uppercase text-ink-muted">
               <tr className="border-b border-line"><th className="px-5 py-3 text-left">Item</th><th className="px-2 text-right">Qtd</th><th className="px-2 text-right">Unitário</th><th className="px-5 text-right">Total</th>{!locked && <th />}</tr>
@@ -94,7 +95,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
               <tr><td colSpan={3} className="px-5 py-4 text-right body-strong">Total</td><td className="px-5 py-4 text-right font-mono text-xl">{formatBRL(total)}</td></tr>
             </tfoot>
           </table>
-          </div>
+          </HScroll>
         ) : (
           <Empty title="Nenhum item">Adicione do seu catálogo ou um item avulso.</Empty>
         )}

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { HScroll } from "@/components/hscroll";
 
 export function Tabs({ base, tabs }: { base: string; tabs: { href: string; label: string; count?: number }[] }) {
   const pathname = usePathname();
   return (
-    <nav className="sd-tabs overflow-x-auto" aria-label="Seções do projeto">
+    <HScroll as="nav" snap focusKey={pathname} className="sd-tabs" aria-label="Seções do projeto">
       {tabs.map((t) => {
         const href = base + t.href;
         const on = t.href === "" ? pathname === base : pathname.startsWith(href);
@@ -17,6 +18,6 @@ export function Tabs({ base, tabs }: { base: string; tabs: { href: string; label
           </Link>
         );
       })}
-    </nav>
+    </HScroll>
   );
 }

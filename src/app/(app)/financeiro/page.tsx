@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HScroll } from "@/components/hscroll";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { requestClient, requireOrg } from "@/lib/org";
 import { summarize } from "@/lib/finance";
@@ -60,7 +61,7 @@ export default async function FinancePage({ searchParams }: PageProps<"/financei
 
       <Card title={`Relatório de ${monthName(month)}`} aside={<span className="mono-sm text-ink-muted">margem por tipo de serviço</span>}>
         {rep.byKind.length ? (
-          <div className="overflow-x-auto">
+          <HScroll>
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="label border-b border-line uppercase text-ink-muted">
@@ -87,7 +88,7 @@ export default async function FinancePage({ searchParams }: PageProps<"/financei
                 ))}
               </tbody>
             </table>
-          </div>
+          </HScroll>
         ) : <Empty title="Sem movimento neste mês">O relatório aparece quando houver parcela ou custo de projeto no mês.</Empty>}
         <div className="flex flex-col gap-1 border-t border-line px-5 py-4">
           <p className="flex flex-wrap justify-between gap-2"><span className="text-ink-muted">Despesas gerais (sem projeto)</span><span className="font-mono">{formatBRL(rep.despesasGerais)}</span></p>
