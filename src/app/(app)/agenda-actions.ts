@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireOrg } from "@/lib/org";
 import { date, optStr, required, time } from "@/lib/form";
 import { deleteGoogleEvent, saveGoogleEvent } from "@/lib/google";
+import { agendaHref, parseAgenda } from "@/lib/agenda-view";
 
 type S = { error?: string; ok?: string };
 
@@ -23,11 +24,13 @@ export async function saveAgendaEvent(id: string | null, _: S, f: FormData): Pro
   } catch (e) {
     return { error: (e as Error).message };
   }
-  redirect(`/agenda?m=${ev.date.slice(0, 7)}`);
+  // volta para a mesma visão (Dia, Semana ou Mês), no dia do evento
+  redirect(agendaHref(parseAgenda({ v: f.get("view") }, ev.date).view, ev.date));
 }
 
-export async function removeAgendaEvent(id: string, month: string) {
+export async function removeAgendaEvent(id: string, back: string) {
   const { supabase } = await requireOrg();
   await deleteGoogleEvent(supabase, id);
-  redirect(`/agenda?m=${month}`);
+  // back vem da página; aceita só links da própria Agenda (o antigo "YYYY-MM" também)
+  redirect(back.startsWith("/agenda?") ? back : /^\d{4}-\d{2}$/.test(back) ? `/agenda?m=${back}` : "/agenda");
 }
