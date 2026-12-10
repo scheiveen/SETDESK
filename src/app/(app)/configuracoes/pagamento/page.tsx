@@ -5,10 +5,14 @@ import { StateForm } from "@/components/state-form";
 import { PlanBuilder } from "@/components/plan-builder";
 import { BUILTIN_PARTS, PLAN_LABEL, planSummary, type PlanPart } from "@/lib/quote";
 import { deletePaymentPlan, savePaymentPlan } from "../../orcamento-actions";
+import { saveBillingReminders } from "../../config-actions";
 
 export default async function PaymentSettings() {
   const { supabase, org } = await requireOrg();
-  const { data: plans } = await supabase.from("payment_plans").select("id, name, parts").eq("org_id", org.id).order("created_at");
+  const [{ data: plans }, { data: o }] = await Promise.all([
+    supabase.from("payment_plans").select("id, name, parts").eq("org_id", org.id).order("created_at"),
+    supabase.from("organizations").select("billing_reminders").eq("id", org.id).single(),
+  ]);
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Formas de pagamento" crumbs={[{ href: "/configuracoes", label: "Configurações" }]} />
@@ -43,6 +47,16 @@ export default async function PaymentSettings() {
             <span className="label uppercase text-ink-muted">Padrão</span>
           </Row>
         ))}
+      </Card>
+      <Card title="Lembretes de cobrança">
+        <StateForm action={saveBillingReminders}>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="billing_reminders" defaultChecked={o?.billing_reminders ?? true} className="size-4 accent-[var(--sinal)]" />
+            Enviar lembrete por e-mail ao cliente 2 dias antes, no dia e 3 dias depois do vencimento
+          </label>
+          <p className="small text-ink-muted">Vale para cada parcela em aberto (sinal, saldo, parcelas) de clientes com e-mail. O e-mail leva o link de pagamento do Asaas ou, sem ele, a sua chave Pix. Parcela paga não recebe. Para lembrar pelo WhatsApp, use o botão em cada parcela no Financeiro.</p>
+          <button className="sd-btn sd-btn-secondary self-start">Salvar</button>
+        </StateForm>
       </Card>
     </div>
   );

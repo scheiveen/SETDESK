@@ -69,6 +69,48 @@ export type Database = {
         }
         Relationships: []
       }
+      billing_reminders: {
+        Row: {
+          attempts: number
+          channel: string
+          created_at: string
+          error: string | null
+          id: string
+          org_id: string
+          sent_at: string | null
+          sent_to: string | null
+          stage: string
+          status: string
+          transaction_id: string
+        }
+        Insert: {
+          attempts?: number
+          channel?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          org_id: string
+          sent_at?: string | null
+          sent_to?: string | null
+          stage: string
+          status?: string
+          transaction_id: string
+        }
+        Update: {
+          attempts?: number
+          channel?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          org_id?: string
+          sent_at?: string | null
+          sent_to?: string | null
+          stage?: string
+          status?: string
+          transaction_id?: string
+        }
+        Relationships: []
+      }
       briefings: {
         Row: {
           answers: Json
@@ -625,6 +667,7 @@ export type Database = {
         Row: {
           address: string | null
           bank_info: string | null
+          billing_reminders: boolean
           bio: string | null
           calendar_token: string
           city: string | null
@@ -646,6 +689,7 @@ export type Database = {
         Insert: {
           address?: string | null
           bank_info?: string | null
+          billing_reminders?: boolean
           bio?: string | null
           calendar_token?: string
           city?: string | null
@@ -667,6 +711,7 @@ export type Database = {
         Update: {
           address?: string | null
           bank_info?: string | null
+          billing_reminders?: boolean
           bio?: string | null
           calendar_token?: string
           city?: string | null
@@ -1459,6 +1504,18 @@ export type Database = {
           p_payment_id: string
           p_token: string
         }
+        Returns: undefined
+      }
+      billing_reminder_candidates: {
+        Args: { p_from: string; p_secret: string; p_to: string }
+        Returns: Json
+      }
+      billing_reminder_claim: {
+        Args: { p_secret: string; p_stage: string; p_to: string; p_transaction: string }
+        Returns: boolean
+      }
+      billing_reminder_done: {
+        Args: { p_error?: string; p_secret: string; p_stage: string; p_transaction: string }
         Returns: undefined
       }
       choose_plan: {

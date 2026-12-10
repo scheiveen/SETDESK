@@ -27,6 +27,15 @@ export async function saveProfile(_: S, f: FormData): Promise<S> {
   return { ok: "Salvo." };
 }
 
+export async function saveBillingReminders(_: S, f: FormData): Promise<S> {
+  const { supabase, org } = await requireOrg();
+  const on = str(f, "billing_reminders") === "on";
+  const { error } = await supabase.from("organizations").update({ billing_reminders: on }).eq("id", org.id);
+  if (error) return { error: "Não foi possível salvar." };
+  refresh();
+  return { ok: on ? "Lembretes ligados." : "Lembretes desligados." };
+}
+
 export async function saveAsaas(_: S, f: FormData): Promise<S> {
   const { supabase, org, user } = await requireOrg();
   const env = str(f, "env") as AsaasEnv;

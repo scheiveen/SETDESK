@@ -10,7 +10,7 @@ const SEL = "id, description, amount_cents, due_date, status, invoice_url, exter
 
 export default async function ProjectFinanceTab({ params }: PageProps<"/projetos/[id]/financeiro">) {
   const { id } = await params;
-  const { supabase } = await getProjectHead(id);
+  const { supabase, project } = await getProjectHead(id);
   const [{ data: rec }, { data: exp }, { data: days }, money] = await Promise.all([
     supabase.from("transactions").select(SEL).eq("project_id", id).eq("kind", "receita").order("due_date"),
     supabase.from("transactions").select(SEL).eq("project_id", id).eq("kind", "despesa").order("created_at"),
@@ -29,14 +29,14 @@ export default async function ProjectFinanceTab({ params }: PageProps<"/projetos
       </div>
 
       <Card title="A receber">
-        <TxList items={(rec ?? []) as Tx[]} kind="receita" />
+        <TxList items={(rec ?? []) as Tx[]} kind="receita" project={project} />
         <form action={addTransaction.bind(null, id, "receita")} className="flex flex-wrap items-end gap-3 border-t border-line p-5">
           <Field label="Descrição" className="flex-[2]"><input name="description" required placeholder="Rodada extra de revisão" className="sd-field-input" /></Field>
           <Field label="Valor (R$)" className="w-32 flex-none"><input name="amount" required inputMode="decimal" className="sd-field-input" /></Field>
           <Field label="Vencimento" className="w-40 flex-none"><input name="due_date" type="date" className="sd-field-input [color-scheme:dark]" /></Field>
           <button className="sd-btn sd-btn-secondary"><Plus size={16} /> Lançar</button>
         </form>
-        <p className="small border-t border-line px-5 py-3 text-ink-muted">As parcelas do orçamento aprovado entram aqui sozinhas.</p>
+        <p className="small border-t border-line px-5 py-3 text-ink-muted">As parcelas do orçamento aprovado entram aqui sozinhas. Se o cliente tiver e-mail, ele recebe lembrete 2 dias antes, no dia e 3 dias depois do vencimento (desligue em Configurações › Formas de pagamento).</p>
       </Card>
 
       <Card title="Custos do projeto" aside={dayCost ? <span className="mono-sm text-ink-muted">+ {formatBRL(dayCost)} das diárias (equipe e aluguel)</span> : null}>
