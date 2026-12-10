@@ -6,7 +6,7 @@ export function emailConfigured() {
   return !!process.env.RESEND_API_KEY && !!process.env.EMAIL_FROM;
 }
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // HTML simples a partir do texto: quebra de linha e links clicáveis.
 export const textToHtml = (text: string) =>
   `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#111">${esc(text)

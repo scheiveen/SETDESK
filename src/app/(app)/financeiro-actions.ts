@@ -26,7 +26,16 @@ export async function addTransaction(projectId: string | null, kind: "receita" |
 }
 
 export async function setTransactionStatus(id: string, status: "pago" | "pendente" | "cancelado") {
-  const { supabase } = await requireOrg();
+  const { supabase, org } = await requireOrg();
+  const { data: t } = await supabase.from("transactions").select("external_id, external_provider, amount_cents, status").eq("id", id).single();
+  // cobrança no Asaas: avisa lá também, senão o Asaas segue cobrando o cliente que já pagou ou foi dispensado
+  if (t?.external_provider === "asaas" && t.external_id && t.status !== "pago" && t.status !== "cancelado" && status !== "pendente") {
+    const { data: integ } = await supabase.from("org_integrations").select("asaas_api_key, asaas_env").eq("org_id", org.id).maybeSingle();
+    if (!integ?.asaas_api_key) throw new Error("Esta parcela tem cobrança no Asaas: só o dono ou um admin da produtora dá baixa nela.");
+    const env = integ.asaas_env as AsaasEnv;
+    if (status === "pago") await asaas(env, integ.asaas_api_key, `/payments/${t.external_id}/receiveInCash`, { paymentDate: todaySP(), value: t.amount_cents / 100 });
+    else await asaas(env, integ.asaas_api_key, `/payments/${t.external_id}`, undefined, "DELETE");
+  }
   fail((await supabase.from("transactions").update({ status, paid_at: status === "pago" ? new Date().toISOString() : null }).eq("id", id)).error);
   refresh();
 }
@@ -74,7 +83,14 @@ export async function createCharge(transactionId: string, _state: { error?: stri
       customer, billingType: "UNDEFINED", value: t.amount_cents / 100, dueDate: due,
       description: `${t.projects?.title} · ${t.description}`, externalReference: t.id,
     });
-    fail((await supabase.from("transactions").update({ external_provider: "asaas", external_id: p.id, invoice_url: p.invoiceUrl, due_date: due }).eq("id", t.id)).error);
+    // só grava se ninguém gravou antes (dois cliques/abas); senão apaga a cobrança extra para o cliente não pagar a errada
+    const { data: saved, error } = await supabase.from("transactions")
+      .update({ external_provider: "asaas", external_id: p.id, invoice_url: p.invoiceUrl, due_date: due })
+      .eq("id", t.id).is("external_id", null).select("id");
+    if (error || !saved?.length) {
+      await asaas(env, integ.asaas_api_key, `/payments/${p.id}`, undefined, "DELETE").catch(() => {});
+      return { error: error ? "Não foi possível salvar a cobrança. Tente de novo." : "Esta parcela já tem cobrança." };
+    }
   } catch (e) {
     return { error: `Asaas: ${(e as Error).message}` };
   }

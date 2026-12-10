@@ -10,7 +10,7 @@ export const STAGES: { stage: Stage; offset: number }[] = [
   { stage: "depois", offset: 3 },
 ];
 export const STAGE_LABEL: Record<Stage, string> = { antes: "2 dias antes", no_dia: "no dia", depois: "3 dias depois" };
-// Se o cron falhar num dia, o lembrete ainda sai no dia seguinte (não mais que isso, para o texto não ficar errado).
+// Se o cron falhar num dia, o lembrete ainda sai no dia seguinte (não mais que isso, para o texto não ficar errado; o "no dia" só sai no dia).
 export const GRACE_DAYS = 1;
 
 // Vencimentos que o cron precisa olhar hoje.
@@ -29,6 +29,8 @@ export function reminderStage(c: Candidate, today: string): Stage | null {
     if (day > today) continue;
     if (day < addDays(today, -GRACE_DAYS)) return null;
     if (c.sent.includes(s.stage)) return null;
+    // o texto do "no dia" diz "vence hoje": atrasado, ficaria errado (o "depois" cobre)
+    if (s.stage === "no_dia" && day !== today) return null;
     // cobrança criada no próprio dia do lembrete (ex.: sinal que vence na aprovação): o cliente acabou de recebê-la
     if (c.created_on && c.created_on >= day) return null;
     return s.stage;

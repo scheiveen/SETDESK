@@ -4,6 +4,7 @@ import { after } from "next/server";
 import type { createClient } from "@/lib/supabase/server";
 import { MARK, toEvents, type Deadline, type Shoot } from "./google-events.ts";
 import { TtlCache } from "./ttl-cache.ts";
+import { addDays, todaySP } from "./dates.ts";
 
 // Google Calendar via OAuth 2.0, por usuário (tabela google_connections), na agenda principal dele: o SETDESK lê os
 // compromissos, cria/edita/apaga eventos e mantém lá as diárias e os prazos de entrega
@@ -93,13 +94,15 @@ export async function syncGoogle(supabase: Supa, orgId: string) {
 
   const access = await accessFrom(conn.refresh_token);
   const calId = "primary";
-  const events = toEvents(cal.shoots, cal.deadlines);
+  // só o recente e o futuro: reenviar todo o histórico a cada sync deixava a sincronização mais lenta a cada mês
+  const from = addDays(todaySP(), -30);
+  const events = toEvents(cal.shoots.filter((s) => s.date >= from), cal.deadlines.filter((d) => d.date >= from));
   for (const ev of events) {
     const put = await gcal(access, "PUT", `/calendars/${calId}/events/${ev.id}`, { ...ev, status: "confirmed" });
     if (put.status === 404) await gcal(access, "POST", `/calendars/${calId}/events`, ev);
   }
   // só eventos marcados pelo SETDESK; shortcut: primeira página (até 2500), paginar se passar disso
-  const list = await gcal(access, "GET", `/calendars/${calId}/events?maxResults=2500&privateExtendedProperty=${encodeURIComponent(MARK + "=1")}`);
+  const list = await gcal(access, "GET", `/calendars/${calId}/events?maxResults=2500&timeMin=${from}T00:00:00-03:00&privateExtendedProperty=${encodeURIComponent(MARK + "=1")}`);
   if (list.ok) {
     const keep = new Set(events.map((e) => e.id));
     const { items = [] } = (await list.json()) as { items?: { id: string }[] };

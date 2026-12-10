@@ -16,10 +16,16 @@ export async function choosePlan(_: S, f: FormData): Promise<S> {
   const { supabase, org, user } = await requireOrg();
   const cycle = str(f, "cycle") === "anual" ? "anual" : "mensal";
   const planId = str(f, "plan");
+  const { data: prev } = await supabase.from("subscriptions").select("plan_id, cycle").eq("org_id", org.id).single();
   const { error } = await supabase.rpc("choose_plan", { p_plan: planId, p_cycle: cycle });
   if (error) return { error: error.message.includes("só o dono") ? "Só o dono ou um admin da produtora muda o plano." : error.message };
   const pay = platformAsaas();
   if (!pay) { refresh(); return { ok: "Plano escolhido. O pagamento pelo Asaas será liberado em breve." }; }
+  // o banco já trocou o plano: se a cobrança não acompanhar, volta ao anterior (plano e valor cobrado nunca divergem)
+  const undo = async (r: S) => {
+    if (prev) await supabase.rpc("choose_plan", { p_plan: prev.plan_id, p_cycle: prev.cycle });
+    return r;
+  };
 
   const [{ data: plan }, { data: sub }, { data: o }, { data: founder }] = await Promise.all([
     supabase.from("billing_plans").select("name, price_month_cents, price_year_cents").eq("id", planId).single(),
@@ -29,9 +35,9 @@ export async function choosePlan(_: S, f: FormData): Promise<S> {
   ]);
   const list = cycle === "anual" ? plan?.price_year_cents : plan?.price_month_cents;
   const cents = list && founder ? founderPrice(list) : list;
-  if (!plan || !sub || !cents) return { error: "Este plano ainda não tem preço." };
+  if (!plan || !sub || !cents) return undo({ error: "Este plano ainda não tem preço." });
   const doc = (str(f, "document") || o?.document || "").replace(/\D/g, "");
-  if (doc.length !== 11 && doc.length !== 14) return { error: "Informe o CPF ou CNPJ da produtora para emitir a cobrança." };
+  if (doc.length !== 11 && doc.length !== 14) return undo({ error: "Informe o CPF ou CNPJ da produtora para emitir a cobrança." });
   if (doc !== (o?.document ?? "").replace(/\D/g, "")) await supabase.from("organizations").update({ document: doc }).eq("id", org.id);
 
   try {
@@ -58,7 +64,7 @@ export async function choosePlan(_: S, f: FormData): Promise<S> {
     refresh();
     return { ok: "Plano escolhido. Pague abaixo por Pix ou cartão." };
   } catch (e) {
-    return { error: (e as Error).message };
+    return undo({ error: (e as Error).message });
   }
 }
 

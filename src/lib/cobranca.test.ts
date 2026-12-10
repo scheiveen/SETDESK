@@ -20,7 +20,7 @@ test("lembrete 2 dias antes, no dia e 3 dias depois", () => {
 
 test("cron que falhou num dia manda no dia seguinte, e só isso", () => {
   assert.equal(open("2026-12-09"), "antes"); // não saiu no dia 8
-  assert.equal(open("2026-12-11", ["antes"]), "no_dia"); // não saiu no dia 10
+  assert.equal(open("2026-12-11", ["antes"]), null); // não saiu no dia 10: "vence hoje" no dia 11 seria mentira
   assert.equal(open("2026-12-14", ["antes", "no_dia"]), "depois");
   assert.equal(open("2026-12-15", ["antes", "no_dia"]), null);
   // nunca manda uma etapa velha se a mais nova já foi
