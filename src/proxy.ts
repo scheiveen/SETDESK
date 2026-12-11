@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/criar-conta", "/privacidade", "/termos", "/manifest.webmanifest", "/sw.js", "/offline.html", "/auth/", "/r/", "/o/", "/c/", "/b/", "/e/", "/p/", "/convite/", "/api/asaas/", "/api/assinatura/", "/api/agenda/", "/api/cron/"];
+const PUBLIC_PATHS = ["/login", "/criar-conta", "/privacidade", "/termos", "/manifest.webmanifest", "/sw.js", "/offline.html", "/auth/", "/r/", "/o/", "/c/", "/b/", "/e/", "/p/", "/convite/", "/api/asaas/", "/api/assinatura/", "/api/agenda/", "/api/cron/", "/api/mcp", "/.well-known/"];
 
 // Renova a sessão do Supabase em toda request e manda quem não está logado para /login.
 export async function proxy(request: NextRequest) {
@@ -26,7 +26,10 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const isPublic = request.nextUrl.pathname === "/" || PUBLIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p));
   if (!data?.claims && !isPublic) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    const login = NextResponse.redirect(new URL("/login", request.url));
+    // autorização do Claude/ChatGPT: volta para ela depois do login (ver afterLoginPath)
+    if (request.nextUrl.pathname === "/oauth/consent") login.cookies.set("sd_next", request.nextUrl.pathname + request.nextUrl.search, { httpOnly: true, sameSite: "lax", secure: true, maxAge: 900, path: "/" });
+    return login;
   }
   return response;
 }

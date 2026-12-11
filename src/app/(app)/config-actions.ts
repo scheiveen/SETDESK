@@ -140,6 +140,14 @@ export async function disconnectGoogle() {
   refresh();
 }
 
+// Desconecta o Claude/ChatGPT: revoga o acesso e as sessões desse conector na conta da pessoa.
+export async function disconnectAi(clientId: string) {
+  const { supabase } = await requireOrg();
+  const { error } = await supabase.auth.oauth.revokeGrant({ clientId });
+  if (error) throw new Error("Não foi possível desconectar. Tente de novo.");
+  refresh();
+}
+
 export async function saveZernio(_: S, f: FormData): Promise<S> {
   const { supabase, org } = await requireOrg();
   const key = str(f, "zernio_key");

@@ -1,4 +1,4 @@
-import { CalendarDays, CreditCard, Share2 } from "lucide-react";
+import { Bot, CalendarDays, CreditCard, Share2 } from "lucide-react";
 import { accountLabel, listAccounts, PLATFORM_LABEL, type ZAccount } from "@/lib/zernio";
 import { requireOrg } from "@/lib/org";
 import { googleConfigured } from "@/lib/google";
@@ -6,7 +6,7 @@ import { Card, Field, PageHeader } from "@/components/page";
 import { StateForm } from "@/components/state-form";
 import { CopyLink } from "@/components/copy-link";
 import { HowTo } from "@/components/how-to";
-import { disconnectAsaas, disconnectGoogle, disconnectZernio, saveAsaas, saveZernio, syncGoogleNow } from "../../config-actions";
+import { disconnectAi, disconnectAsaas, disconnectGoogle, disconnectZernio, saveAsaas, saveZernio, syncGoogleNow } from "../../config-actions";
 
 const ext = (href: string, label: string) => <a href={href} target="_blank" rel="noreferrer" className="text-[var(--accent-ink)] underline underline-offset-2">{label}</a>;
 const GOOGLE_MSG: Record<string, { tone: string; text: string }> = {
@@ -18,10 +18,11 @@ const GOOGLE_MSG: Record<string, { tone: string; text: string }> = {
 export default async function IntegrationsSettings({ searchParams }: PageProps<"/configuracoes/integracoes">) {
   const { google } = await searchParams;
   const { supabase, org } = await requireOrg();
-  const [{ data: integ }, { data: admin }, { data: gconn }] = await Promise.all([
+  const [{ data: integ }, { data: admin }, { data: gconn }, { data: grants }] = await Promise.all([
     supabase.from("org_integrations").select("asaas_api_key, asaas_env, asaas_webhook_token, zernio_api_key").eq("org_id", org.id).maybeSingle(),
     supabase.rpc("is_admin", { org: org.id }),
     supabase.from("google_connections").select("email, synced_at").maybeSingle(),
+    supabase.auth.oauth.listGrants(), // sem o servidor OAuth ligado volta erro: a lista fica vazia
   ]);
   const asaasOn = !!integ?.asaas_api_key;
   const googleOn = !!gconn;
@@ -164,6 +165,30 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
                 ) : <p className="small text-ink-muted">Só o dono ou um admin da produtora conecta o Zernio.</p>}
               </>
             )}
+          </div>
+        </Card>
+
+        {/* Claude e ChatGPT (conector MCP) */}
+        <Card title={<span className="flex items-center gap-2"><Bot size={16} /> Claude e ChatGPT</span>} aside={status(!!grants?.length, "Conectado")}>
+          <div className="flex flex-col gap-4 p-5">
+            <p className="text-ink-muted">Converse com a sua produtora: “quais cobranças estão vencidas?”, “qual job deu prejuízo?”, “cria um projeto pro cliente X com gravação dia 15”. A IA só consulta e cria (clientes, projetos, diárias e orçamentos em rascunho); ela não apaga nada nem envia nada ao cliente.</p>
+            {grants?.map((g) => (
+              <div key={g.client.id} className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="body-strong">{g.client.name || "Conector"}</p>
+                  <p className="small text-ink-muted">Conectado em {new Date(g.granted_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>
+                </div>
+                <form action={disconnectAi.bind(null, g.client.id)}><button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</button></form>
+              </div>
+            ))}
+            <CopyLink path="/api/mcp" label="Copiar endereço do conector" className="sd-btn sd-btn-secondary sd-btn-sm self-start" />
+            <HowTo open={!grants?.length} steps={[
+              <>Copie o endereço do conector no botão acima.</>,
+              <><b>No Claude:</b> abra {ext("https://claude.ai/settings/connectors", "Configurações › Conectores")}, clique em <b>Adicionar conector personalizado</b>, dê o nome “SETDESK” e cole o endereço.</>,
+              <><b>No ChatGPT:</b> em Configurações › Apps e conectores, ligue o <b>modo de desenvolvedor</b> (em Avançado), clique em <b>Criar</b>, dê o nome “SETDESK” e cole o endereço.</>,
+              <>Clique em <b>Conectar</b>: abre o SETDESK para você entrar e clicar em <b>Permitir</b>. Pronto, é só conversar.</>,
+            ]} />
+            <p className="small text-ink-muted">Cada pessoa conecta a própria conta, e a IA vê só o que essa pessoa vê no SETDESK. Os dados que ela ler vão para a empresa da IA (Anthropic ou OpenAI).</p>
           </div>
         </Card>
       </div>

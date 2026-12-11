@@ -26,6 +26,10 @@ export default function Privacy() {
       <p>O uso e a transferência de informações recebidas das APIs do Google pelo SETDESK seguem a <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">Política de Dados do Usuário dos Serviços de API do Google</a>, incluindo os requisitos de Uso Limitado. Não usamos dados do Google para publicidade, não os vendemos e não os usamos para treinar modelos de inteligência artificial.</p>
       <p>Você pode desconectar a qualquer momento em Configurações → Integrações (o acesso é revogado no Google na hora) ou em <a href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">myaccount.google.com/permissions</a>.</p>
 
+      <h2>Claude, ChatGPT e outros assistentes de IA</h2>
+      <p>Você pode conectar o SETDESK a um assistente de IA (como Claude ou ChatGPT) em Configurações → Integrações. A conexão só existe se você autorizar, e cada pessoa autoriza a própria conta. Depois disso, quando você pede algo ao assistente, ele consulta no SETDESK o que a sua conta já vê (projetos, clientes, agenda e financeiro) e pode criar clientes, projetos, diárias e orçamentos em rascunho. Ele não apaga dados, não cancela cobranças e não envia nada aos seus clientes.</p>
+      <p>Os dados lidos pelo assistente vão para a empresa que o oferece (Anthropic, OpenAI ou outra que você escolher) e seguem a política de privacidade dela. O SETDESK não envia dados a nenhuma IA por conta própria. Você desconecta a qualquer momento em Configurações → Integrações ou nas configurações do próprio assistente.</p>
+
       <h2>Para que usamos os dados</h2>
       <ul>
         <li>Fazer o SETDESK funcionar para você e sua equipe (base legal: execução de contrato).</li>
@@ -34,7 +38,7 @@ export default function Privacy() {
       </ul>
 
       <h2>Com quem compartilhamos</h2>
-      <p>Só com os serviços necessários para operar o sistema: Supabase (banco de dados e autenticação), Vercel (hospedagem), Google (quando você conecta a agenda) e Asaas (quando a produtora conecta a cobrança). Não vendemos dados pessoais.</p>
+      <p>Só com os serviços necessários para operar o sistema: Supabase (banco de dados e autenticação), Vercel (hospedagem), Google (quando você conecta a agenda), Asaas (quando a produtora conecta a cobrança) e o assistente de IA que você mesmo conectar. Não vendemos dados pessoais.</p>
 
       <h2>Por quanto tempo guardamos</h2>
       <p>Enquanto sua conta estiver ativa. Ao excluir a conta, apagamos os dados em até 30 dias, salvo o que a lei obrigar a guardar.</p>

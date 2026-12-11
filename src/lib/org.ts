@@ -1,7 +1,7 @@
 import { cache } from "react";
 import type { UserMetadata } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { isBlocked } from "@/lib/billing";
 import { createClient } from "@/lib/supabase/server";
 import { LAUNCHED } from "@/lib/launch";
@@ -52,6 +52,16 @@ export function requireOrgPrivate(supabase: Supa) {
 // Teste vencido, cancelada ou atrasada além da carência: só a página da assinatura abre (o admin da plataforma nunca é bloqueado).
 // Convite guardado de quem abriu o link sem estar logado (usado no /onboarding depois do login).
 export const INVITE_COOKIE = "sd_invite";
+
+// Autorização de conector (Claude/ChatGPT) aberta sem login: o proxy guarda o caminho e o login volta para ele.
+export const NEXT_COOKIE = "sd_next";
+export async function afterLoginPath() {
+  const jar = await cookies();
+  const next = jar.get(NEXT_COOKIE)?.value;
+  if (!next) return "/painel";
+  jar.delete(NEXT_COOKIE);
+  return next.startsWith("/oauth/consent?") ? next : "/painel";
+}
 
 export const BLOCKED_HOME = "/configuracoes/assinatura";
 async function requireActiveSubscription(sub: Parameters<typeof isBlocked>[0] | null, admin: () => Promise<boolean>) {

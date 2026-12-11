@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { LAUNCHED } from "@/lib/launch";
 import { createClient } from "@/lib/supabase/server";
+import { afterLoginPath } from "@/lib/org";
 
 export type AuthState = { error?: string; message?: string };
 
@@ -20,7 +21,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(creds);
   if (error) return { error: "E-mail ou senha inválidos, ou e-mail ainda não confirmado." };
-  redirect("/painel");
+  redirect(await afterLoginPath());
 }
 
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
