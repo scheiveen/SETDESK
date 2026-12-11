@@ -184,7 +184,7 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
             <CopyLink path="/api/mcp" label="Copiar endereço do conector" className="sd-btn sd-btn-secondary sd-btn-sm self-start" />
             <HowTo open={!grants?.length} steps={[
               <>Copie o endereço do conector no botão acima.</>,
-              <><b>No Claude:</b> abra {ext("https://claude.ai/settings/connectors", "Configurações › Conectores")}, clique em <b>Adicionar conector personalizado</b>, dê o nome “SETDESK” e cole o endereço.</>,
+              <><b>No Claude:</b> abra Configurações › <b>Plugins</b>, adicione um conector personalizado, dê o nome “SETDESK” e cole o endereço.</>,
               <><b>No ChatGPT:</b> em Configurações › Apps e conectores, ligue o <b>modo de desenvolvedor</b> (em Avançado), clique em <b>Criar</b>, dê o nome “SETDESK” e cole o endereço.</>,
               <>Clique em <b>Conectar</b>: abre o SETDESK para você entrar e clicar em <b>Permitir</b>. Pronto, é só conversar.</>,
             ]} />
