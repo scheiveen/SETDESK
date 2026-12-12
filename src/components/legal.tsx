@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Mail } from "lucide-react";
+import { BackLink } from "@/components/back-link";
 
 // Moldura das páginas legais (privacidade e termos): abertura, índice, seções numeradas com resumo e contato.
 export const CONTACT = "setdesk.app.br@gmail.com";
@@ -30,7 +31,8 @@ export function Legal({ kicker, title, intro, sections }: { kicker: string; titl
       </header>
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-10">
-        <section className="sd-hero !block">
+        <BackLink />
+        <section className="sd-hero !block -mt-4">
           <p className="label uppercase text-sinal-ink">{kicker}</p>
           <h1 className="mt-3 text-[clamp(2rem,6vw,3.25rem)] font-extrabold leading-[1.05] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>{title}</h1>
           <div className="body-lg mt-4 flex flex-col gap-3 text-ink-muted">{intro}</div>
@@ -64,6 +66,7 @@ export function Legal({ kicker, title, intro, sections }: { kicker: string; titl
           </div>
           <a href={`mailto:${CONTACT}`} className="sd-btn sd-btn-primary self-start break-all">{CONTACT}</a>
         </section>
+        <BackLink label="Voltar ao login" />
       </main>
 
       <footer className="small border-t border-line px-6 py-6 text-center text-ink-muted">
