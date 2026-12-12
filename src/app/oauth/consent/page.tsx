@@ -5,6 +5,7 @@ import { Loader } from "@/components/loader";
 import { PublicShell } from "@/components/public-shell";
 import { createClient } from "@/lib/supabase/server";
 import { ConsentForm } from "./consent-form";
+import { ClientLogo } from "./client-logo";
 
 export const metadata: Metadata = { title: "Conectar ao SETDESK", robots: { index: false, follow: false } };
 
@@ -15,11 +16,20 @@ async function ConsentView({ searchParams }: { searchParams: PageProps<"/oauth/c
   const { data, error } = typeof id === "string" ? await supabase.auth.oauth.getAuthorizationDetails(id) : { data: null, error: true };
   if (data && "redirect_url" in data) redirect(data.redirect_url); // já autorizado antes
   const ok = !error && data;
+  const name = (ok && data.client.name) || "app";
   return (
     <PublicShell org="SETDESK">
       <div>
+        {ok && (
+          <div className="mb-6 flex items-center gap-4">
+            <ClientLogo name={name} sources={logoSources(data.client.logo_uri, data.redirect_uri)} />
+            <span aria-hidden className="text-2xl text-ink-muted">⇄</span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
+            <img src="/brand/setdesk-icone-app.svg" alt="SETDESK" width={56} height={56} className="size-14" />
+          </div>
+        )}
         <p className="label uppercase text-ink-muted">Conexão</p>
-        <h1 className="title-1 mt-1">{ok ? `Conectar o ${data.client.name || "app"} ao SETDESK` : "Pedido de conexão inválido"}</h1>
+        <h1 className="title-1 mt-1">{ok ? `Conectar o ${name} ao SETDESK` : "Pedido de conexão inválido"}</h1>
         {ok ? (
           <>
             <p className="body mt-2 text-ink-muted">Com a conta {data.user.email}, ele vai poder:</p>
@@ -36,6 +46,13 @@ async function ConsentView({ searchParams }: { searchParams: PageProps<"/oauth/c
       {ok && <ConsentForm id={data.authorization_id} />}
     </PublicShell>
   );
+}
+
+// Só endereços https: logo cadastrado e, no site para onde a pessoa volta (claude.ai, chatgpt.com…), os ícones padrão.
+function logoSources(logo: string | null | undefined, redirect: string) {
+  const https = (u: string) => { try { return new URL(u).protocol === "https:" ? new URL(u) : null; } catch { return null; } };
+  const host = https(redirect)?.origin;
+  return [logo && https(logo) ? logo : null, host && `${host}/apple-touch-icon.png`, host && `${host}/favicon.ico`].filter((u): u is string => !!u);
 }
 
 export default function ConsentPage({ searchParams }: PageProps<"/oauth/consent">) {
