@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { BrandFrame, BrandLogo } from "@/components/public-shell";
+import type { Brand } from "@/lib/accent";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ArrowLeft, Check, MessageSquare } from "lucide-react";
 import { VideoPlayer, detectSource, type PlayerHandle } from "@/components/video-player";
@@ -37,6 +39,7 @@ type Props = { review: Review } & (
     }
   | {
       mode: "client";
+      brand?: Brand;
       onComment: (versionId: string, body: string, timecode: number | null, author: string) => Promise<Result>;
       onApprove: (name: string) => Promise<Result>;
     }
@@ -306,16 +309,19 @@ export function ReviewRoom(props: Props) {
 
 function Frame({ props, subtitle, right, children }: { props: Props; subtitle?: string; right?: React.ReactNode; children: React.ReactNode }) {
   const { review } = props;
-  return (
-    <div className="flex h-screen flex-col">
+  const client = props.mode === "client";
+  const body = (
+    <>
+      {client && <div aria-hidden className="h-1.5 shrink-0 bg-sinal" />}
       <header className="flex flex-wrap items-center gap-4 border-b border-line px-6 py-4">
         {props.mode === "team" && (
           <Link href={props.backHref} aria-label="Voltar ao projeto" className="sd-btn sd-btn-ghost sd-btn-icon">
             <ArrowLeft size={20} strokeWidth={1.75} />
           </Link>
         )}
+        {/* cliente vê a marca da produtora; a equipe, a do SETDESK */}
         {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
-        <img src="/brand/setdesk-icone-app.svg" alt="" width={28} height={28} />
+        {client ? <BrandLogo org={review.org_name} logo={props.brand?.logo} size={40} /> : <img src="/brand/setdesk-icone-app.svg" alt="" width={28} height={28} />}
         <div className="min-w-0 flex-1">
           <h1 className="body-strong truncate">
             {review.project.title} · {review.deliverable.title}
@@ -325,6 +331,7 @@ function Frame({ props, subtitle, right, children }: { props: Props; subtitle?: 
         <div className="flex flex-wrap items-center gap-3">{right}</div>
       </header>
       {children}
-    </div>
+    </>
   );
+  return client ? <BrandFrame brand={props.brand} className="flex h-screen flex-col">{body}</BrandFrame> : <div className="flex h-screen flex-col">{body}</div>;
 }

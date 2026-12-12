@@ -5,7 +5,8 @@ import { Check } from "lucide-react";
 import { ACCENTS, onColor } from "@/lib/accent";
 
 // Amostras de cor + cor livre. Mostra a prévia na hora; o salvar fica no formulário de fora.
-export function AccentPicker({ current }: { current: string }) {
+// preview: troca a prévia padrão (botão + etiqueta) por outra, que recebe a cor escolhida.
+export function AccentPicker({ current, preview }: { current: string; preview?: (color: string) => React.ReactNode }) {
   const preset = ACCENTS.some((a) => a.hex === current);
   const [pick, setPick] = useState(preset ? current : "custom");
   const [custom, setCustom] = useState(preset ? "#7C3AED" : current);
@@ -25,11 +26,11 @@ export function AccentPicker({ current }: { current: string }) {
           <input type="color" name="custom" value={custom} onChange={(e) => { setCustom(e.target.value.toUpperCase()); setPick("custom"); }} aria-label="Escolher outra cor" />
         </label>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      {preview ? preview(color) : <div className="flex flex-wrap items-center gap-3">
         <span className="sd-btn" style={{ background: color, color: onColor(color) }}>Prévia do botão</span>
         <span className="sd-tag" style={{ background: `color-mix(in srgb, ${color} 18%, transparent)`, color }}>Etiqueta</span>
         <span className="small text-ink-muted">Vale para você, em todos os aparelhos.</span>
-      </div>
+      </div>}
     </div>
   );
 }

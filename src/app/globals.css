@@ -42,8 +42,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Páginas públicas com a marca da produtora (BrandFrame): brilho da cor dela no topo e controles nativos no tema dela. */
+.sd-public { background: radial-gradient(1000px 460px at 50% -8%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 70%), var(--surface); color: var(--ink); }
+.sd-public[data-theme="ilha"] { color-scheme: dark; }
+.sd-public[data-theme="papel"] { color-scheme: light; }
+
 /* Impressão (PDF de orçamento e contrato): papel claro. */
 @media print {
+  .sd-public { background: #fff; --surface: #fff; --surface-raised: #fff; --surface-sunken: #f4f0e8; --ink: #14120f; --ink-muted: #5c574e; --line: #ddd7cb; --on-sinal: #14120f; --sinal-soft: #f4f0e8; --sinal-ink: #14120f; }
+  .sd-public .sd-hero, .sd-public .bg-sinal { background: #fff !important; color: #14120f !important; }
   body { background: #fff; }
   .border-line.bg-surface-raised { box-shadow: none; }
   :root { --surface: #fff; --surface-raised: #fff; --surface-sunken: #f4f0e8; --ink: #14120f; --ink-muted: #5c574e; --line: #ddd7cb; }

@@ -729,6 +729,8 @@ export type Database = {
           bank_info: string | null
           billing_reminders: boolean
           bio: string | null
+          brand_color: string | null
+          brand_theme: string
           calendar_token: string
           city: string | null
           created_at: string
@@ -751,6 +753,8 @@ export type Database = {
           bank_info?: string | null
           billing_reminders?: boolean
           bio?: string | null
+          brand_color?: string | null
+          brand_theme?: string
           calendar_token?: string
           city?: string | null
           created_at?: string
@@ -773,6 +777,8 @@ export type Database = {
           bank_info?: string | null
           billing_reminders?: boolean
           bio?: string | null
+          brand_color?: string | null
+          brand_theme?: string
           calendar_token?: string
           city?: string | null
           created_at?: string
@@ -1515,6 +1521,10 @@ export type Database = {
     }
     Functions: {
       accept_invite: { Args: { p_token: string }; Returns: string }
+      public_brand: {
+        Args: { p_kind: string; p_key: string }
+        Returns: Json
+      }
       create_invite: {
         Args: { p_org: string; p_role: Database["public"]["Enums"]["member_role"] }
         Returns: string

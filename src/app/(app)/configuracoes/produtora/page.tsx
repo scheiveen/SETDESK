@@ -6,12 +6,16 @@ import { Card, Field, PageHeader } from "@/components/page";
 import { StateForm } from "@/components/state-form";
 import { CopyLink } from "@/components/copy-link";
 import { ImageField } from "@/components/image-field";
-import { removeLogo, saveLegal, saveLogo, saveProfile } from "../../config-actions";
+import { BrandPicker } from "@/components/brand-picker";
+import { DEFAULT_ACCENT } from "@/lib/accent";
+import { removeLogo, saveBrand, saveLegal, saveLogo, saveProfile } from "../../config-actions";
 
 export default async function ProducerSettings() {
   const { supabase, org } = await requireOrg();
   const { data: o } = await supabase.from("organizations").select("name, logo_url, doc_logo_url, legal_name, document, address, legal_rep, legal_rep_document, pix_key, bank_info, slug, bio, city, whatsapp, instagram, public_email").eq("id", org.id).single();
   if (!o) return null;
+  // em consulta separada: a tela continua abrindo se a migração da marca ainda não estiver no banco
+  const { data: brand } = await supabase.from("organizations").select("brand_color, brand_theme").eq("id", org.id).maybeSingle();
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Produtora" crumbs={[{ href: "/configuracoes", label: "Configurações" }]} />
@@ -41,6 +45,16 @@ export default async function ProducerSettings() {
             <button className="sd-btn sd-btn-ghost sd-btn-sm">Voltar a usar o logo do menu</button>
           </form>
         )}
+      </Card>
+      <Card title="Marca nas páginas do cliente">
+        <StateForm action={saveBrand}>
+          <p className="text-ink-muted">Orçamentos, contratos, briefings, entregas, revisões e o portfólio abrem com a sua cor e o seu logo, no fundo que você escolher, em qualquer aparelho.</p>
+          <BrandPicker color={brand?.brand_color ?? DEFAULT_ACCENT} theme={brand?.brand_theme === "papel" ? "papel" : "ilha"} org={o.name} logo={o.doc_logo_url ?? o.logo_url} />
+          <div className="flex flex-wrap items-center gap-3">
+            <button className="sd-btn sd-btn-primary">Salvar marca</button>
+            {o.slug && <Link href={`/p/${o.slug}`} target="_blank" className="sd-btn sd-btn-ghost sd-btn-sm"><ExternalLink size={14} /> Ver no portfólio</Link>}
+          </div>
+        </StateForm>
       </Card>
       <Card title="Produtora">
         <StateForm action={saveProfile}>

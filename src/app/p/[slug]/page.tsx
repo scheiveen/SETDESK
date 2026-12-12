@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { detectSource } from "@/lib/video";
 import { StateForm } from "@/components/state-form";
 import { sendLead } from "./actions";
+import { BrandFrame, BrandLogo } from "@/components/public-shell";
+import { toBrand } from "@/lib/accent";
 
 type Portfolio = { name: string; logo: string | null; bio: string | null; city: string | null; instagram: string | null; whatsapp: string | null; email: string | null; items: { title: string; client: string | null; year: number | null; video_url: string }[] };
 
@@ -36,48 +38,71 @@ async function PortfolioView({ params }: { params: PageProps<"/p/[slug]">["param
   const p = await load(slug);
   if (!p) notFound();
   const wa = p.whatsapp?.replace(/\D/g, "");
+  const { data: brand } = await (await createClient()).rpc("public_brand", { p_kind: "slug", p_key: slug });
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-6 py-12">
-      <header className="flex flex-col gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element -- logo da produtora (Supabase Storage) */}
-        {p.logo && <img src={p.logo} alt="" width={72} height={72} className="size-18 rounded-[20px] object-cover" />}
-        <h1 className="display">{p.name}</h1>
-        {p.city && <p className="label uppercase text-ink-muted">{p.city}</p>}
-        {p.bio && <p className="body-lg max-w-2xl whitespace-pre-line">{p.bio}</p>}
-        <div className="flex flex-wrap gap-2">
-          {wa && <a href={`https://wa.me/${wa.length <= 11 ? "55" + wa : wa}`} target="_blank" rel="noreferrer" className="sd-btn sd-btn-primary sd-btn-sm">WhatsApp</a>}
-          {p.instagram && <a href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noreferrer" className="sd-btn sd-btn-secondary sd-btn-sm">@{p.instagram}</a>}
-          {p.email && <a href={`mailto:${p.email}`} className="sd-btn sd-btn-secondary sd-btn-sm">{p.email}</a>}
-        </div>
-      </header>
-
-      <section className="grid gap-8 md:grid-cols-2">
-        {p.items.map((i, n) => {
-          const src = embed(i.video_url);
-          return (
-            <figure key={n} className="flex flex-col gap-2">
-              {src ? <iframe src={src} title={i.title} allow="fullscreen; picture-in-picture" loading="lazy" className="aspect-video w-full rounded-[var(--radius-md)] bg-black" /> : <a href={i.video_url} className="underline">{i.title}</a>}
-              <figcaption><p className="body-strong">{i.title}</p><p className="small text-ink-muted">{[i.client, i.year].filter(Boolean).join(" · ")}</p></figcaption>
-            </figure>
-          );
-        })}
-      </section>
-
-      <section id="contato" className="max-w-xl rounded-[var(--radius-md)] border border-line bg-surface-raised">
-        <h2 className="title-2 px-5 pt-5">Vamos fazer seu vídeo?</h2>
-        <StateForm action={sendLead.bind(null, slug)}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="sd-field min-w-0"><span className="sd-field-label">Nome</span><input name="name" required autoComplete="name" className="sd-field-input" /></label>
-            <label className="sd-field min-w-0"><span className="sd-field-label">WhatsApp</span><PhoneInput name="phone" /></label>
-            <label className="sd-field min-w-0 sm:col-span-2"><span className="sd-field-label">E-mail</span><input name="email" type="email" autoComplete="email" className="sd-field-input" /></label>
-            <label className="sd-field min-w-0 sm:col-span-2"><span className="sd-field-label">Conte sobre o projeto</span><textarea name="message" rows={4} maxLength={4000} className="sd-field-input h-auto py-2" /></label>
-            <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+    <BrandFrame brand={toBrand(brand)} className="min-h-screen">
+      <div aria-hidden className="h-1.5 bg-sinal" />
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-10">
+        <header className="sd-hero !block">
+          <div className="flex flex-wrap items-center gap-5">
+            <BrandLogo org={p.name} logo={p.logo} size={84} />
+            <div className="min-w-0">
+              {p.city && <p className="label uppercase text-sinal-ink">{p.city}</p>}
+              <h1 className="display mt-1 break-words">{p.name}</h1>
+            </div>
           </div>
-          <button className="sd-btn sd-btn-primary self-start">Enviar</button>
-        </StateForm>
-      </section>
-      <footer className="small text-center text-ink-muted">Feito com SETDESK</footer>
-    </div>
+          {p.bio && <p className="body-lg mt-6 max-w-2xl whitespace-pre-line">{p.bio}</p>}
+          <div className="mt-6 flex flex-wrap gap-2">
+            <a href="#contato" className="sd-btn sd-btn-primary">Pedir orçamento</a>
+            {wa && <a href={`https://wa.me/${wa.length <= 11 ? "55" + wa : wa}`} target="_blank" rel="noreferrer" className="sd-btn sd-btn-secondary">WhatsApp</a>}
+            {p.instagram && <a href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noreferrer" className="sd-btn sd-btn-secondary">@{p.instagram}</a>}
+            {p.email && <a href={`mailto:${p.email}`} className="sd-btn sd-btn-ghost">{p.email}</a>}
+          </div>
+        </header>
+
+        {p.items.length > 0 && (
+          <section className="flex flex-col gap-5">
+            <h2 className="label uppercase text-sinal-ink">Trabalhos</h2>
+            <div className="grid gap-8 md:grid-cols-2">
+              {p.items.map((i, n) => {
+                const src = embed(i.video_url);
+                return (
+                  <figure key={n} className="flex flex-col gap-3">
+                    {src ? <iframe src={src} title={i.title} allow="fullscreen; picture-in-picture" loading="lazy" className="aspect-video w-full rounded-[var(--radius-md)] border border-line bg-black shadow-[var(--shadow-card)]" /> : <a href={i.video_url} className="underline">{i.title}</a>}
+                    <figcaption className="flex items-baseline justify-between gap-3">
+                      <p className="body-strong min-w-0">{i.title}</p>
+                      <p className="small shrink-0 font-mono text-ink-muted">{[i.client, i.year].filter(Boolean).join(" · ")}</p>
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <section id="contato" className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-raised shadow-[var(--shadow-card)] lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]">
+          <div className="flex flex-col justify-between gap-6 bg-sinal p-6 sm:p-8" style={{ color: "var(--on-sinal)" }}>
+            <h2 className="text-[clamp(1.6rem,3.2vw,2.4rem)] font-extrabold leading-[1.08] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>Vamos fazer seu vídeo?</h2>
+            <p className="body opacity-85">Conte o que você precisa. {p.name} responde com uma proposta.</p>
+          </div>
+          <StateForm action={sendLead.bind(null, slug)}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="sd-field min-w-0"><span className="sd-field-label">Nome</span><input name="name" required autoComplete="name" className="sd-field-input" /></label>
+              <label className="sd-field min-w-0"><span className="sd-field-label">WhatsApp</span><PhoneInput name="phone" /></label>
+              <label className="sd-field min-w-0 sm:col-span-2"><span className="sd-field-label">E-mail</span><input name="email" type="email" autoComplete="email" className="sd-field-input" /></label>
+              <label className="sd-field min-w-0 sm:col-span-2"><span className="sd-field-label">Conte sobre o projeto</span><textarea name="message" rows={4} maxLength={4000} className="sd-field-input h-auto py-2" /></label>
+              <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+            </div>
+            <button className="sd-btn sd-btn-primary self-start">Enviar</button>
+          </StateForm>
+        </section>
+        <footer className="small flex items-center justify-center gap-2 text-ink-muted">
+          <span>{p.name}</span><span aria-hidden>·</span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
+          <span className="flex items-center gap-1.5">Feito com <img src="/brand/setdesk-icone-app.svg" alt="" width={14} height={14} /> SETDESK</span>
+        </footer>
+      </div>
+    </BrandFrame>
   );
 }
 

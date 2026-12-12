@@ -5,7 +5,8 @@ import type { Metadata } from "next";
 import { Download, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL } from "@/lib/format";
-import { PublicShell, UUID } from "@/components/public-shell";
+import { PublicHero, PublicShell, UUID } from "@/components/public-shell";
+import { toBrand } from "@/lib/accent";
 
 export const metadata: Metadata = { title: "Entrega", robots: { index: false, follow: false } };
 
@@ -19,19 +20,18 @@ type Delivery = {
 async function DeliveryView({ params }: { params: PageProps<"/e/[token]">["params"] }) {
   const { token } = await params;
   if (!UUID.test(token)) notFound();
-  const { data } = await (await createClient()).rpc("get_delivery", { p_token: token });
+  const supabase = await createClient();
+  const [{ data }, { data: brand }] = await Promise.all([supabase.rpc("get_delivery", { p_token: token }), supabase.rpc("public_brand", { p_kind: "delivery", p_key: token })]);
   if (!data) notFound();
   const d = data as unknown as Delivery;
   const until = d.expires_at && new Date(d.expires_at + "T12:00:00").toLocaleDateString("pt-BR");
 
   return (
-    <PublicShell org={d.org_name} logo={d.org_logo}>
-      <div>
-        <p className="label uppercase text-ink-muted">{d.project_title}</p>
-        <h1 className="title-1 mt-1">{d.title}</h1>
-        {d.message && <p className="body-lg mt-3">{d.message}</p>}
-        {until && !d.expired && <p className="small mt-2 text-ink-muted">Disponível até {until}. Baixe e guarde uma cópia.</p>}
-      </div>
+    <PublicShell org={d.org_name} logo={d.org_logo} brand={toBrand(brand)}>
+      <PublicHero kicker={`Entrega · ${d.project_title}`} title={d.title}>
+        {d.message && <p className="body-lg mt-4 max-w-2xl whitespace-pre-line">{d.message}</p>}
+        {until && !d.expired && <p className="small mt-3 text-ink-muted">Disponível até {until}. Baixe e guarde uma cópia.</p>}
+      </PublicHero>
 
       {d.expired ? (
         <p className="rounded-[var(--radius-md)] bg-erro-soft px-5 py-4 text-erro-ink">Este link expirou em {until}. Fale com {d.org_name} para liberar de novo.</p>
@@ -51,8 +51,8 @@ async function DeliveryView({ params }: { params: PageProps<"/e/[token]">["param
           {d.files.map((f, n) => (
             <li key={n}>
               <a href={f.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-line bg-surface-raised px-5 py-4 hover:border-line-strong">
-                <span className="body-strong">{f.label}</span>
-                <Download size={18} />
+                <span className="body-strong min-w-0 break-words">{f.label}</span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sinal" style={{ color: "var(--on-sinal)" }}><Download size={18} /></span>
               </a>
             </li>
           ))}

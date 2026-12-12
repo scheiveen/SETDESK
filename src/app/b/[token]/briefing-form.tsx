@@ -16,7 +16,7 @@ export function BriefingForm({ action, initial }: { action: (s: { error?: string
             {q.type === "multi" ? (
               <div className="flex flex-wrap gap-2">
                 {q.options.map((o) => (
-                  <label key={o} className="sd-chip cursor-pointer has-[:checked]:border-[var(--surface-inverse)] has-[:checked]:bg-[var(--surface-inverse)] has-[:checked]:text-[var(--ink-inverse)]">
+                  <label key={o} className="sd-chip cursor-pointer has-[:checked]:border-sinal has-[:checked]:bg-sinal has-[:checked]:text-[var(--on-sinal)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--focus-ring)]">
                     <input type="checkbox" name={q.key} value={o} defaultChecked={Array.isArray(v) && v.includes(o)} className="sr-only" /> {o}
                   </label>
                 ))}
@@ -24,7 +24,7 @@ export function BriefingForm({ action, initial }: { action: (s: { error?: string
             ) : q.type === "textarea" ? (
               <textarea name={q.key} rows={3} defaultValue={typeof v === "string" ? v : ""} className="sd-field-input h-auto py-2" />
             ) : (
-              <input name={q.key} type={q.type} defaultValue={typeof v === "string" ? v : ""} className={`sd-field-input ${q.type === "date" ? "[color-scheme:dark]" : ""}`} />
+              <input name={q.key} type={q.type} defaultValue={typeof v === "string" ? v : ""} className="sd-field-input" />
             )}
             {"hint" in q && <span className="sd-field-hint">{q.hint}</span>}
           </fieldset>

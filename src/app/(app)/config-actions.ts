@@ -182,6 +182,19 @@ export async function saveAccent(_: S, f: FormData): Promise<S> {
   return { ok: "Cor atualizada." };
 }
 
+// Marca nas páginas que o cliente da produtora abre (orçamento, contrato, briefing, entrega, revisão, portfólio).
+export async function saveBrand(_: S, f: FormData): Promise<S> {
+  const { supabase, org } = await requireOrg();
+  const pick = str(f, "accent");
+  const hex = pick === "custom" ? str(f, "custom") : pick;
+  const theme = str(f, "theme");
+  if (!isHex(hex) || (theme !== "ilha" && theme !== "papel")) return { error: "Escolha a cor e o fundo." };
+  const { data, error } = await supabase.from("organizations").update({ brand_color: hex.toUpperCase(), brand_theme: theme }).eq("id", org.id).select("id");
+  if (error || !data?.length) return { error: "Não foi possível salvar. Só o dono ou um admin da produtora muda a marca." };
+  refresh();
+  return { ok: "Marca atualizada. Os links que você já enviou mudam junto." };
+}
+
 // Dados legais e de pagamento: entram nos contratos e na página do orçamento.
 export async function saveLegal(_: S, f: FormData): Promise<S> {
   const { supabase, org } = await requireOrg();

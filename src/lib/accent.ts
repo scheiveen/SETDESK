@@ -19,3 +19,21 @@ export function accentCss(hex: string) {
   return `html:root, html [data-theme] { --sinal: ${hex}; --on-sinal: ${onColor(hex)}; --sinal-soft: color-mix(in srgb, ${hex} 18%, transparent); --sinal-ink: color-mix(in srgb, ${hex} 78%, white); --focus-ring: ${hex}; }
 html[data-theme="papel"]:root, html[data-theme="papel"] main { --sinal-ink: color-mix(in srgb, ${hex} 72%, black); }`;
 }
+
+// Marca da produtora nas páginas que o cliente dela abre (organizations.brand_color / brand_theme).
+export type Brand = { color: string | null; theme: "ilha" | "papel"; logo: string | null; name: string | null };
+export const NO_BRAND: Brand = { color: null, theme: "ilha", logo: null, name: null };
+export function toBrand(data: unknown): Brand {
+  const b = (data ?? {}) as Partial<Brand>;
+  return { color: isHex(b.color) ? b.color : null, theme: b.theme === "papel" ? "papel" : "ilha", logo: typeof b.logo === "string" ? b.logo : null, name: typeof b.name === "string" ? b.name : null };
+}
+
+// Variáveis de cor para o bloco da página pública. Vão no style do bloco: o --accent do body já foi resolvido com a cor padrão.
+export function brandVars({ color, theme }: Pick<Brand, "color" | "theme">): Record<string, string> {
+  if (!color) return {};
+  const ink = theme === "papel" ? `color-mix(in srgb, ${color} 72%, black)` : `color-mix(in srgb, ${color} 78%, white)`;
+  return {
+    "--sinal": color, "--on-sinal": onColor(color), "--sinal-soft": `color-mix(in srgb, ${color} 18%, transparent)`, "--sinal-ink": ink, "--focus-ring": color,
+    "--accent": color, "--accent-ink": ink, "--accent-soft": `color-mix(in srgb, ${color} 16%, transparent)`,
+  };
+}

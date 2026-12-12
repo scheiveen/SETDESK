@@ -6,7 +6,8 @@ import { CalendarCheck, Clapperboard, ExternalLink, Film, MessageCircle, PenLine
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL } from "@/lib/format";
 import { BUILTIN_PARTS, type CustomPlan, PLAN_LABEL, dueLabel, itemTotal, splitTotal } from "@/lib/quote";
-import { PublicShell, UUID } from "@/components/public-shell";
+import { PublicHero, PublicShell, UUID } from "@/components/public-shell";
+import { toBrand } from "@/lib/accent";
 import { ApproveForm } from "@/components/approve-form";
 import { PrintButton } from "@/components/print-button";
 import { CopyText } from "@/components/copy-link";
@@ -29,7 +30,8 @@ const wa = (n: string) => { const d = n.replace(/\D/g, ""); return `https://wa.m
 async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"] }) {
   const { token } = await params;
   if (!UUID.test(token)) notFound();
-  const { data } = await (await createClient()).rpc("get_quote", { p_token: token });
+  const supabase = await createClient();
+  const [{ data }, { data: brand }] = await Promise.all([supabase.rpc("get_quote", { p_token: token }), supabase.rpc("public_brand", { p_kind: "quote", p_key: token })]);
   if (!data) notFound();
   const q = data as unknown as Quote;
   const expired = q.valid_until !== null && q.valid_until < todaySP();
@@ -45,24 +47,19 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
   ];
 
   return (
-    <PublicShell org={q.org.name} logo={q.org.logo} wide>
-      <section className="sd-hero !block">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <p className="label uppercase text-ink-muted">Proposta{q.client ? ` para ${q.client}` : ""}</p>
-          <PrintButton />
-        </div>
-        <h1 className="mt-3 max-w-3xl text-[clamp(2rem,5vw,3.5rem)] font-extrabold leading-[1.05] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>{q.project.title}</h1>
+    <PublicShell org={q.org.name} logo={q.org.logo} brand={toBrand(brand)} wide>
+      <PublicHero kicker={`Proposta${q.client ? ` para ${q.client}` : ""}`} title={q.project.title} aside={<PrintButton />}>
         <div className="mt-6 flex flex-wrap gap-2 [&>.sd-chip]:cursor-default [&>.sd-chip]:whitespace-normal">
           {q.project.due_date && <span className="sd-chip"><CalendarCheck size={14} /> Entrega prevista {br(q.project.due_date)}</span>}
           <span className="sd-chip"><RefreshCcw size={14} /> {q.project.rounds} rodadas de ajuste</span>
           {q.valid_until && <span className={`sd-chip ${expired ? "text-erro-ink" : ""}`}>Válida até {br(q.valid_until)}</span>}
         </div>
-      </section>
+      </PublicHero>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start print:block">
         <div className="flex min-w-0 flex-col gap-8">
           <section className="flex flex-col gap-3">
-            <h2 className="label uppercase text-ink-muted">O que está incluído</h2>
+            <h2 className="label uppercase text-sinal-ink">O que está incluído</h2>
             <ol className="flex flex-col gap-2">
               {q.items.map((i, n) => (
                 <li key={n} className="flex items-center gap-4 rounded-[var(--radius-md)] border border-line bg-surface-raised px-4 py-4 break-inside-avoid">
@@ -85,7 +82,7 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
           )}
 
           <section className="flex flex-col gap-3 print:hidden">
-            <h2 className="label uppercase text-ink-muted">Como funciona</h2>
+            <h2 className="label uppercase text-sinal-ink">Como funciona</h2>
             <ol className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
               {steps.map(({ Icon, t, d }, n) => (
                 <li key={t} className="flex flex-col gap-2 rounded-[var(--radius-md)] border border-line bg-surface-raised p-4">
@@ -115,12 +112,12 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-6 print:mt-8">
           <div className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-raised shadow-[var(--shadow-card)]">
-            <div className="p-5">
-              <p className="label uppercase text-ink-muted">Investimento</p>
-              {q.discount_cents > 0 && <p className="small mt-2 font-mono text-ink-muted line-through">{formatBRL(subtotal)}</p>}
+            <div className="bg-sinal p-5" style={{ color: "var(--on-sinal)" }}>
+              <p className="label uppercase opacity-80">Investimento</p>
+              {q.discount_cents > 0 && <p className="small mt-2 font-mono line-through opacity-70">{formatBRL(subtotal)}</p>}
               <p className="sd-hero-value mt-1 !text-[clamp(30px,3vw,40px)] !leading-tight">{formatBRL(q.total_cents)}</p>
-              {q.discount_cents > 0 && <p className="small mt-1 text-croma-ink">Desconto de {formatBRL(q.discount_cents)}</p>}
-              <p className="small mt-3 text-ink-muted">{planName}</p>
+              {q.discount_cents > 0 && <p className="small mt-1 font-semibold">Desconto de {formatBRL(q.discount_cents)}</p>}
+              <p className="small mt-3 opacity-80">{planName}</p>
             </div>
             <ol className="border-t border-line">
               {parts.map((p, n) => (

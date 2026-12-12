@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { PublicShell, UUID } from "@/components/public-shell";
+import { PublicHero, PublicShell, UUID } from "@/components/public-shell";
+import { toBrand } from "@/lib/accent";
 import { ApproveForm } from "@/components/approve-form";
 import { PrintButton } from "@/components/print-button";
 import { signContract } from "./actions";
@@ -15,19 +16,14 @@ type Contract = { title: string; body: string; signed_at: string | null; signed_
 async function ContractView({ params }: { params: PageProps<"/c/[token]">["params"] }) {
   const { token } = await params;
   if (!UUID.test(token)) notFound();
-  const { data } = await (await createClient()).rpc("get_contract", { p_token: token });
+  const supabase = await createClient();
+  const [{ data }, { data: brand }] = await Promise.all([supabase.rpc("get_contract", { p_token: token }), supabase.rpc("public_brand", { p_kind: "contract", p_key: token })]);
   if (!data) notFound();
   const c = data as unknown as Contract;
   return (
-    <PublicShell org={c.org_name} logo={c.org_logo}>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="label uppercase text-ink-muted">{c.project_title}</p>
-          <h1 className="title-1 mt-1">{c.title}</h1>
-        </div>
-        <PrintButton />
-      </div>
-      <article className="whitespace-pre-line leading-relaxed">{c.body}</article>
+    <PublicShell org={c.org_name} logo={c.org_logo} brand={toBrand(brand)}>
+      <PublicHero kicker={`Contrato · ${c.project_title}`} title={c.title} aside={<PrintButton />} />
+      <article className="whitespace-pre-line rounded-[var(--radius-lg)] border border-line bg-surface-raised px-6 py-7 leading-relaxed shadow-[var(--shadow-card)] sm:px-9 sm:py-9 print:border-0 print:p-0 print:shadow-none">{c.body}</article>
       {c.signed_at ? (
         <p className="rounded-[var(--radius-md)] bg-croma-soft px-5 py-4 text-croma-ink">
           Assinado eletronicamente por {c.signed_by_name} em {new Date(c.signed_at).toLocaleString("pt-BR")}.<br />
