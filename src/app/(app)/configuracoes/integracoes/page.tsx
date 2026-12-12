@@ -1,4 +1,4 @@
-import { Bot, CalendarDays, CreditCard, Share2 } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { accountLabel, listAccounts, PLATFORM_LABEL, type ZAccount } from "@/lib/zernio";
 import { requireOrg } from "@/lib/org";
 import { googleConfigured } from "@/lib/google";
@@ -8,6 +8,9 @@ import { CopyLink } from "@/components/copy-link";
 import { HowTo } from "@/components/how-to";
 import { disconnectAi, disconnectAsaas, disconnectGoogle, disconnectZernio, saveAsaas, saveZernio, syncGoogleNow } from "../../config-actions";
 
+// Logo de cada serviço conectado (arquivos em public/brand/conectores).
+// eslint-disable-next-line @next/next/no-img-element -- ícone estático pequeno
+const logo = (file: string, alt: string) => <img src={`/brand/conectores/${file}`} alt={alt} width={24} height={24} className="size-6 shrink-0 rounded-[6px] border border-line object-contain" />;
 const ext = (href: string, label: string) => <a href={href} target="_blank" rel="noreferrer" className="text-[var(--accent-ink)] underline underline-offset-2">{label}</a>;
 const GOOGLE_MSG: Record<string, { tone: string; text: string }> = {
   ok: { tone: "bg-croma-soft text-croma-ink", text: "Google Calendar conectado. Seus compromissos já aparecem na Agenda." },
@@ -39,7 +42,7 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
 
       <div className="grid items-start gap-6 xl:grid-cols-2 [&>*]:min-w-0">
         {/* Google Calendar */}
-        <Card title={<span className="flex items-center gap-2"><CalendarDays size={16} /> Google Calendar</span>} aside={status(googleOn, "Conectado")}>
+        <Card title={<span className="flex items-center gap-2">{logo("google-calendar.png", "Google Calendar")} Google Calendar</span>} aside={status(googleOn, "Conectado")}>
           <div className={`flex flex-col p-5 ${googleOn ? "gap-3" : "gap-5"}`}>
             {!googleOn && <p className="text-ink-muted">Veja seus compromissos do Google na Agenda do SETDESK, crie e edite eventos por aqui, e as diárias e entregas aparecem no seu Google Calendar sozinhas.</p>}
             {!googleConfigured() && process.env.NODE_ENV === "production" ? (
@@ -81,7 +84,7 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
         </Card>
 
         {/* Asaas */}
-        <Card title={<span className="flex items-center gap-2"><CreditCard size={16} /> Cobrança · Asaas</span>} aside={status(asaasOn, integ?.asaas_env === "production" ? "Conectado · produção" : "Conectado · testes")}>
+        <Card title={<span className="flex items-center gap-2">{logo("asaas.png", "Asaas")} Cobrança · Asaas</span>} aside={status(asaasOn, integ?.asaas_env === "production" ? "Conectado · produção" : "Conectado · testes")}>
           <div className={`flex flex-col p-5 ${asaasOn ? "gap-3" : "gap-5"}`}>
             {asaasOn && integ && (
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -136,7 +139,7 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
         </Card>
 
         {/* Zernio */}
-        <Card title={<span className="flex items-center gap-2"><Share2 size={16} /> Redes sociais · Zernio</span>} aside={status(zernioOn, "Conectado")}>
+        <Card title={<span className="flex items-center gap-2">{logo("zernio.svg", "Zernio")} Redes sociais · Zernio</span>} aside={status(zernioOn, "Conectado")}>
           <div className={`flex flex-col p-5 ${zernioOn ? "gap-3" : "gap-5"}`}>
             {zernioOn ? (
               <>
@@ -169,7 +172,7 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
         </Card>
 
         {/* Claude e ChatGPT (conector MCP) */}
-        <Card title={<span className="flex items-center gap-2"><Bot size={16} /> Claude e ChatGPT</span>} aside={status(!!grants?.length, "Conectado")}>
+        <Card title={<span className="flex items-center gap-2">{logo("claude.png", "Claude")}{logo("chatgpt.png", "ChatGPT")} Claude e ChatGPT</span>} aside={status(!!grants?.length, "Conectado")}>
           <div className="flex flex-col gap-4 p-5">
             <p className="text-ink-muted">Converse com a sua produtora: “quais cobranças estão vencidas?”, “qual job deu prejuízo?”, “cria um projeto pro cliente X com gravação dia 15”. A IA só consulta e cria (clientes, projetos, diárias e orçamentos em rascunho); ela não apaga nada nem envia nada ao cliente.</p>
             {grants?.map((g) => (

@@ -48,11 +48,15 @@ async function ConsentView({ searchParams }: { searchParams: PageProps<"/oauth/c
   );
 }
 
+// Apps conhecidos: logo guardado no próprio SETDESK (o chatgpt.com não tem ícone em endereço fixo).
+const KNOWN: Record<string, string> = { "claude.ai": "/brand/conectores/claude.png", "chatgpt.com": "/brand/conectores/chatgpt.png", "chat.openai.com": "/brand/conectores/chatgpt.png" };
+
 // Só endereços https: logo cadastrado e, no site para onde a pessoa volta (claude.ai, chatgpt.com…), os ícones padrão.
 function logoSources(logo: string | null | undefined, redirect: string) {
   const https = (u: string) => { try { return new URL(u).protocol === "https:" ? new URL(u) : null; } catch { return null; } };
   const host = https(redirect)?.origin;
-  return [logo && https(logo) ? logo : null, host && `${host}/apple-touch-icon.png`, host && `${host}/favicon.ico`].filter((u): u is string => !!u);
+  const known = host && KNOWN[new URL(host).hostname.replace(/^www\./, "")];
+  return [known, logo && https(logo) ? logo : null, host && `${host}/apple-touch-icon.png`, host && `${host}/favicon.ico`].filter((u): u is string => !!u);
 }
 
 export default function ConsentPage({ searchParams }: PageProps<"/oauth/consent">) {
