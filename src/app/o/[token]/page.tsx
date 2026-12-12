@@ -47,7 +47,7 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
   ];
 
   return (
-    <PublicShell org={q.org.name} logo={q.org.logo} brand={toBrand(brand)} wide>
+    <PublicShell org={q.org.name} logo={q.org.logo} brand={toBrand(brand)}>
       <PublicHero kicker={`Proposta${q.client ? ` para ${q.client}` : ""}`} title={q.project.title} aside={<PrintButton />}>
         <div className="mt-6 flex flex-wrap gap-2 [&>.sd-chip]:cursor-default [&>.sd-chip]:whitespace-normal">
           {q.project.due_date && <span className="sd-chip"><CalendarCheck size={14} /> Entrega prevista {br(q.project.due_date)}</span>}
@@ -56,8 +56,7 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
         </div>
       </PublicHero>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start print:block">
-        <div className="flex min-w-0 flex-col gap-8">
+      {/* uma coluna só, de cima para baixo; o valor e a aprovação ficam por último */}
           <section className="flex flex-col gap-3">
             <h2 className="label uppercase text-sinal-ink">O que está incluído</h2>
             <ol className="flex flex-col gap-2">
@@ -83,18 +82,21 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
 
           <section className="flex flex-col gap-3 print:hidden">
             <h2 className="label uppercase text-sinal-ink">Como funciona</h2>
-            <ol className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+            <ol className="flex flex-col gap-2">
               {steps.map(({ Icon, t, d }, n) => (
-                <li key={t} className="flex flex-col gap-2 rounded-[var(--radius-md)] border border-line bg-surface-raised p-4">
-                  <span className="flex items-center justify-between text-ink-muted"><Icon size={18} className="text-sinal" /><span className="font-mono text-xs">0{n + 1}</span></span>
-                  <p className="body-strong">{t}</p>
-                  <p className="small text-ink-muted">{d}</p>
+                <li key={t} className="flex items-center gap-4 rounded-[var(--radius-md)] border border-line bg-surface-raised px-4 py-4">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sinal-soft text-sinal-ink"><Icon size={18} /></span>
+                  <div className="min-w-0 flex-1">
+                    <p className="body-strong">{t}</p>
+                    <p className="small text-ink-muted">{d}</p>
+                  </div>
+                  <span className="font-mono text-xs text-ink-muted">0{n + 1}</span>
                 </li>
               ))}
             </ol>
           </section>
 
-          <section className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-line bg-surface-raised p-5 sm:flex-row sm:items-center">
+          <section className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-line bg-surface-raised p-5">
             {/* eslint-disable-next-line @next/next/no-img-element -- logo da produtora (Supabase Storage) */}
             {q.org.logo && <img src={q.org.logo} alt="" width={64} height={64} className="size-16 shrink-0 rounded-[18px] object-cover" />}
             <div className="min-w-0 flex-1">
@@ -108,9 +110,7 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
               {q.org.email && <p className="small mt-2 hidden print:block">{[q.org.email, q.org.whatsapp].filter(Boolean).join(" · ")}</p>}
             </div>
           </section>
-        </div>
 
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-6 print:mt-8">
           <div className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-raised shadow-[var(--shadow-card)]">
             <div className="bg-sinal p-5" style={{ color: "var(--on-sinal)" }}>
               <p className="label uppercase opacity-80">Investimento</p>
@@ -150,8 +150,6 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
           ) : (
             <ApproveForm action={approveQuote.bind(null, token)} label="Aprovar orçamento" note="Ao aprovar, as parcelas são geradas e a produção é agendada." />
           )}
-        </aside>
-      </div>
     </PublicShell>
   );
 }

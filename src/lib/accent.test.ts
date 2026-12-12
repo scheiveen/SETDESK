@@ -1,15 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { accentCss, isHex, onColor } from "./accent.ts";
+import { brandVars, contrast } from "./accent.ts";
 
-test("texto sobre a cor de destaque tem contraste", () => {
-  assert.equal(onColor("#FACC15"), "#14120F"); // amarelo: texto escuro
-  assert.equal(onColor("#1E3A8A"), "#FFFFFF"); // azul escuro: texto branco
+const CARD = { ilha: "#131313", papel: "#FBF9F4" } as const;
+
+test("marca que some no fundo ganha versão legível (preto no escuro, branco no claro)", () => {
+  for (const [color, theme] of [["#000000", "ilha"], ["#FFFFFF", "papel"], ["#0B1E4A", "ilha"], ["#FACC15", "papel"], ["#FF4D17", "ilha"], ["#2563EB", "papel"]] as const) {
+    const v = brandVars({ color, theme });
+    assert.ok(contrast(v["--sinal-ink"], CARD[theme]) >= 4.5, `texto ${color} em ${theme}`);
+    assert.ok(contrast(v["--sinal"], CARD[theme]) >= 1.6, `bloco ${color} em ${theme}`);
+    assert.ok(contrast(v["--on-sinal"], v["--sinal"]) >= 4.5, `texto sobre o bloco ${color} em ${theme}`);
+  }
 });
 
-test("cor inválida ou a padrão não gera CSS", () => {
-  assert.equal(isHex("red"), false);
-  assert.equal(accentCss("javascript:alert(1)"), "");
-  assert.equal(accentCss("#ff4d17"), "");
-  assert.match(accentCss("#3B82F6"), /--sinal: #3B82F6/);
+test("cor que já aparece fica como a produtora escolheu", () => {
+  assert.equal(brandVars({ color: "#2563EB", theme: "papel" })["--sinal"], "#2563EB");
+  assert.deepEqual(brandVars({ color: null, theme: "ilha" }), {});
 });

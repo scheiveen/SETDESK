@@ -176,7 +176,7 @@ export function ReviewRoom(props: Props) {
         </>
       }
     >
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className={mode === "client" ? "mx-auto flex w-full max-w-4xl flex-col" : "grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_380px]"}>
         <div className="flex min-w-0 flex-col gap-4 p-6 lg:p-7">
           <div className="sd-frame sd-frame-sinal block p-4">
             <span className="sd-frame-c sd-frame-tl" /><span className="sd-frame-c sd-frame-tr" />
@@ -211,7 +211,7 @@ export function ReviewRoom(props: Props) {
           {mode === "team" && !approved && props.newVersion}
         </div>
 
-        <aside className="flex min-h-0 flex-col border-l border-line">
+        <aside className={`flex min-h-0 flex-col border-line ${mode === "client" ? "border-t" : "border-l"}`}>
           <div className="px-5 pt-5">
             <h2 className="title-3">Comentários</h2>
             {mode === "client" && !approved && (
@@ -230,7 +230,7 @@ export function ReviewRoom(props: Props) {
             </div>
           </div>
 
-          <ul className="min-h-0 flex-1 overflow-y-auto">
+          <ul className={mode === "client" ? "" : "min-h-0 flex-1 overflow-y-auto"}>
             {shown.length === 0 && <li className="small p-5 text-ink-muted">{tab === "open" ? "Nenhum ajuste aberto." : "Nada resolvido ainda."}</li>}
             {shown.map((c) => (
               <li key={c.id} className={`sd-cmt ${activeId === c.id ? "is-active" : ""} ${c.resolved ? "is-resolved" : ""}`}>
@@ -333,5 +333,5 @@ function Frame({ props, subtitle, right, children }: { props: Props; subtitle?: 
       {children}
     </>
   );
-  return client ? <BrandFrame brand={props.brand} className="flex h-screen flex-col">{body}</BrandFrame> : <div className="flex h-screen flex-col">{body}</div>;
+  return client ? <BrandFrame brand={props.brand} className="flex min-h-screen flex-col">{body}</BrandFrame> : <div className="flex h-screen flex-col">{body}</div>;
 }
