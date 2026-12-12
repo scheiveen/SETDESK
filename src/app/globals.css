@@ -112,10 +112,12 @@ body {
 .sd-login-msg { font-size: 15px; color: var(--erro-ink); }
 .sd-login-legal { max-width: 440px; margin: 16px auto 0; text-align: center; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
 .sd-login-legal a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-/* Login: a tela nova só no celular; no desktop fica a versão antiga (.sd-split). */
-.sd-only-mobile { display: contents; }
-.sd-only-desktop { display: none; }
-@media (min-width: 960px) { .sd-only-mobile { display: none; } .sd-only-desktop { display: contents; } }
+@media (min-width: 960px) {
+  .sd-login { flex-direction: row; }
+  .sd-login-art { flex: 1; height: auto; padding: 40px; background: linear-gradient(180deg, rgba(10,10,10,0.35), transparent 30%), url("/lp/bg-estudio.webp") center / cover #0E0B09; }
+  .sd-login-pane { padding: 40px; }
+  .sd-login-body { justify-content: center; }
+}
 
 .sd-split { display: grid; min-height: 100dvh; grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
 @media (min-width: 960px) { .sd-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr; } }

@@ -6,7 +6,7 @@ import { LAUNCHED } from "@/lib/launch";
 import { createClient } from "@/lib/supabase/server";
 import { afterLoginPath } from "@/lib/org";
 
-export type AuthState = { error?: string; sent?: boolean; message?: string };
+export type AuthState = { error?: string; sent?: boolean };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -38,29 +38,6 @@ export async function signIn(email: string, password: string): Promise<AuthState
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
   if (error) return { error: "E-mail ou senha inválidos." };
   redirect(await afterLoginPath());
-}
-
-// ---- Login antigo do desktop (formulário com e-mail e senha, e criar conta com confirmação por e-mail) ----
-export async function signInForm(_: AuthState, form: FormData): Promise<AuthState> {
-  return signIn(String(form.get("email") ?? ""), String(form.get("password") ?? ""));
-}
-
-export async function signUpForm(_: AuthState, form: FormData): Promise<AuthState> {
-  if (!LAUNCHED) return { error: "O SETDESK ainda não abriu cadastros. Entre na lista de espera na página inicial." };
-  const email = String(form.get("email") ?? "").trim();
-  const password = String(form.get("password") ?? "");
-  if (!EMAIL.test(email) || password.length < 6) return { error: "Informe e-mail e senha (mínimo 6 caracteres)." };
-  const origin = (await headers()).get("origin");
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${origin}/auth/callback` } });
-  if (error) return { error: error.message };
-  if (data.session) redirect(await afterLoginPath()); // confirmação de e-mail desligada
-  return { message: "Enviamos um link de confirmação para o seu e-mail." };
-}
-
-export async function googleForm() {
-  const r = await signInWithGoogle();
-  if (r.error) redirect("/login?erro=google");
 }
 
 export async function signOut() {
