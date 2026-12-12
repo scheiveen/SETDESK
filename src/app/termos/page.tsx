@@ -162,7 +162,7 @@ const sections: Section[] = [
   {
     id: "lei",
     title: "Lei e foro",
-    body: <p>Estes termos seguem as leis do Brasil. Para quem é consumidor, vale o foro do seu domicílio. Nos demais casos, fica eleito o foro da sede do SETDESK.</p>,
+    body: <p>Estes termos seguem as leis do Brasil. Para quem é consumidor, vale o foro do seu domicílio. Nos demais casos, fica eleito o foro da Comarca de Bom Retiro, Santa Catarina.</p>,
   },
 ];
 
