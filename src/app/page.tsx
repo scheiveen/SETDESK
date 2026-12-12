@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 import { WaitlistForm } from "@/components/waitlist-form";
 import { LAUNCHED, LP_OPEN } from "@/lib/launch";
 import { publicPlans } from "@/lib/public-plans";
 import { formatBRL } from "@/lib/format";
-import { LpFx } from "@/components/lp-fx";
+import { Flap, LpFx } from "@/components/lp-fx";
 import { LpDemos } from "@/components/lp-demos";
 import "./lp.css";
 
@@ -18,20 +18,35 @@ const LISTA = "#lista";
 // Antes do lançamento tudo leva à lista de espera; depois, ao cadastro com teste grátis (src/lib/launch.ts).
 const CTA = LP_OPEN ? { href: "/criar-conta", label: "Testar 14 dias grátis", short: "Começar grátis" } : { href: LISTA, label: "Entrar na lista de espera", short: "Lista de espera" };
 
+const PLACES = [
+  { bg: "/lp/bg-mesa.webp", word: "No escritório." },
+  { bg: "/lp/bg-case.webp", word: "No set." },
+  { bg: "/lp/bg-asfalto.webp", word: "Na estrada.", hi: true },
+];
+
 const PAINS = [
-  { t: "Orçamento", hoje: "Copiado do último job e ajustado na mão.", nos: "Montado com os itens do seu catálogo. O cliente aprova pelo link." },
-  { t: "Diária", hoje: "Combinada em áudio no WhatsApp.", nos: "Ordem do dia com horário, local, equipe e equipamento, na agenda de todo mundo." },
-  { t: "Sinal", hoje: "Alguém precisa lembrar de conferir o extrato.", nos: "Pix, boleto ou cartão pelo Asaas. Quando o cliente paga, a parcela é baixada sozinha." },
-  { t: "Lucro", hoje: "Freela e aluguel de equipamento ficam fora da conta.", nos: "Margem de cada projeto, já descontando equipe e aluguel das diárias." },
+  { t: "Orçamento", hoje: "Copiado do último job.", nos: "Sai pronto do seu catálogo." },
+  { t: "Diária", hoje: "Combinada em áudio no WhatsApp.", nos: "Ordem do dia na agenda de todos." },
+  { t: "Sinal", hoje: "Caiu? Ninguém conferiu.", nos: "Pix com baixa automática." },
+  { t: "Lucro", hoje: "Freela e aluguel somem da conta.", nos: "A margem real de cada job." },
 ];
 
 const MODULES = [
-  { short: "Projetos", img: "/lp/projetos.webp", t: "Quadro com todos os jobs, do briefing à entrega.", d: "Cada projeto mostra a etapa, o prazo e o que está atrasado." },
-  { short: "Financeiro", img: "/lp/financeiro.webp", t: "Cobrança por Pix, boleto ou cartão.", d: "Conecte o Asaas. Quando o cliente paga, a parcela é baixada sozinha e a margem do projeto atualiza." },
-  { short: "Orçamento", img: "/lp/orcamento.webp", t: "Orçamento que o cliente aprova pelo link.", d: "Depois de aprovado, o contrato sai com os dados do projeto e do cliente já preenchidos." },
-  { short: "Diárias", img: "/lp/diaria.webp", t: "Ordem do dia num link só.", d: "Horário, local, equipe e equipamento. O freela abre o link, sem precisar criar conta." },
-  { short: "Agenda", img: "/lp/agenda.webp", t: "Captações e entregas no mesmo calendário.", d: "Sincroniza com o Google Calendar." },
-  { short: "Entrega", img: "/lp/revisao.webp", t: "Revisão no vídeo e entrega com a sua marca.", d: "O cliente comenta no ponto exato do corte. O download libera depois do pagamento." },
+  { short: "Projetos", color: "#FF4D17", img: "/lp/projetos.webp", t: "Cada job no seu lugar.", d: "Do briefing à entrega, com o próximo passo e os atrasos à vista." },
+  { short: "Financeiro", color: "#34D399", img: "/lp/financeiro.webp", t: "Cada real na conta certa.", d: "Cobre por Pix ou boleto. Quando cai, baixa sozinho." },
+  { short: "Orçamento", color: "#A78BFA", img: "/lp/orcamento.webp", t: "Orçou, o cliente aprova.", d: "Mande o link. Ele aprova online e o contrato sai junto." },
+  { short: "Diárias", color: "#FBBF24", img: "/lp/diaria.webp", t: "Todo mundo no lugar certo.", d: "Horário, local, equipe e equipamento num link só." },
+  { short: "Agenda", color: "#60A5FA", img: "/lp/agenda.webp", t: "O mês inteiro numa tela.", d: "Captações e entregas, sincronizadas com o Google Calendar." },
+  { short: "Entrega", color: "#F472B6", img: "/lp/revisao.webp", t: "Do corte à aprovação.", d: "O cliente comenta no vídeo. O download libera depois do pagamento." },
+];
+
+const AUDIENCE = [
+  { t: "Casamento e eventos", d: "Nenhuma data perdida." },
+  { t: "Institucional", d: "Orçamento que fecha." },
+  { t: "Clipe e doc", d: "Set organizado." },
+  { t: "Social e reels", d: "Cada entrega no prazo." },
+  { t: "Videomaker solo", d: "Adeus, planilha." },
+  { t: "Produtora até 10", d: "Equipe e freelas juntos." },
 ];
 
 const PLANS = [
@@ -52,7 +67,7 @@ const FAQ = [
 function Browser({ children, url = "setdesk.app" }: { children: React.ReactNode; url?: string }) {
   return (
     <div className="lp-browser">
-      <div className="lp-browser-bar"><span>{url}</span></div>
+      <div className="lp-browser-bar"><i /><i /><i /><span>{url}</span></div>
       <div className="lp-browser-body">{children}</div>
     </div>
   );
@@ -80,68 +95,83 @@ export default async function Landing() {
 
       {/* HERO */}
       <section className="lp-hero">
-        {/* eslint-disable-next-line @next/next/no-img-element -- fundo fotográfico */}
-        <img src="/lp/bg-estudio.webp" alt="" fetchPriority="high" className="lp-hero-bg" />
+        <div className="lp-hero-bg" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element -- fundo fotográfico */}
+          <img src="/lp/bg-estudio.webp" alt="" fetchPriority="high" />
+        </div>
         <div className="lp-hero-in">
-          <p className="lp-kicker">Para videomaker solo e produtora de até 10 pessoas</p>
-          <h1>O sistema de gestão da sua produtora de vídeo.</h1>
-          <p className="lp-lead">Orçamento, contrato, diárias, equipe, agenda, entrega e cobrança no mesmo lugar. Funciona no computador e no celular.</p>
-          <div className="lp-ctas">
+          <span className="lp-pill" data-reveal><span className="sd-tc-dot" /> Feito para videomaker e produtora</span>
+          <h1 data-reveal>Toda a produtora<br />no <Flap words={["controle.", "lucro.", "prazo.", "azul."]} /></h1>
+          <p className="lp-lead" data-reveal>Orçamento, set e financeiro num lugar só. O sistema de gestão de quem vive de vídeo.</p>
+          <div className="lp-ctas" data-reveal>
             <a href={CTA.href} className="sd-btn sd-btn-primary">{CTA.label} <ArrowRight size={18} /></a>
-            <a href="#modulos" className="sd-btn sd-btn-secondary">Ver os módulos</a>
+            <a href="#modulos" className="sd-btn sd-btn-secondary">Ver por dentro</a>
           </div>
         </div>
+        <div className="lp-scroll-cue" aria-hidden><span /></div>
       </section>
 
-      {/* O PRODUTO */}
-      <section className="lp-sec lp-first" aria-label="O painel do SETDESK">
-        <figure className="lp-shot">
-          {/* eslint-disable-next-line @next/next/no-img-element -- print do produto */}
-          <img src="/lp/painel.webp" alt="Painel do SETDESK com recebido do mês, gráfico e próximas entregas" width={1600} height={920} />
-        </figure>
+      {/* CENA: o sistema em todo lugar */}
+      <section className="lp-places" data-scene data-steps={4} aria-label="O SETDESK em todo lugar">
+        <div className="lp-sticky">
+          {PLACES.map((p, i) => (
+            // eslint-disable-next-line @next/next/no-img-element -- fundo fotográfico
+            <img key={p.bg} src={p.bg} alt="" loading="lazy" className="lp-place-bg" data-i={i} />
+          ))}
+          <div className="lp-tablet">
+            {/* eslint-disable-next-line @next/next/no-img-element -- print do produto */}
+            <img src="/lp/painel.webp" alt="Painel do SETDESK com recebido do mês, gráfico e próximas entregas" width={1600} height={920} />
+          </div>
+          {PLACES.map((p, i) => <p key={p.word} className={`lp-place-word ${p.hi ? "is-hi" : ""}`} data-i={i + 1}>{p.word}</p>)}
+          <p className="lp-place-foot">No computador e no celular.</p>
+        </div>
       </section>
 
       {/* DORES */}
       <section className="lp-sec">
-        <p className="lp-kicker">O que muda</p>
-        <h2>Onde a produtora perde tempo e dinheiro hoje.</h2>
-        <div className="lp-compare">
-          {PAINS.map((p) => (
-            <div key={p.t} className="lp-compare-row">
+        <p className="lp-kicker" data-reveal>Perrengues</p>
+        <h2 data-reveal>Você filma bem.<br />A gestão é que pesa.</h2>
+        <div className="lp-grid lp-grid-2">
+          {PAINS.map((p, i) => (
+            <article key={p.t} className="lp-card" data-reveal data-tilt style={{ transitionDelay: `${i * 80}ms` }}>
               <h3>{p.t}</h3>
-              <p className="is-old"><span>Hoje</span>{p.hoje}</p>
-              <p><span>Com o SETDESK</span>{p.nos}</p>
-            </div>
+              <p className="lp-before"><X size={16} aria-hidden /> <span><b>Hoje:</b> {p.hoje}</span></p>
+              <p className="lp-after"><Check size={16} aria-hidden /> <span><b>No SETDESK:</b> {p.nos}</span></p>
+            </article>
           ))}
         </div>
       </section>
 
-      {/* CENA: módulos (a única presa à rolagem) */}
-      <section id="modulos" className="lp-mods" data-scene data-steps={MODULES.length} aria-label="Módulos">
+      {/* CENA: módulos */}
+      <section id="modulos" className="lp-mods" data-scene data-continuous data-steps={MODULES.length} aria-label="Módulos">
         <div className="lp-sticky">
+          <div className="lp-mods-glow" aria-hidden />
           <div className="lp-mods-grid">
             <div className="lp-mods-text">
-              <p className="lp-kicker">Módulos</p>
+              <p className="lp-kicker">Módulos · tudo conectado</p>
               <div className="lp-mods-stack">
                 {MODULES.map((m, i) => (
                   <article key={m.short} className="lp-mod" data-i={i}>
-                    <p className="lp-mod-n">{m.short}</p>
+                    <p className="lp-mod-n" style={{ color: m.color }}>0{i + 1} — {m.short}</p>
                     <h3>{m.t}</h3>
                     <p>{m.d}</p>
                   </article>
                 ))}
               </div>
             </div>
-            <Browser>
-              {MODULES.map((m, i) => (
-                // eslint-disable-next-line @next/next/no-img-element -- print do produto
-                <img key={m.img} src={m.img} alt={`Tela de ${m.short} do SETDESK`} loading="lazy" data-i={i} width={1484} height={812} />
-              ))}
-            </Browser>
+            <div className="lp-mods-screen" data-tilt>
+              <Browser>
+                {MODULES.map((m, i) => (
+                  // eslint-disable-next-line @next/next/no-img-element -- print do produto
+                  <img key={m.img} src={m.img} alt={`Tela de ${m.short} do SETDESK`} loading="lazy" data-i={i} width={1600} height={920} />
+                ))}
+              </Browser>
+            </div>
           </div>
           <div className="lp-mods-tabs" aria-hidden>
-            {MODULES.map((m, i) => <span key={m.short} className="lp-tab" data-i={i}>{m.short}</span>)}
+            {MODULES.map((m, i) => <span key={m.short} className="lp-tab" data-tab={i} style={{ "--c": m.color } as React.CSSProperties}>{m.short}</span>)}
           </div>
+          <div className="lp-rail" aria-hidden><span /></div>
         </div>
       </section>
 
@@ -149,25 +179,29 @@ export default async function Landing() {
 
       {/* PARA QUEM */}
       <section id="para-quem" className="lp-sec lp-who">
-        <div className="lp-who-text">
-          <p className="lp-kicker">Para quem</p>
-          <h2>Do videomaker solo à produtora de dez pessoas.</h2>
-          <p className="lp-lead">Serve para quem filma casamento e evento, institucional, clipe, documentário e conteúdo para redes. Freelancer não conta como usuário: recebe a ordem do dia por link.</p>
-        </div>
-        <div className="lp-who-phone">
-          {/* eslint-disable-next-line @next/next/no-img-element -- print do produto */}
-          <img src="/lp/celular.webp" alt="SETDESK no celular" loading="lazy" width={390} height={844} />
+        <p className="lp-kicker" data-reveal>Para quem</p>
+        <h2 data-reveal>Se você vive de vídeo,<br />o SETDESK é seu.</h2>
+        <div className="lp-who-stage">
+          <div className="lp-who-phone" data-reveal>
+            {/* eslint-disable-next-line @next/next/no-img-element -- print do produto */}
+            <img src="/lp/celular.webp" alt="SETDESK no celular" loading="lazy" width={390} height={844} />
+          </div>
+          {AUDIENCE.map((a, i) => (
+            <article key={a.t} className="lp-who-card" data-reveal data-tilt data-i={i} style={{ transitionDelay: `${i * 70}ms` }}>
+              <h3>{a.t}</h3><p>{a.d}</p>
+            </article>
+          ))}
         </div>
       </section>
 
       {/* PLANOS */}
       <section id="planos" className="lp-sec">
-        <p className="lp-kicker">Planos</p>
-        <h2>Todos os planos têm todos os módulos.</h2>
-        <p className="lp-lead">O que muda de um para o outro é o tamanho da equipe.</p>
-        <div className="lp-grid lp-grid-3">
-          {PLANS.map((p) => (
-            <article key={p.n} className={`lp-card lp-plan ${p.hi ? "is-hi" : ""}`}>
+        <p className="lp-kicker" data-reveal>Planos</p>
+        <h2 data-reveal>Tudo incluso.<br />Só muda quantas pessoas.</h2>
+                <div className="lp-grid lp-grid-3">
+          {PLANS.map((p, i) => (
+            <article key={p.n} className={`lp-card lp-plan ${p.hi ? "is-hi" : ""}`} data-reveal data-tilt style={{ transitionDelay: `${i * 90}ms` }}>
+              {p.hi && <span className="lp-badge">Mais escolhido</span>}
               <h3>{p.n}</h3>
               <p>{p.who}</p>
               <p className="lp-people">{p.people}</p>
@@ -181,15 +215,15 @@ export default async function Landing() {
 
       {/* DÚVIDAS */}
       <section id="duvidas" className="lp-sec lp-narrow">
-        <p className="lp-kicker">Dúvidas</p>
-        <h2>Perguntas frequentes</h2>
+        <p className="lp-kicker" data-reveal>Dúvidas</p>
+        <h2 data-reveal>Perguntas frequentes</h2>
         <div className="lp-faq">
-          {FAQ.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+          {FAQ.map((f) => <details key={f.q} data-reveal><summary>{f.q}</summary><p>{f.a}</p></details>)}
         </div>
       </section>
 
       {/* LISTA DE ESPERA (antes do lançamento) ou CADASTRO (depois) */}
-      <section id="lista" className="sd-split lp-split">
+      <section id="lista" className="sd-split lp-split" data-reveal>
         <div data-theme="ilha" className="sd-split-art">
           <p className="lp-kicker">{LP_OPEN ? "Teste grátis" : "Lista de espera"}</p>
           <div>
