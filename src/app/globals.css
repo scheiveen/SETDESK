@@ -27,8 +27,9 @@
 /* Troca de tema: o que só aparece num dos modos. */
 html[data-theme="papel"] .sd-when-dark, html:not([data-theme="papel"]) .sd-when-light { display: none; }
 /* Bloco sempre escuro (menu lateral) dentro do tema claro: segue o fundo do bloco, não o da página. */
-[data-theme="ilha"] .sd-when-light { display: none; }
-html[data-theme="papel"] [data-theme="ilha"] .sd-when-dark { display: revert; }
+/* Só imagens (logo): o botão de tema continua seguindo a página. display: block é o mesmo do preflight, então nada se mexe. */
+[data-theme="ilha"] img.sd-when-light { display: none; }
+html[data-theme="papel"] [data-theme="ilha"] img.sd-when-dark { display: block; }
 
 /* Painéis (Card, Stat e blocos soltos): borda tingida pela cor da seção, sombra suave. */
 .border-line.bg-surface-raised { background-image: var(--sheen); box-shadow: var(--shadow-card); border-color: color-mix(in srgb, var(--accent) 22%, var(--line)); }
