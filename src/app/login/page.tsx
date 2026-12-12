@@ -1,8 +1,18 @@
 import { googleConfigured } from "@/lib/google";
 import { LAUNCHED } from "@/lib/launch";
 import { LoginScreen } from "./login-screen";
+import { DesktopLogin } from "./desktop-login";
 
-// Entrar e criar conta são a mesma tela: se o e-mail não tem conta, ela é criada (depois do lançamento).
+// Celular: tela nova em etapas. Desktop: o login antigo (arte com título + Google e e-mail com senha).
+export function AuthPage({ mode }: { mode: "entrar" | "criar" }) {
+  return (
+    <>
+      <div className="sd-only-mobile"><LoginScreen google={googleConfigured()} launched={LAUNCHED} /></div>
+      <div className="sd-only-desktop"><DesktopLogin mode={mode} /></div>
+    </>
+  );
+}
+
 export default function LoginPage() {
-  return <LoginScreen google={googleConfigured()} launched={LAUNCHED} />;
+  return <AuthPage mode="entrar" />;
 }

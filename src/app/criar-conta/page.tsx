@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
-import LoginPage from "../login/page";
+import { redirect } from "next/navigation";
+import { LAUNCHED } from "@/lib/launch";
+import { AuthPage } from "../login/page";
 
 export const metadata: Metadata = { title: "Criar conta" };
 
-// Mesmo caminho do login (links antigos e convites ainda apontam para cá).
-export default LoginPage;
+// Cadastro aberto só depois do lançamento; antes disso, volta para o login.
+export default function SignUpPage() {
+  if (!LAUNCHED) redirect("/login");
+  return <AuthPage mode="criar" />;
+}
