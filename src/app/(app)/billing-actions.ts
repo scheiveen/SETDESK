@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { requireOrg } from "@/lib/org";
 import { money, str } from "@/lib/form";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { PLATFORM_ALERT_EMAIL, PLATFORM_HOOK_EVENTS, PLATFORM_HOOK_PATH, ensureWebhookAt, openSubscriptionPayment, ownSubscription, platformAsaas, type AsaasPayment } from "@/lib/asaas";
 import { todaySP } from "@/lib/dates";
 import { founderPrice } from "@/lib/billing";
@@ -61,11 +62,10 @@ export async function choosePlan(_: S, f: FormData): Promise<S> {
     const payUrl = pending[0]?.invoiceUrl ?? "";
     const { error: linkErr } = await supabase.rpc("link_asaas_subscription", { p_customer: customer, p_subscription: subscription, p_pay_url: payUrl });
     if (linkErr) return { error: "A cobrança foi criada, mas não deu para salvar. Tente de novo." };
-    refresh();
-    return { ok: "Plano escolhido. Pague abaixo por Pix ou cartão." };
   } catch (e) {
     return undo({ error: (e as Error).message });
   }
+  redirect("/pagar"); // fora do try: redirect funciona lançando exceção
 }
 
 // Registra o webhook das assinaturas na conta Asaas da plataforma (uma vez, ou de novo se mudar o endereço).

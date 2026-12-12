@@ -160,3 +160,30 @@ body {
 
 /* Assinatura: o preço do cartão segue o ciclo escolhido (mensal x anual), sem JS. */
 form:has(input[name="cycle"][value="anual"]:checked) .sd-cyc-m, form:not(:has(input[name="cycle"][value="anual"]:checked)) .sd-cyc-a { display: none; }
+
+/* Checkout: confirmação do pagamento entra com uma mola leve. */
+.sd-confirm { animation: sd-modal-in 320ms cubic-bezier(.34, 1.4, .64, 1); }
+@media (prefers-reduced-motion: reduce) { .sd-confirm { animation: none; } }
+
+/* Página de pagamento (/pagar), no molde dos checkouts de tela cheia: resumo escuro à esquerda, pagamento claro à direita. */
+.sd-pay { display: grid; min-height: 100dvh; grid-template-columns: 1fr; }
+.sd-pay-sum, .sd-pay-form { display: flex; padding: 28px 20px; background: var(--surface); color: var(--ink); }
+.sd-pay-form { padding-bottom: 56px; }
+.sd-pay-in { display: flex; flex-direction: column; gap: 32px; width: 100%; max-width: 440px; margin: 0 auto; }
+@media (min-width: 960px) {
+  .sd-pay { grid-template-columns: 1fr 1fr; }
+  .sd-pay-sum, .sd-pay-form { padding: 72px 64px; }
+  .sd-pay-sum { justify-content: flex-end; }
+  .sd-pay-sum .sd-pay-in { margin: 0; position: sticky; top: 72px; min-height: calc(100dvh - 144px); }
+  .sd-pay-form .sd-pay-in { margin: 0; }
+  .sd-pay-form { box-shadow: -1px 0 0 var(--line), -24px 0 48px -24px rgba(0,0,0,0.35); position: relative; }
+}
+.sd-pay-methods { border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+.sd-pay-methods > div + div { border-top: 1px solid var(--line); }
+.sd-pay-methods > [data-on] { background: var(--surface-raised); }
+.sd-pay-group { display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-raised); overflow: hidden; }
+.sd-pay-group:focus-within { border-color: var(--sinal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sinal) 18%, transparent); }
+.sd-pay-group input { width: 100%; height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--ink); outline: none; font-size: 15px; }
+.sd-pay-group input::placeholder { color: var(--ink-muted); }
+.sd-pay-group > * + * { border-top: 1px solid var(--line); }
+.sd-pay-group .grid > * + * { border-left: 1px solid var(--line); }

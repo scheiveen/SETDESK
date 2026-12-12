@@ -26,3 +26,6 @@ export function isBlocked(s: { status: keyof typeof SUB_STATUS; trial_ends_at: s
   if (s.status === "atrasada") return Date.parse(s.current_period_end ?? s.trial_ends_at) + GRACE_DAYS * 86_400_000 < now;
   return !!s.current_period_end && Date.parse(s.current_period_end) + GRACE_DAYS * 86_400_000 < now;
 }
+
+// O que todo plano inclui (cartões de plano e resumo do checkout).
+export const INCLUDED = ["Projetos e clientes ilimitados", "Orçamento, contrato e entrega", "Cobrança com baixa automática", "Agenda, equipe e equipamento", "Freelas não contam como usuário"];
