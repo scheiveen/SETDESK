@@ -87,7 +87,7 @@ export function PriceAssistant({ costs, days, total, kindLabel, history }: Props
             <div className="grid gap-2 pt-2 sm:grid-cols-3">
               {tiers.map(([label, v, hint]) => (
                 <div key={label} className={`rounded-[var(--radius-sm)] border px-3 py-3 ${label === "Recomendado" ? "border-[color-mix(in_srgb,var(--sinal)_50%,var(--line))] bg-sinal-soft" : "border-line"}`}>
-                  <p className="label uppercase text-ink-muted">{label}</p>
+                  <p className="label text-ink-muted">{label}</p>
                   <p className="mt-1 font-mono text-lg font-semibold">{formatBRL(v)}</p>
                   <p className="small text-ink-muted">{hint}</p>
                 </div>

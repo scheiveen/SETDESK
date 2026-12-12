@@ -10,7 +10,14 @@ export function Modal({ trigger, title, triggerClass = "sd-btn sd-btn-primary", 
   const ref = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <button type="button" onClick={() => ref.current?.showModal()} className={triggerClass}>{trigger}</button>
+      <button type="button" onClick={(e) => {
+        const d = ref.current; if (!d) return;
+        const t = e.currentTarget.getBoundingClientRect();
+        d.showModal();
+        // origem da animação: o centro do botão, em coordenadas do popup
+        const r = d.getBoundingClientRect();
+        d.style.transformOrigin = `${t.left + t.width / 2 - r.left}px ${t.top + t.height / 2 - r.top}px`;
+      }} className={triggerClass}>{trigger}</button>
       <dialog
         ref={ref}
         aria-label={title}

@@ -50,3 +50,6 @@ export function formatPhone(value: string) {
   const split = rest.length === 9 ? 5 : 4;
   return `${ddd}${rest.slice(0, split)}-${rest.slice(split)}`;
 }
+
+// "1 projeto", "3 projetos".
+export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

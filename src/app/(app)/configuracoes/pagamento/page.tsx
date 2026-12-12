@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import { Trash2 } from "lucide-react";
 import { requireOrg } from "@/lib/org";
 import { Card, Field, PageHeader, Row } from "@/components/page";
@@ -23,7 +24,7 @@ export default async function PaymentSettings() {
           </Field>
           <PlanBuilder />
           <p className="small text-ink-muted">Quando o cliente aprova o orçamento, cada parcela vira uma cobrança no Financeiro com o vencimento escolhido. &quot;Na entrega&quot; usa a data de entrega do projeto.</p>
-          <button className="sd-btn sd-btn-primary self-start">Criar forma de pagamento</button>
+          <SubmitButton className="sd-btn sd-btn-primary self-start">Criar forma de pagamento</SubmitButton>
         </StateForm>
       </Card>
       <Card title="Suas formas">
@@ -44,7 +45,7 @@ export default async function PaymentSettings() {
               <p className="body-strong">{v}</p>
               <p className="small text-ink-muted">{planSummary(BUILTIN_PARTS[k as keyof typeof PLAN_LABEL])}</p>
             </div>
-            <span className="label uppercase text-ink-muted">Padrão</span>
+            <span className="label text-ink-muted">Padrão</span>
           </Row>
         ))}
       </Card>
@@ -55,7 +56,7 @@ export default async function PaymentSettings() {
             Enviar lembrete por e-mail ao cliente 2 dias antes, no dia e 3 dias depois do vencimento
           </label>
           <p className="small text-ink-muted">Vale para cada parcela em aberto (sinal, saldo, parcelas) de clientes com e-mail. O e-mail leva o link de pagamento do Asaas ou, sem ele, a sua chave Pix. Parcela paga não recebe. Para lembrar pelo WhatsApp, use o botão em cada parcela no Financeiro.</p>
-          <button className="sd-btn sd-btn-secondary self-start">Salvar</button>
+          <SubmitButton className="sd-btn sd-btn-secondary self-start">Salvar</SubmitButton>
         </StateForm>
       </Card>
     </div>

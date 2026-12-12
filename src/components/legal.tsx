@@ -36,14 +36,14 @@ export function Legal({ kicker, title, intro, sections }: { kicker: string; titl
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-10">
         <BackToLogin label="Voltar ao login" />
         <section className="sd-hero !block -mt-4">
-          <p className="label uppercase text-sinal-ink">{kicker}</p>
+          <p className="label text-sinal-ink">{kicker}</p>
           <h1 className="mt-3 text-[clamp(2rem,6vw,3.25rem)] font-extrabold leading-[1.05] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>{title}</h1>
           <div className="body-lg mt-4 flex flex-col gap-3 text-ink-muted">{intro}</div>
-          <p className="label mt-6 uppercase text-ink-muted">Atualizado em {UPDATED}</p>
+          <p className="label mt-6 text-ink-muted">Atualizado em {UPDATED}</p>
         </section>
 
         <nav aria-label="Nesta página" className="sd-legal-toc print:hidden">
-          <p className="label uppercase text-ink-muted">Nesta página</p>
+          <p className="label text-ink-muted">Nesta página</p>
           <ol>
             {sections.map((s, n) => (
               <li key={s.id}><a href={`#${s.id}`}><span>{String(n + 1).padStart(2, "0")}</span>{s.title}</a></li>

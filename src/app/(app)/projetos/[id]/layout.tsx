@@ -20,7 +20,7 @@ async function Head({ params }: { params: LayoutProps<"/projetos/[id]">["params"
       <PageHeader crumbs={[{ href: "/projetos", label: "Projetos" }]} title={project.title} />
       <div className="-mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-ink-muted">
         <StatusTag tag={tag} />
-        <span className="label uppercase">{KIND_LABEL[project.kind]}</span>
+        <span className="label">{KIND_LABEL[project.kind]}</span>
         {project.clients?.name && <span>{project.clients.name}</span>}
         {project.due_date && (
           <span className="flex items-center gap-1.5">

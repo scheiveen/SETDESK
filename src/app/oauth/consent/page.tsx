@@ -28,7 +28,7 @@ async function ConsentView({ searchParams }: { searchParams: PageProps<"/oauth/c
             <img src="/brand/setdesk-icone-app.svg" alt="SETDESK" width={56} height={56} className="size-14" />
           </div>
         )}
-        <p className="label uppercase text-ink-muted">Conexão</p>
+        <p className="label text-ink-muted">Conexão</p>
         <h1 className="title-1 mt-1">{ok ? `Conectar o ${name} ao SETDESK` : "Pedido de conexão inválido"}</h1>
         {ok ? (
           <>

@@ -1,19 +1,20 @@
 import Link from "next/link";
-import { BadgeCheck, BriefcaseBusiness, Building2, ChevronRight, CreditCard, PanelsTopLeft, Plug, UserPlus, UserRound, Users, type LucideIcon } from "lucide-react";
+import { BadgeCheck, BriefcaseBusiness, Building2, ChevronRight, CreditCard, PanelsTopLeft, Plug, UserPlus, UserRound, Users, type LucideIcon, PanelTop } from "lucide-react";
 import { requireOrg } from "@/lib/org";
 import { PageHeader } from "@/components/page";
 
 // Cada opção abre a sua própria tela; nada fica aberto por padrão.
 const OPTIONS: { href: string; label: string; hint: string; Icon: LucideIcon; color: string }[] = [
   { href: "/configuracoes/perfil", label: "Perfil", hint: "Sua foto e sua conta", Icon: UserRound, color: "#FF4D17" },
-  { href: "/configuracoes/produtora", label: "Produtora", hint: "Nome, contatos e endereço do portfólio", Icon: Building2, color: "#FBBF24" },
-  { href: "/configuracoes/pessoas", label: "Pessoas", hint: "Quem usa o SETDESK da produtora e convites", Icon: UserPlus, color: "#34D399" },
+  { href: "/configuracoes/produtora", label: "Produtora", hint: "Nome, contatos e endereço do portfólio", Icon: Building2, color: "#D9A441" },
+  { href: "/configuracoes/paginas", label: "Páginas do cliente", hint: "Cores, textos e ordem do orçamento, portfólio e outros links", Icon: PanelTop, color: "#FF4D17" },
+  { href: "/configuracoes/pessoas", label: "Pessoas", hint: "Quem usa o SETDESK da produtora e convites", Icon: UserPlus, color: "#6DBF8B" },
   { href: "/configuracoes/assinatura", label: "Assinatura", hint: "Seu plano do SETDESK e o teste grátis", Icon: BadgeCheck, color: "#FF4D17" },
-  { href: "/configuracoes/menu", label: "Menu", hint: "Ordem do menu no computador e atalhos do celular", Icon: PanelsTopLeft, color: "#22D3EE" },
+  { href: "/configuracoes/menu", label: "Menu", hint: "Ordem do menu no computador e atalhos do celular", Icon: PanelsTopLeft, color: "#C9B79A" },
   { href: "/configuracoes/pagamento", label: "Formas de pagamento", hint: "Sinal, parcelas e prazos dos orçamentos", Icon: CreditCard, color: "#F4F0E8" },
-  { href: "/equipe", label: "Equipe", hint: "Freelancers e núcleo fixo, com diária", Icon: Users, color: "#60A5FA" },
-  { href: "/equipamentos", label: "Equipamentos", hint: "Próprios e alugados, com custo por diária", Icon: BriefcaseBusiness, color: "#A78BFA" },
-  { href: "/configuracoes/integracoes", label: "Integrações", hint: "Conecte outras plataformas", Icon: Plug, color: "#34D399" },
+  { href: "/equipe", label: "Equipe", hint: "Freelancers e núcleo fixo, com diária", Icon: Users, color: "#7FA3D1" },
+  { href: "/equipamentos", label: "Equipamentos", hint: "Próprios e alugados, com custo por diária", Icon: BriefcaseBusiness, color: "#6FB3A8" },
+  { href: "/configuracoes/integracoes", label: "Integrações", hint: "Conecte outras plataformas", Icon: Plug, color: "#6DBF8B" },
 ];
 
 export default async function SettingsPage() {

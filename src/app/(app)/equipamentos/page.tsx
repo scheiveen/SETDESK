@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import { Plus } from "lucide-react";
 import { requireOrg } from "@/lib/org";
 import { Card, Empty, Field, PageHeader } from "@/components/page";
@@ -35,7 +36,7 @@ export default async function EquipmentPage() {
       <Card title="Adicionar equipamento">
         <form action={saveEquipment.bind(null, null)} className="flex flex-col gap-4 p-5">
           <EquipmentFields />
-          <button className="sd-btn sd-btn-secondary self-start"><Plus size={18} strokeWidth={1.75} /> Adicionar</button>
+          <SubmitButton className="sd-btn sd-btn-secondary self-start"><Plus size={18} strokeWidth={1.75} /> Adicionar</SubmitButton>
         </form>
       </Card>
       <Card title={`Inventário (${items?.length ?? 0})`}>
@@ -54,14 +55,14 @@ export default async function EquipmentPage() {
               editForm={
                 <form action={saveEquipment.bind(null, e.id)} className="flex flex-col gap-4">
                   <EquipmentFields e={e} />
-                  <button className="sd-btn sd-btn-secondary self-start">Salvar</button>
+                  <SubmitButton className="sd-btn sd-btn-secondary self-start">Salvar</SubmitButton>
                 </form>
               }
               onDelete={deleteEquipment.bind(null, e.id)}
             />
           ))
         ) : (
-          <Empty title="Nenhum equipamento cadastrado" />
+          <Empty title="Nenhum equipamento cadastrado">Cadastre o primeiro no formulário acima.</Empty>
         )}
       </Card>
     </div>

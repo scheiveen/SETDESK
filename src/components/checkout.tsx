@@ -1,5 +1,6 @@
 "use client";
 
+import { SubmitButton } from "@/components/submit-button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CreditCard, ExternalLink, Loader2, QrCode } from "lucide-react";
@@ -41,7 +42,7 @@ export function Checkout({ amount, due, invoiceUrl, pix, defaults }: Props) {
     <section className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-raised">
       <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line p-5">
         <div>
-          <p className="label uppercase text-ink-muted">Pagar assinatura</p>
+          <p className="label text-ink-muted">Pagar assinatura</p>
           <p className="mt-1 font-mono text-3xl font-semibold">{amount}</p>
         </div>
         <p className="small text-ink-muted">Vencimento {due}</p>
@@ -89,7 +90,7 @@ export function Checkout({ amount, due, invoiceUrl, pix, defaults }: Props) {
             <label className="sd-field sm:col-span-2"><span className="sd-field-label">Telefone</span>
               <PhoneInput name="phone" /></label>
             <div className="flex flex-col gap-2 sm:col-span-2">
-              <button className="sd-btn sd-btn-primary self-start"><CreditCard size={16} /> Pagar {amount}</button>
+              <SubmitButton className="sd-btn sd-btn-primary self-start"><CreditCard size={16} /> Pagar {amount}</SubmitButton>
               <p className="small text-ink-muted">O cartão fica salvo no Asaas para as próximas mensalidades. O SETDESK não guarda os dados do cartão.</p>
             </div>
           </StateForm>

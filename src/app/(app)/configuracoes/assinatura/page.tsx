@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import { Suspense } from "react";
 import { Check } from "lucide-react";
 import { Checkout } from "@/components/checkout";
@@ -70,7 +71,7 @@ export default async function SubscriptionSettings() {
                     <span className="text-xl font-bold">{p.name}</span>
                     <input type="radio" name="plan" value={p.id} defaultChecked={p.id === sub?.plan_id} disabled={!isAdmin || (people ?? 0) > p.seats} className="size-4 accent-[var(--sinal)]" />
                   </span>
-                  <span className="label uppercase text-ink-muted">{p.seats === 1 ? "1 pessoa" : `Até ${p.seats} pessoas`}</span>
+                  <span className="label text-ink-muted">{p.seats === 1 ? "1 pessoa" : `Até ${p.seats} pessoas`}</span>
                   <span className="font-mono text-2xl font-semibold">{month ? <>{founder && <s className="mr-2 text-base text-ink-muted">{formatBRL(p.price_month_cents!)}</s>}{formatBRL(month)}<span className="text-sm text-ink-muted">/mês</span></> : <span className="text-base text-ink-muted">Preço a definir</span>}</span>
                   {year ? <span className="small text-ink-muted">ou {formatBRL(year)}/ano{save ? ` · economize ${formatBRL(save)}` : ""}</span> : null}
                   {(people ?? 0) > p.seats && <span className="small text-erro-ink">Sua produtora tem {people} pessoas</span>}
@@ -88,7 +89,7 @@ export default async function SubscriptionSettings() {
             </label>
           )}
           {isAdmin ? (
-            <button className="sd-btn sd-btn-primary self-start">{billing ? (sub?.asaas_subscription_id ? "Mudar plano" : "Assinar este plano") : "Escolher este plano"}</button>
+            <SubmitButton className="sd-btn sd-btn-primary self-start">{billing ? (sub?.asaas_subscription_id ? "Mudar plano" : "Assinar este plano") : "Escolher este plano"}</SubmitButton>
           ) : (
             <p className="small text-ink-muted">Só o dono ou um admin da produtora muda o plano.</p>
           )}

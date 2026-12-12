@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { ExternalLink, FileDown, Lock, Plus, Trash2 } from "lucide-react";
 import { getProjectHead } from "@/lib/project";
@@ -16,7 +17,7 @@ function DeliveryFields({ d = {} }: { d?: D }) {
     <>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Título"><input name="title" required defaultValue={d.title ?? "Arquivos finais"} className="sd-field-input" /></Field>
-        <Field label="Link vale até" hint="Avisamos o cliente na página e, se ele tiver e-mail, 3 dias antes de vencer."><input name="expires_at" type="date" defaultValue={d.expires_at ?? ""} className="sd-field-input [color-scheme:dark]" /></Field>
+        <Field label="Link vale até" hint="Avisamos o cliente na página e, se ele tiver e-mail, 3 dias antes de vencer."><input name="expires_at" type="date" defaultValue={d.expires_at ?? ""} className="sd-field-input" /></Field>
       </div>
       <Field label="Mensagem"><input name="message" defaultValue={d.message ?? ""} placeholder="Obrigado pela parceria!" className="sd-field-input" /></Field>
       <label className="flex items-center gap-2 text-sm">
@@ -65,14 +66,14 @@ export default async function DeliveryTab({ params }: PageProps<"/projetos/[id]/
             <form action={addDeliveryFile.bind(null, d.id)} className="flex flex-wrap items-end gap-3 p-5">
               <Field label="Arquivo" className="flex-1"><input name="label" required placeholder="Clipe final 16:9 · ProRes 422" className="sd-field-input" /></Field>
               <Field label="Link (Drive, Dropbox, WeTransfer, Vimeo)" className="flex-[2]"><input name="url" type="url" required placeholder="https://" className="sd-field-input" /></Field>
-              <button className="sd-btn sd-btn-secondary"><Plus size={16} /> Adicionar</button>
+              <SubmitButton className="sd-btn sd-btn-secondary"><Plus size={16} /> Adicionar</SubmitButton>
             </form>
             <details className="border-t border-line">
               <summary className="small cursor-pointer px-5 py-3 text-ink-muted">Configurações da entrega</summary>
               <form action={updateDelivery.bind(null, d.id)} className="flex flex-col gap-4 px-5 pb-5">
                 <DeliveryFields d={d} />
                 <div className="flex gap-2">
-                  <button className="sd-btn sd-btn-secondary">Salvar</button>
+                  <SubmitButton className="sd-btn sd-btn-secondary">Salvar</SubmitButton>
                   <button formAction={deleteDelivery.bind(null, d.id)} formNoValidate className="sd-btn sd-btn-ghost text-erro-ink"><Trash2 size={16} /> Excluir entrega</button>
                 </div>
               </form>
@@ -85,7 +86,7 @@ export default async function DeliveryTab({ params }: PageProps<"/projetos/[id]/
         {!deliveries?.length && <Empty title="Nenhuma entrega ainda">Uma página com a sua marca, todos os formatos finais e prazo de validade.</Empty>}
         <form action={createDelivery.bind(null, id)} className="flex flex-col gap-4 p-5">
           <DeliveryFields />
-          <button className="sd-btn sd-btn-primary self-start"><Plus size={16} /> Criar entrega</button>
+          <SubmitButton className="sd-btn sd-btn-primary self-start"><Plus size={16} /> Criar entrega</SubmitButton>
         </form>
       </Card>
     </div>

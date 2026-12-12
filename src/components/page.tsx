@@ -54,9 +54,9 @@ export function Card({ title, aside, children, className = "" }: {
 
 export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
+    <div className="flex flex-col items-start gap-2 px-5 py-8">
       <p className="body-strong">{title}</p>
-      {children && <div className="small text-ink-muted">{children}</div>}
+      {children && <div className="small text-ink-muted [&_a]:text-[var(--accent-ink)] [&_a]:underline [&_a]:underline-offset-2">{children}</div>}
     </div>
   );
 }
@@ -77,10 +77,9 @@ export function Row({ children, className = "" }: { children: React.ReactNode; c
 
 export function Stat({ label, value, tone }: { label: string; value: string; tone?: "ok" | "warn" | "bad" }) {
   const color = tone === "ok" ? "text-croma-ink" : tone === "warn" ? "text-alerta-ink" : tone === "bad" ? "text-erro-ink" : "";
-  const bar = tone === "ok" ? "var(--croma)" : tone === "warn" ? "var(--alerta-ink)" : tone === "bad" ? "var(--erro)" : "var(--accent)";
   return (
-    <div className="sd-stat flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-line bg-surface-raised px-5 py-5 text-center" style={{ "--bar": bar } as React.CSSProperties}>
-      <span className="label uppercase text-ink-muted">{label}</span>
+    <div className="flex flex-col gap-1 rounded-[var(--radius-md)] border border-line bg-surface-raised px-5 py-4">
+      <span className="label text-ink-muted">{label}</span>
       <span className={`sd-stat-value ${color}`}>{value}</span>
     </div>
   );

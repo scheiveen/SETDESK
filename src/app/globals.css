@@ -31,19 +31,20 @@ html[data-theme="papel"] .sd-when-dark, html:not([data-theme="papel"]) .sd-when-
 [data-theme="ilha"] img.sd-when-light { display: none; }
 html[data-theme="papel"] [data-theme="ilha"] img.sd-when-dark { display: block; }
 
-/* Painéis (Card, Stat e blocos soltos): borda tingida pela cor da seção, sombra suave. */
-.border-line.bg-surface-raised { background-image: var(--sheen); box-shadow: var(--shadow-card); border-color: color-mix(in srgb, var(--accent) 22%, var(--line)); }
-/* Textos secundários em mono, como legenda técnica. */
-.small.text-ink-muted { font-family: var(--font-mono); font-size: 12px; }
+/* Painéis (Card, Stat e blocos soltos). */
+.border-line.bg-surface-raised { box-shadow: var(--shadow-card); }
+/* Controles nativos (data, hora, select, barra de rolagem) seguem o tema. */
+html { color-scheme: dark; }
+html[data-theme="papel"] { color-scheme: light; }
 
 body {
-  background: radial-gradient(1000px 520px at 50% -12%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 70%) fixed, var(--surface);
+  background: var(--surface);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Páginas públicas com a marca da produtora (BrandFrame): brilho da cor dela no topo e controles nativos no tema dela. */
-.sd-public { background: radial-gradient(1000px 460px at 50% -8%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 70%), var(--surface); color: var(--ink); }
+/* Páginas públicas com a marca da produtora (BrandFrame): controles nativos no tema dela. */
+.sd-public { background: var(--surface); color: var(--ink); }
 .sd-public[data-theme="ilha"] { color-scheme: dark; }
 .sd-public[data-theme="papel"] { color-scheme: light; }
 
@@ -68,30 +69,27 @@ body {
   form.flex-wrap > .sd-field:not(.flex-none) { flex: 1 1 100%; }
   /* etapas do projeto: nomes menores, quebrando no hífen */
   .sd-pipe { grid-auto-columns: minmax(0, 1fr); }
-  .sd-pipe-name { font-size: 9px; letter-spacing: 0.03em; }
+  .sd-pipe-name { font-size: 10px; }
   /* barra flutuante ocupa a largura da tela, itens iguais */
   .sd-dock { width: calc(100vw - 16px); max-width: 420px; justify-content: space-between; }
   .sd-dock .sd-nav { flex: 1 1 0; width: auto; min-width: 0; }
-  .sd-nav-label { font-size: 8.5px; letter-spacing: 0.04em; }
+  .sd-nav-label { font-size: 9.5px; }
 }
 
 /* popup (Modal) */
 .sd-modal { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); margin: auto; padding: 0; overflow: auto; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
 .sd-modal::backdrop { background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); }
-.sd-modal[open] { animation: sd-modal-in 180ms ease-out; }
-@keyframes sd-modal-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+/* nasce do botão que abriu (transform-origin vem do componente Modal) */
+.sd-modal[open] { animation: sd-modal-in 220ms cubic-bezier(.34, 1.4, .64, 1); }
+@keyframes sd-modal-in { from { opacity: 0; transform: scale(0.9); } }
+@media (prefers-reduced-motion: reduce) { .sd-modal[open] { animation: none; } }
 
-/* assistente de preço (cara de IA) */
-.sd-ai { position: relative; border-radius: var(--radius-lg); background: radial-gradient(420px 200px at 0% 0%, color-mix(in srgb, var(--sinal) 12%, transparent), transparent 70%), var(--surface-raised); border: 1px solid transparent; background-clip: padding-box; box-shadow: var(--shadow-card); }
-.sd-ai::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: conic-gradient(from var(--ai-a, 0deg), var(--sinal), #8B5CF6, #22D3EE, var(--sinal)); animation: sd-ai-spin 6s linear infinite; }
-@property --ai-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@keyframes sd-ai-spin { to { --ai-a: 360deg; } }
-.sd-ai { isolation: isolate; }
-.sd-ai-orb { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px; color: #fff; background: linear-gradient(135deg, var(--sinal), #8B5CF6); box-shadow: 0 0 18px color-mix(in srgb, var(--sinal) 45%, transparent); }
-.sd-ai-msg { padding: 10px 14px; border-radius: 4px 16px 16px 16px; background: var(--surface-sunken, rgba(255,255,255,0.04)); font-size: 14px; line-height: 21px; }
+/* assistente de preço */
+.sd-ai { border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface-raised); box-shadow: var(--shadow-card); }
+.sd-ai-orb { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-sm); color: var(--sinal-ink); background: var(--sinal-soft); }
+.sd-ai-msg { padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface-sunken, rgba(255,255,255,0.04)); font-size: 14px; line-height: 21px; }
 .sd-ai-caret { display: inline-block; width: 7px; height: 15px; margin-left: 2px; vertical-align: -2px; background: var(--sinal); animation: sd-ai-blink 0.8s steps(1) infinite; }
 @keyframes sd-ai-blink { 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .sd-ai::before { animation: none; } }
 
 /* login e lista de espera: painel da marca à esquerda, formulário claro à direita */
 /* Login: arte da marca em cima (metade da tela) e ações embaixo, na zona do polegar. Desktop: arte à esquerda. */
@@ -103,7 +101,7 @@ body {
 .sd-login-btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 20px; border-radius: 14px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font-size: 17px; font-weight: 600; cursor: pointer; }
 .sd-login-btn-main { border-color: transparent; background: var(--ink); color: var(--surface); }
 .sd-login-btn:disabled { opacity: 0.55; cursor: default; }
-.sd-login-badge { position: absolute; top: -9px; right: 12px; padding: 2px 8px; border-radius: 999px; background: var(--sinal); color: var(--on-sinal); font: 600 11px/16px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.sd-login-badge { position: absolute; top: -9px; right: 12px; padding: 2px 8px; border-radius: 999px; background: var(--sinal); color: var(--on-sinal); font: 600 11px/16px var(--font-sans); }
 .sd-login-input { width: 100%; height: 56px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); font-size: 17px; outline: none; }
 .sd-login-input::placeholder { color: var(--ink-muted); }
 .sd-login-btn:focus-visible, .sd-login-input:focus-visible, .sd-login-link:focus-visible, .sd-login-back:focus-visible, .sd-login-legal a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
@@ -122,8 +120,6 @@ body {
 .sd-split { display: grid; min-height: 100dvh; grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
 @media (min-width: 960px) { .sd-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr; } }
 .sd-split-art { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; padding: 40px; color: #F4F0E8; background:
-  radial-gradient(70% 55% at 25% 100%, color-mix(in srgb, var(--sinal) 55%, transparent), transparent 70%),
-  radial-gradient(40% 60% at 85% 20%, color-mix(in srgb, var(--sinal) 18%, transparent), transparent 70%),
   repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 11.1%),
   linear-gradient(90deg, rgba(0,0,0,0.25), transparent 30%, rgba(0,0,0,0.2) 60%, transparent),
   #0E0B09; }
@@ -143,7 +139,7 @@ body {
 .sd-split-input { width: 100%; height: 56px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink); font-size: 16px; outline: none; transition: border-color 160ms ease, box-shadow 160ms ease; }
 .sd-split-input:focus { border-color: var(--sinal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sinal) 18%, transparent); }
 .sd-split-input::placeholder { color: var(--ink-muted); }
-.lp-split { width: min(1280px, calc(100% - 40px)); min-height: 0; margin: 120px auto 0; overflow: hidden; border-radius: 28px; border: 1px solid rgba(255,255,255,0.08); }
+.lp-split { width: min(1280px, calc(100% - 40px)); min-height: 0; margin: 120px auto 0; overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--line); }
 .lp-split .sd-split-art { min-height: 420px; text-align: left; }
 .lp-split .sd-split-form { padding: 32px 0; }
 .lp-split .lp-wait { width: 100%; gap: 12px; }

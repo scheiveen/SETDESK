@@ -12,14 +12,14 @@ export const NAV_ICONS: Record<NavKey, LucideIcon> = {
 
 export const NAV_HINTS: Record<NavKey, [string, string]> = {
   painel: ["Visão geral da produtora", "#FF4D17"],
-  agenda: ["Diárias, entregas e Google Calendar", "#FBBF24"],
-  clientes: ["Cadastro, projetos e parcelas de cada um", "#60A5FA"],
-  financeiro: ["Recebíveis, despesas e margem", "#34D399"],
+  agenda: ["Diárias, entregas e Google Calendar", "#D9A441"],
+  clientes: ["Cadastro, projetos e parcelas de cada um", "#7FA3D1"],
+  financeiro: ["Recebíveis, despesas e margem", "#6DBF8B"],
   projetos: ["Quadro do briefing à entrega", "#FF4D17"],
-  orcamentos: ["Propostas enviadas e catálogo de serviços", "#A78BFA"],
-  revisoes: ["Comentários dos clientes nos vídeos", "#F472B6"],
-  portfolio: ["Página pública e posts nas redes", "#22D3EE"],
-  equipe: ["Freelancers e núcleo fixo, com diária", "#60A5FA"],
-  equipamentos: ["Inventário e diária sugerida", "#A78BFA"],
+  orcamentos: ["Propostas enviadas e catálogo de serviços", "#6FB3A8"],
+  revisoes: ["Comentários dos clientes nos vídeos", "#D08C8C"],
+  portfolio: ["Página pública e posts nas redes", "#C9B79A"],
+  equipe: ["Freelancers e núcleo fixo, com diária", "#7FA3D1"],
+  equipamentos: ["Inventário e diária sugerida", "#6FB3A8"],
   configuracoes: ["Perfil, produtora, menu e integrações", "#F4F0E8"],
 };

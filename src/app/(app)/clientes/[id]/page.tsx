@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Mail, MessageCircle, Pencil, Plus } from "lucide-react";
@@ -50,7 +51,7 @@ export default async function ClientPage({ params }: PageProps<"/clientes/[id]">
             <Modal title="Editar cliente" triggerClass="sd-btn sd-btn-secondary sd-btn-sm" trigger={<><Pencil size={14} /> Editar</>}>
               <form action={saveClient.bind(null, c.id)} className="flex flex-col gap-4 p-5">
                 <ClientFields c={c} />
-                <button className="sd-btn sd-btn-primary self-start">Salvar</button>
+                <SubmitButton className="sd-btn sd-btn-primary self-start">Salvar</SubmitButton>
               </form>
             </Modal>
           </div>
@@ -80,7 +81,7 @@ export default async function ClientPage({ params }: PageProps<"/clientes/[id]">
                   <ChevronRight size={16} className="shrink-0 text-ink-muted" />
                 </Link>
               );
-            }) : <Empty title="Nenhum projeto com este cliente" />}
+            }) : <Empty title="Nenhum projeto com este cliente"><Link href={`/projetos/novo?cliente=${encodeURIComponent(c.name)}`}>Criar projeto</Link></Empty>}
           </Card>
 
           <Card title={`Parcelas (${all.length})`}>
@@ -92,13 +93,13 @@ export default async function ClientPage({ params }: PageProps<"/clientes/[id]">
           {info.filter(([, v]) => v).map(([k, v]) => (
             <Row key={k}>
               <div className="min-w-0 flex-1">
-                <p className="label uppercase text-ink-muted">{k}</p>
+                <p className="label text-ink-muted">{k}</p>
                 <p className="mt-1 whitespace-pre-line break-words">{v}</p>
               </div>
             </Row>
           ))}
           <div className="p-5">
-            <form action={deleteClient.bind(null, c.id)}><button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Excluir cliente</button></form>
+            <form action={deleteClient.bind(null, c.id)}><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Excluir cliente</SubmitButton></form>
           </div>
         </Card>
       </div>

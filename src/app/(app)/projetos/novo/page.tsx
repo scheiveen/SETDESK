@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { COLUMNS, KIND_LABEL } from "@/lib/stages";
@@ -44,7 +45,7 @@ export default async function NewProjectPage({ searchParams }: PageProps<"/proje
         </label>
         <label className="sd-field">
           <span className="sd-field-label">Entrega</span>
-          <input name="due_date" type="date" className="sd-field-input [color-scheme:dark]" />
+          <input name="due_date" type="date" className="sd-field-input" />
         </label>
         <label className="sd-field">
           <span className="sd-field-label">Rodadas de revisão incluídas</span>
@@ -55,7 +56,7 @@ export default async function NewProjectPage({ searchParams }: PageProps<"/proje
           <input name="extra_price" inputMode="decimal" placeholder="0,00" className="sd-field-input" />
         </label>
         <div className="flex gap-3 sm:col-span-2">
-          <button className="sd-btn sd-btn-primary">Criar projeto</button>
+          <SubmitButton className="sd-btn sd-btn-primary">Criar projeto</SubmitButton>
           <Link href="/projetos" className="sd-btn sd-btn-secondary">Cancelar</Link>
         </div>
       </form>

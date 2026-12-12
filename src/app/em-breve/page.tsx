@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { signOut } from "../login/actions";
@@ -14,7 +15,7 @@ export default function SoonPage() {
       <p className="body max-w-md text-ink-muted">Ainda estamos em acesso fechado. Entre na lista de espera e avisamos você assim que abrir.</p>
       <div className="flex flex-wrap justify-center gap-2">
         <Link href="/#lista" className="sd-btn sd-btn-primary">Entrar na lista de espera</Link>
-        <form action={signOut}><button className="sd-btn sd-btn-secondary">Sair</button></form>
+        <form action={signOut}><SubmitButton className="sd-btn sd-btn-secondary">Sair</SubmitButton></form>
       </div>
     </main>
   );

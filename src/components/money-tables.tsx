@@ -2,6 +2,7 @@ import { Check, ExternalLink, MessageCircle, RotateCcw, Trash2, X } from "lucide
 import { formatBRL } from "@/lib/format";
 import { shortDate } from "@/lib/stages";
 import { ActionButton } from "@/components/action-button";
+import { SubmitButton } from "@/components/submit-button";
 import { Empty, Row } from "@/components/page";
 import { createCharge, deleteTransaction, setTransactionStatus } from "@/app/(app)/financeiro-actions";
 import { todaySP } from "@/lib/dates";
@@ -33,7 +34,7 @@ export function TxList({ items, kind, showProject = false, project }: {
         return (
           <Row key={t.id} className="flex-wrap">
             <div className="min-w-0 flex-1">
-              <p className="body-strong">{t.description}{t.category ? <span className="small text-ink-muted"> · {t.category}</span> : null}</p>
+              <p className="body-strong">{t.description}{t.category ? <span className="small text-ink-muted"> · {t.category === "locacao" ? "locação" : t.category}</span> : null}</p>
               <p className="small text-ink-muted">
                 {showProject && t.projects ? <a href={`/projetos/${t.projects.id}/financeiro`} className="hover:underline">{t.projects.title}</a> : null}
                 {showProject && t.projects && t.due_date ? " · " : ""}
@@ -60,16 +61,16 @@ export function TxList({ items, kind, showProject = false, project }: {
                 );
               })()}
               {t.status !== "pago" && t.status !== "cancelado" && (
-                <form action={setTransactionStatus.bind(null, t.id, "pago")}><button className="sd-btn sd-btn-ghost sd-btn-sm" title="Marcar como pago"><Check size={14} /> Pago</button></form>
+                <form action={setTransactionStatus.bind(null, t.id, "pago")}><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm" title="Marcar como pago"><Check size={14} /> Pago</SubmitButton></form>
               )}
               {t.status === "pago" && !t.external_id && (
-                <form action={setTransactionStatus.bind(null, t.id, "pendente")}><button className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon" title="Desfazer pagamento" aria-label="Desfazer pagamento"><RotateCcw size={14} /></button></form>
+                <form action={setTransactionStatus.bind(null, t.id, "pendente")}><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon" title="Desfazer pagamento" aria-label="Desfazer pagamento"><RotateCcw size={14} /></SubmitButton></form>
               )}
               {!t.external_id && t.status !== "cancelado" && kind === "receita" && (
-                <form action={setTransactionStatus.bind(null, t.id, "cancelado")}><button className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon" title="Cancelar" aria-label="Cancelar"><X size={14} /></button></form>
+                <form action={setTransactionStatus.bind(null, t.id, "cancelado")}><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon" title="Cancelar" aria-label="Cancelar"><X size={14} /></SubmitButton></form>
               )}
               {!t.external_id && (
-                <form action={deleteTransaction.bind(null, t.id)}><button className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon" title="Excluir" aria-label="Excluir"><Trash2 size={14} /></button></form>
+                <form action={deleteTransaction.bind(null, t.id)} className="ml-3"><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon" title="Excluir" aria-label="Excluir"><Trash2 size={14} /></SubmitButton></form>
               )}
             </div>
           </Row>

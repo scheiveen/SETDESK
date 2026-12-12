@@ -745,6 +745,7 @@ export type Database = {
           name: string
           pix_key: string | null
           public_email: string | null
+          public_page: Json
           slug: string | null
           whatsapp: string | null
         }
@@ -769,6 +770,7 @@ export type Database = {
           name: string
           pix_key?: string | null
           public_email?: string | null
+          public_page?: Json
           slug?: string | null
           whatsapp?: string | null
         }
@@ -793,6 +795,7 @@ export type Database = {
           name?: string
           pix_key?: string | null
           public_email?: string | null
+          public_page?: Json
           slug?: string | null
           whatsapp?: string | null
         }

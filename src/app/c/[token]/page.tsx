@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { PublicHero, PublicShell, UUID } from "@/components/public-shell";
 import { toBrand } from "@/lib/accent";
+import { parsePage } from "@/lib/public-page";
 import { ApproveForm } from "@/components/approve-form";
 import { PrintButton } from "@/components/print-button";
 import { signContract } from "./actions";
@@ -20,9 +21,13 @@ async function ContractView({ params }: { params: PageProps<"/c/[token]">["param
   const [{ data }, { data: brand }] = await Promise.all([supabase.rpc("get_contract", { p_token: token }), supabase.rpc("public_brand", { p_kind: "contract", p_key: token })]);
   if (!data) notFound();
   const c = data as unknown as Contract;
+  const intro = parsePage(toBrand(brand).page).contract.intro;
   return (
     <PublicShell org={c.org_name} logo={c.org_logo} brand={toBrand(brand)}>
-      <PublicHero kicker={`Contrato · ${c.project_title}`} title={c.title} aside={<PrintButton />} />
+      <PublicHero kicker={`Contrato · ${c.project_title}`} title={c.title} aside={<PrintButton />}>
+        {/* recado da produtora: fica fora do texto assinado e não sai na impressão */}
+        {intro && <p className="body mt-4 max-w-2xl whitespace-pre-line text-ink-muted print:hidden">{intro}</p>}
+      </PublicHero>
       <article className="whitespace-pre-line rounded-[var(--radius-lg)] border border-line bg-surface-raised px-6 py-7 leading-relaxed shadow-[var(--shadow-card)] sm:px-9 sm:py-9 print:border-0 print:p-0 print:shadow-none">{c.body}</article>
       {c.signed_at ? (
         <p className="rounded-[var(--radius-md)] bg-croma-soft px-5 py-4 text-croma-ink">

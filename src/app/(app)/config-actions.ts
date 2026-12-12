@@ -7,6 +7,7 @@ import { optPhone, optStr, str } from "@/lib/form";
 import { revoke, syncGoogle } from "@/lib/google";
 import { listAccounts } from "@/lib/zernio";
 import { isHex } from "@/lib/accent";
+import { parsePage } from "@/lib/public-page";
 import { DEFAULT_DOCK, DEFAULT_SIDE, DOCK_SIZE, parseNav } from "@/lib/nav";
 
 type S = { error?: string; ok?: string };
@@ -124,7 +125,7 @@ export async function syncGoogleNow(): Promise<S> {
     const r = await syncGoogle(supabase, org.id);
     if (!r.ok) return { error: "Conecte o Google Calendar primeiro." };
     refresh();
-    return { ok: `${r.count} evento(s) sincronizado(s).` };
+    return { ok: r.count === 1 ? "1 evento sincronizado." : `${r.count} eventos sincronizados.` };
   } catch {
     return { error: "O Google recusou a sincronização. Desconecte e conecte de novo." };
   }
@@ -161,7 +162,7 @@ export async function saveZernio(_: S, f: FormData): Promise<S> {
   const { error } = await supabase.from("org_integrations").upsert({ org_id: org.id, zernio_api_key: key });
   if (error) return { error: "Só o dono ou um admin pode conectar o Zernio." };
   refresh();
-  return { ok: n ? `Zernio conectado com ${n} rede(s).` : "Zernio conectado. Conecte suas redes no painel do Zernio para elas aparecerem aqui." };
+  return { ok: n ? `Zernio conectado com ${n === 1 ? "1 rede" : `${n} redes`}.` : "Zernio conectado. Conecte suas redes no painel do Zernio para elas aparecerem aqui." };
 }
 
 export async function disconnectZernio() {
@@ -187,12 +188,33 @@ export async function saveBrand(_: S, f: FormData): Promise<S> {
   const { supabase, org } = await requireOrg();
   const pick = str(f, "accent");
   const hex = pick === "custom" ? str(f, "custom") : pick;
-  const theme = str(f, "theme");
-  if (!isHex(hex) || (theme !== "ilha" && theme !== "papel")) return { error: "Escolha a cor e o fundo." };
-  const { data, error } = await supabase.from("organizations").update({ brand_color: hex.toUpperCase(), brand_theme: theme }).eq("id", org.id).select("id");
+  const theme = str(f, "theme"), bg = theme === "custom" ? str(f, "bg") : null;
+  if (!isHex(hex) || (theme !== "ilha" && theme !== "papel" && !isHex(bg))) return { error: "Escolha a cor e o fundo." };
+  const { data: cur } = await supabase.from("organizations").select("public_page").eq("id", org.id).single();
+  const public_page = parsePage({ ...(cur?.public_page as object), bg });
+  // com fundo personalizado o tema salvo não muda: é ele que volta se a produtora desistir da cor
+  const { data, error } = await supabase.from("organizations").update({ brand_color: hex.toUpperCase(), ...(bg ? {} : { brand_theme: theme }), public_page }).eq("id", org.id).select("id");
   if (error || !data?.length) return { error: "Não foi possível salvar. Só o dono ou um admin da produtora muda a marca." };
   refresh();
   return { ok: "Marca atualizada. Os links que você já enviou mudam junto." };
+}
+
+// Textos, blocos livres e ordem das seções das páginas do cliente. Cada cartão da tela salva só a sua parte.
+export async function savePublicPage(part: "quote" | "portfolio" | "other", _: S, f: FormData): Promise<S> {
+  const { supabase, org } = await requireOrg();
+  const { data: cur } = await supabase.from("organizations").select("public_page").eq("id", org.id).single();
+  const old = parsePage(cur?.public_page);
+  let order: unknown = [];
+  try { order = JSON.parse(str(f, "order") || "[]"); } catch {}
+  const blocks = (n: number) => Array.from({ length: n }, (_, i) => ({ title: str(f, `b${i}t`), text: str(f, `b${i}x`) }));
+  const patch =
+    part === "quote" ? { quote: f.has("reset") ? {} : { order, intro: str(f, "intro"), steps: str(f, "steps"), closing: str(f, "closing"), blocks: blocks(3) } }
+    : part === "portfolio" ? { portfolio: f.has("reset") ? {} : { order, worksTitle: str(f, "worksTitle"), ctaTitle: str(f, "ctaTitle"), ctaText: str(f, "ctaText"), blocks: blocks(2) } }
+    : { briefing: { intro: str(f, "briefing") }, contract: { intro: str(f, "contract") }, delivery: { intro: str(f, "delivery") }, footer: str(f, "footer") };
+  const { data, error } = await supabase.from("organizations").update({ public_page: parsePage({ ...old, ...patch }) }).eq("id", org.id).select("id");
+  if (error || !data?.length) return { error: "Não foi possível salvar. Só o dono ou um admin da produtora muda as páginas." };
+  refresh();
+  return { ok: f.has("reset") ? "Voltou ao padrão." : "Salvo. Os links que você já enviou mudam junto." };
 }
 
 // Dados legais e de pagamento: entram nos contratos e na página do orçamento.

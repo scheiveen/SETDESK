@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { getProjectHead } from "@/lib/project";
@@ -27,7 +28,7 @@ export default async function ShootDaysTab({ params }: PageProps<"/projetos/[id]
               <Link key={d.id} href={`/diarias/${d.id}`} className={`block hover:bg-surface-sunken/40 ${d.date === today ? "bg-sinal-soft" : ""}`}>
                 <Row>
                   <div className="w-16 shrink-0">
-                    <p className={`label uppercase ${d.date === today ? "text-sinal-ink" : "text-ink-muted"}`}>{wd}</p>
+                    <p className={`label ${d.date === today ? "text-sinal-ink" : "text-ink-muted"}`}>{wd}</p>
                     <p className="font-mono text-xl">{dm}</p>
                   </div>
                   <div className="min-w-0 flex-1">
@@ -42,19 +43,19 @@ export default async function ShootDaysTab({ params }: PageProps<"/projetos/[id]
             );
           })
         ) : (
-          <Empty title="Nenhuma diária marcada" />
+          <Empty title="Nenhuma diária marcada">Marque a primeira no formulário abaixo.</Empty>
         )}
       </Card>
       <Card title="Nova diária">
         <form action={createShootDay.bind(null, id)} className="flex flex-col gap-4 p-5">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Data"><input name="date" type="date" required className="sd-field-input [color-scheme:dark]" /></Field>
+            <Field label="Data"><input name="date" type="date" required className="sd-field-input" /></Field>
             <Field label="Nome"><input name="title" placeholder="Externas — Minhocão" className="sd-field-input" /></Field>
-            <Field label="Call"><input name="call_time" type="time" className="sd-field-input [color-scheme:dark]" /></Field>
-            <Field label="Fim previsto"><input name="wrap_time" type="time" className="sd-field-input [color-scheme:dark]" /></Field>
+            <Field label="Call"><input name="call_time" type="time" className="sd-field-input" /></Field>
+            <Field label="Fim previsto"><input name="wrap_time" type="time" className="sd-field-input" /></Field>
           </div>
           <Field label="Local"><input name="location" placeholder="Estúdio 2 · Vila Leopoldina" className="sd-field-input" /></Field>
-          <button className="sd-btn sd-btn-primary self-start"><Plus size={16} /> Criar diária</button>
+          <SubmitButton className="sd-btn sd-btn-primary self-start"><Plus size={16} /> Criar diária</SubmitButton>
         </form>
       </Card>
     </div>

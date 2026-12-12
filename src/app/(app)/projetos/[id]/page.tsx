@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { MessageSquareText, Plus, Upload } from "lucide-react";
 import { getProjectHead } from "@/lib/project";
@@ -68,7 +69,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projetos/[
           ))}
           <form action={createDeliverable.bind(null, project.id)} className="flex items-end gap-3 p-5">
             <Field label="Novo entregável" className="flex-1"><input name="title" required placeholder="Clipe final 16:9" className="sd-field-input" /></Field>
-            <button className="sd-btn sd-btn-secondary"><Plus size={18} strokeWidth={1.75} /> Adicionar</button>
+            <SubmitButton className="sd-btn sd-btn-secondary"><Plus size={18} strokeWidth={1.75} /> Adicionar</SubmitButton>
           </form>
         </Card>
 

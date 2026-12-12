@@ -31,7 +31,7 @@ export default async function ReviewsPage() {
             {r.open ? <span className="sd-tag sd-tag-producao">{r.open} ajustes abertos</span> : <span className="sd-tag">Aguardando cliente</span>}
             <CopyLink path={`/r/${r.review_token}`} label="Link" className="sd-btn sd-btn-ghost sd-btn-sm" />
           </Row>
-        )) : <Empty title="Nenhum corte em revisão" />}
+        )) : <Empty title="Nenhum corte em revisão">Envie um corte pela página do projeto. <Link href="/projetos">Ver projetos</Link></Empty>}
       </Card>
       {done.length > 0 && (
         <Card title={`Aprovados (${done.length})`}>

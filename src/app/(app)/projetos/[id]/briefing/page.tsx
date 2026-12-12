@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { ExternalLink, Link2 } from "lucide-react";
 import { getProjectHead } from "@/lib/project";
@@ -17,7 +18,7 @@ export default async function BriefingTab({ params }: PageProps<"/projetos/[id]/
       <Card>
         <Empty title="Sem briefing ainda">
           O cliente responde sozinho, por link: objetivo, duração, formatos, prazo, locação, roteiro, locução, trilha e legendas.
-          <form action={createBriefing.bind(null, id)} className="mt-3"><button className="sd-btn sd-btn-primary"><Link2 size={16} /> Gerar link de briefing</button></form>
+          <form action={createBriefing.bind(null, id)} className="mt-3"><SubmitButton className="sd-btn sd-btn-primary"><Link2 size={16} /> Gerar link de briefing</SubmitButton></form>
         </Empty>
       </Card>
     );
@@ -42,7 +43,7 @@ export default async function BriefingTab({ params }: PageProps<"/projetos/[id]/
             const v = answers[q.key];
             return (
               <div key={q.key} className={q.type === "textarea" ? "sm:col-span-2" : ""}>
-                <dt className="label uppercase text-ink-muted">{q.label}</dt>
+                <dt className="label text-ink-muted">{q.label}</dt>
                 <dd className="mt-1 whitespace-pre-line">{Array.isArray(v) ? v.join(" · ") : v || "—"}</dd>
               </div>
             );

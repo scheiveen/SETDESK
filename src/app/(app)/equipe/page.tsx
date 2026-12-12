@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import { Plus } from "lucide-react";
 import { PhoneInput } from "@/components/phone-input";
 import { requireOrg } from "@/lib/org";
@@ -36,7 +37,7 @@ export default async function TeamPage() {
         <form action={savePerson.bind(null, null)} className="flex flex-col gap-4 p-5">
           <PersonFields />
           <p className="small text-ink-muted">Freelancers não contam como usuário: entram aqui para escalar nas diárias e somar no custo do projeto.</p>
-          <button className="sd-btn sd-btn-secondary self-start"><Plus size={18} strokeWidth={1.75} /> Adicionar</button>
+          <SubmitButton className="sd-btn sd-btn-secondary self-start"><Plus size={18} strokeWidth={1.75} /> Adicionar</SubmitButton>
         </form>
       </Card>
       <Card title={`Equipe (${people?.length ?? 0})`}>
@@ -57,14 +58,14 @@ export default async function TeamPage() {
               editForm={
                 <form action={savePerson.bind(null, p.id)} className="flex flex-col gap-4">
                   <PersonFields p={p} />
-                  <button className="sd-btn sd-btn-secondary self-start">Salvar</button>
+                  <SubmitButton className="sd-btn sd-btn-secondary self-start">Salvar</SubmitButton>
                 </form>
               }
               onDelete={deletePerson.bind(null, p.id)}
             />
           ))
         ) : (
-          <Empty title="Ninguém cadastrado ainda" />
+          <Empty title="Ninguém cadastrado ainda">Cadastre a primeira pessoa no formulário acima.</Empty>
         )}
       </Card>
     </div>

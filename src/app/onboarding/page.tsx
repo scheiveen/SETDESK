@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { Loader } from "@/components/loader";
@@ -26,7 +27,7 @@ async function Onboarding() {
       <h1 className="title-1 text-center">{invite?.valid ? "Ou crie a sua produtora" : "Qual o nome da sua produtora?"}</h1>
       <form action={createOrganization} className="flex w-full max-w-sm flex-col gap-3">
         <input name="name" required aria-label="Nome da produtora" placeholder="Correnteza Filmes" className="sd-field-input" />
-        <button className="sd-btn sd-btn-primary justify-center">Continuar</button>
+        <SubmitButton className="sd-btn sd-btn-primary justify-center">Continuar</SubmitButton>
       </form>
     </main>
   );

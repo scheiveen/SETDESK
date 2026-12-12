@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { Send } from "lucide-react";
 import { Card, Field, Row } from "@/components/page";
@@ -37,7 +38,7 @@ export async function SocialPanel({ apiKey }: { apiKey: string | null }) {
               <MediaUpload />
               <Field label="Agendar para" hint="Vazio = publicar agora. Instagram e TikTok exigem mídia."><input name="when" type="datetime-local" className="sd-field-input" /></Field>
             </div>
-            <button className="sd-btn sd-btn-primary self-start"><Send size={16} /> Publicar</button>
+            <SubmitButton className="sd-btn sd-btn-primary self-start"><Send size={16} /> Publicar</SubmitButton>
           </StateForm>
         )}
       </Card>

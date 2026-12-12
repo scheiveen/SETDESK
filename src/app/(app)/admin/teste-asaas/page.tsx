@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { requirePlatformAdmin } from "@/lib/org";
@@ -46,7 +47,7 @@ export default async function AsaasTest() {
             </div>
             <div className="grid gap-0 border-t border-line sm:grid-cols-2">
               <StateForm action={sandboxPay}><button className="sd-btn sd-btn-primary self-start" disabled={!sub?.asaas_subscription_id}>Confirmar pagamento</button></StateForm>
-              <StateForm action={sandboxReset}><button className="sd-btn sd-btn-secondary self-start">Zerar teste</button></StateForm>
+              <StateForm action={sandboxReset}><SubmitButton className="sd-btn sd-btn-secondary self-start">Zerar teste</SubmitButton></StateForm>
             </div>
           </Card>
         </>

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Answers } from "@/lib/briefing";
 import { PublicHero, PublicShell, UUID } from "@/components/public-shell";
 import { toBrand } from "@/lib/accent";
+import { parsePage } from "@/lib/public-page";
 import { BriefingForm } from "./briefing-form";
 import { submitBriefing } from "./actions";
 
@@ -21,7 +22,7 @@ async function BriefingView({ params }: { params: PageProps<"/b/[token]">["param
   return (
     <PublicShell org={b.org_name} logo={b.org_logo} brand={toBrand(brand)}>
       <PublicHero kicker="Briefing" title={b.project_title}>
-        <p className="body mt-3 text-ink-muted">Responda com calma. Quanto mais detalhe, mais preciso fica o orçamento.</p>
+        <p className="body mt-3 whitespace-pre-line text-ink-muted">{parsePage(toBrand(brand).page).briefing.intro || "Responda com calma. Quanto mais detalhe, mais preciso fica o orçamento."}</p>
       </PublicHero>
       {b.submitted_at && <p className="small rounded-[var(--radius-xs)] bg-croma-soft px-3 py-2 text-croma-ink">Recebido em {new Date(b.submitted_at).toLocaleString("pt-BR")}. Você pode ajustar e enviar de novo.</p>}
       <BriefingForm action={submitBriefing.bind(null, token)} initial={b.answers} />

@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import { Suspense } from "react";
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
@@ -18,7 +19,7 @@ type Kind = "diaria" | "google" | "entrega";
 type Item = { key: string; date: string; time: string | null; end: string | null; kind: Kind; title: string; sub: string | null; href: string };
 
 // mesmas cores da legenda: diária = sinal, entrega = croma, Google = azul
-const BAR: Record<Kind, string> = { diaria: "border-sinal hover:text-sinal-ink", google: "border-[#60A5FA] hover:text-[#60A5FA]", entrega: "border-croma hover:text-croma-ink" };
+const BAR: Record<Kind, string> = { diaria: "border-sinal hover:text-sinal-ink", google: "border-[#7FA3D1] hover:text-[#7FA3D1]", entrega: "border-croma hover:text-croma-ink" };
 const ORDER: Record<Kind, number> = { diaria: 0, google: 1, entrega: 2 };
 
 // Dados de um período: portão (login, produtora, assinatura), diárias, entregas e Google, tudo em paralelo.
@@ -106,7 +107,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
       <div className="flex flex-wrap gap-4 small text-ink-muted">
         <span className="flex items-center gap-1.5"><span className="size-2 bg-sinal" /> Diária</span>
         <span className="flex items-center gap-1.5"><span className="size-2 bg-croma" /> Entrega</span>
-        {google && <span className="flex items-center gap-1.5"><span className="size-2 bg-[#60A5FA]" /> Google Calendar</span>}
+        {google && <span className="flex items-center gap-1.5"><span className="size-2 bg-[#7FA3D1]" /> Google Calendar</span>}
       </div>
       {(editing || newDate) && <EventForm ev={editing} date={newDate} back={here} view={view} />}
       {view === "mes" && <MonthGrid days={Array.from({ length: 42 }, (_, i) => addDays(from, i))} month={date.slice(0, 7)} today={today} on={on} novo={google ? novo : null} />}
@@ -133,7 +134,7 @@ function MonthGrid({ days, month, today, on, novo }: { days: string[]; month: st
   return (
     <Card className="overflow-hidden">
       <div className="grid grid-cols-7 border-b border-line">
-        {WEEKDAYS.map((w) => <div key={w} className="label truncate px-1 py-2 text-center uppercase text-ink-muted sm:px-3 sm:text-left">{w}</div>)}
+        {WEEKDAYS.map((w) => <div key={w} className="label truncate px-1 py-2 text-center text-ink-muted sm:px-3 sm:text-left">{w}</div>)}
       </div>
       <div className="grid grid-cols-7">
         {days.map((d) => (
@@ -159,7 +160,7 @@ function Week({ days, today, on, novo }: { days: string[]; today: string; on: (d
           return (
             <div key={d} className={`min-w-0 border-b border-line p-3 md:min-h-64 md:border-b-0 md:border-r md:p-2 md:last:border-r-0 ${d === today ? "bg-sinal-soft" : ""}`}>
               <div className="flex items-baseline gap-2">
-                <Link href={agendaHref("dia", d)} title="Ver o dia" className="label uppercase text-ink-muted hover:text-ink">{WEEKDAYS[i]}</Link>
+                <Link href={agendaHref("dia", d)} title="Ver o dia" className="label text-ink-muted hover:text-ink">{WEEKDAYS[i]}</Link>
                 <DayNum d={d} today={today} novo={novo} />
               </div>
               {list.length ? (
@@ -220,13 +221,13 @@ function EventForm({ ev, date, back, view }: { ev?: GEvent; date: string | null;
           <Field label="Descrição" className="md:col-span-2"><input name="description" defaultValue={ev?.description ?? ""} className="sd-field-input" /></Field>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className="sd-btn sd-btn-primary">{ev ? "Salvar" : "Criar evento"}</button>
+          <SubmitButton className="sd-btn sd-btn-primary">{ev ? "Salvar" : "Criar evento"}</SubmitButton>
           <Link href={back} className="sd-btn sd-btn-ghost">Cancelar</Link>
         </div>
       </StateForm>
       {ev && (
         <form action={removeAgendaEvent.bind(null, ev.id, back)} className="border-t border-line p-5">
-          <button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Apagar do Google Calendar</button>
+          <SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Apagar do Google Calendar</SubmitButton>
         </form>
       )}
     </Card>

@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { ExternalLink, FileText, Send, Trash2 } from "lucide-react";
 import { getProjectHead } from "@/lib/project";
@@ -52,7 +53,7 @@ export default async function ContractTab({ params }: PageProps<"/projetos/[id]/
                 </Field>
                 {pending.length > 0 && <p className="small rounded-[var(--radius-xs)] bg-alerta-soft px-3 py-2 text-alerta-ink">Preencha antes de enviar: {[...new Set(pending)].join(", ")}</p>}
                 <div className="flex flex-wrap gap-2">
-                  <button className="sd-btn sd-btn-secondary">Salvar</button>
+                  <SubmitButton className="sd-btn sd-btn-secondary">Salvar</SubmitButton>
                   <button formAction={sendContract.bind(null, c.id)} disabled={pending.length > 0} className="sd-btn sd-btn-primary"><Send size={16} /> Enviar para assinatura</button>
                   <button formAction={deleteContract.bind(null, c.id)} formNoValidate className="sd-btn sd-btn-ghost text-erro-ink"><Trash2 size={16} /> Excluir</button>
                 </div>
@@ -70,7 +71,7 @@ export default async function ContractTab({ params }: PageProps<"/projetos/[id]/
               {Object.entries(TEMPLATES).map(([k, t]) => <option key={k} value={k}>{t.title}</option>)}
             </select>
           </Field>
-          <button className="sd-btn sd-btn-secondary"><FileText size={16} /> Gerar</button>
+          <SubmitButton className="sd-btn sd-btn-secondary"><FileText size={16} /> Gerar</SubmitButton>
         </form>
         <p className="small border-t border-line px-5 py-3 text-ink-muted">Os modelos são ponto de partida. Recomendamos revisão por um advogado.</p>
       </Card>

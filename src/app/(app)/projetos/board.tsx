@@ -33,13 +33,15 @@ export function Board({ projects }: { projects: BoardProject[] }) {
         return (
           <section
             key={col.label}
+            id={`etapa-${i}`}
             aria-label={col.label}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => drop(e, col.stages[0])}
-            className="flex min-w-[220px] flex-1 basis-0 flex-col gap-3 self-start rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--surface-raised)_55%,var(--surface))] p-3"
+            onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add("is-over"); }}
+            onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) e.currentTarget.classList.remove("is-over"); }}
+            onDrop={(e) => { e.currentTarget.classList.remove("is-over"); drop(e, col.stages[0]); }}
+            className="sd-col flex min-w-[220px] flex-1 basis-0 flex-col gap-3 self-start rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--surface-raised)_55%,var(--surface))] p-3"
           >
             <header className="flex items-center justify-between px-1 py-2">
-              <h2 className="label uppercase">{col.label}</h2>
+              <h2 className="label">{col.label}</h2>
               <div className="flex items-center gap-3">
                 <span className="mono-sm text-ink-muted">{cards.length}</span>
                 <Link href={`/projetos/novo?stage=${col.stages[0]}`} aria-label={`Novo projeto em ${col.label}`} className="text-ink-muted hover:text-ink">

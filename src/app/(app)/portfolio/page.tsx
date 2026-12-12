@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { ExternalLink, Plus } from "lucide-react";
 import { requireOrg } from "@/lib/org";
@@ -50,7 +51,7 @@ export default async function PortfolioAdmin() {
       <Card title="Adicionar vídeo">
         <form action={savePortfolioItem.bind(null, null)} className="flex flex-col gap-4 p-5">
           <ItemFields />
-          <button className="sd-btn sd-btn-secondary self-start"><Plus size={16} /> Adicionar</button>
+          <SubmitButton className="sd-btn sd-btn-secondary self-start"><Plus size={16} /> Adicionar</SubmitButton>
         </form>
       </Card>
       <Card title={`Vídeos (${items?.length ?? 0})`}>
@@ -58,10 +59,10 @@ export default async function PortfolioAdmin() {
           <EditRow
             key={i.id}
             summary={<div className="flex items-center gap-3"><span className="body-strong flex-1">{i.title}</span><span className="small text-ink-muted">{[i.client, i.year].filter(Boolean).join(" · ")}</span>{!i.published && <span className="sd-tag">Oculto</span>}</div>}
-            editForm={<form action={savePortfolioItem.bind(null, i.id)} className="flex flex-col gap-4"><ItemFields i={i} /><button className="sd-btn sd-btn-secondary self-start">Salvar</button></form>}
+            editForm={<form action={savePortfolioItem.bind(null, i.id)} className="flex flex-col gap-4"><ItemFields i={i} /><SubmitButton className="sd-btn sd-btn-secondary self-start">Salvar</SubmitButton></form>}
             onDelete={deletePortfolioItem.bind(null, i.id)}
           />
-        )) : <Empty title="Nenhum vídeo ainda" />}
+        )) : <Empty title="Nenhum vídeo ainda">Adicione o primeiro trabalho no formulário acima.</Empty>}
       </Card>
     </div>
   );

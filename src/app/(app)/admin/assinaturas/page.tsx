@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import { requirePlatformAdmin } from "@/lib/org";
 import { Card, Empty, Field, PageHeader } from "@/components/page";
 import { StateForm } from "@/components/state-form";
@@ -42,7 +43,7 @@ export default async function SubscriptionsAdmin() {
             ))}
           </div>
           <p className="small text-ink-muted">Vazio = &quot;Preço a definir&quot;. Os preços aparecem para as produtoras em Configurações → Assinatura.</p>
-          <button className="sd-btn sd-btn-secondary self-start">Salvar preços</button>
+          <SubmitButton className="sd-btn sd-btn-secondary self-start">Salvar preços</SubmitButton>
         </StateForm>
       </Card>
     </div>

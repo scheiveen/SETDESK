@@ -12,7 +12,7 @@ export default async function MorePage() {
   const options = [
     ...NAV_KEYS.filter((k) => !dock.includes(k)).map((k) => ({ href: NAV_ITEMS[k].href, label: navLabel(k), hint: NAV_HINTS[k][0], color: NAV_HINTS[k][1], Icon: NAV_ICONS[k] })),
     { href: "/configuracoes/pagamento", label: "Formas de pagamento", hint: "Sinal, parcelas e prazos", color: "#F4F0E8", Icon: CreditCard },
-    ...((await isPlatformAdmin()) ? [{ href: "/admin", label: "Admin", hint: "Assinaturas, usuários e lista de espera (só você)", color: "#F472B6", Icon: ShieldCheck }] : []),
+    ...((await isPlatformAdmin()) ? [{ href: "/admin", label: "Admin", hint: "Assinaturas, usuários e lista de espera (só você)", color: "#D08C8C", Icon: ShieldCheck }] : []),
   ];
   return (
     <div className="flex flex-col gap-8">

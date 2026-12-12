@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { requireOrg } from "@/lib/org";
@@ -50,14 +51,14 @@ export default async function QuotesPage() {
       <Card title="Catálogo de itens">
         <form action={saveCatalogItem.bind(null, null)} className="flex flex-col gap-3 border-b border-line p-5">
           <CatalogFields />
-          <button className="sd-btn sd-btn-secondary self-start"><Plus size={18} /> Adicionar ao catálogo</button>
+          <SubmitButton className="sd-btn sd-btn-secondary self-start"><Plus size={18} /> Adicionar ao catálogo</SubmitButton>
         </form>
         {catalog?.length ? (
           catalog.map((c) => (
             <EditRow
               key={c.id}
               summary={<div className="flex justify-between gap-3"><span className="body-strong">{c.name} <span className="small text-ink-muted">· {c.unit}</span></span><span className="font-mono">{formatBRL(c.price_cents)}</span></div>}
-              editForm={<form action={saveCatalogItem.bind(null, c.id)} className="flex flex-col gap-3"><CatalogFields c={c} /><button className="sd-btn sd-btn-secondary self-start">Salvar</button></form>}
+              editForm={<form action={saveCatalogItem.bind(null, c.id)} className="flex flex-col gap-3"><CatalogFields c={c} /><SubmitButton className="sd-btn sd-btn-secondary self-start">Salvar</SubmitButton></form>}
               onDelete={deleteCatalogItem.bind(null, c.id)}
             />
           ))

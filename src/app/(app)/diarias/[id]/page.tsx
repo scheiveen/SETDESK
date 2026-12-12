@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import { notFound } from "next/navigation";
 import { Check, MapPin, MessageCircle, Plus, Trash2 } from "lucide-react";
 import { requireOrg } from "@/lib/org";
@@ -61,7 +62,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
         }
       />
       <p className="-mt-4 flex flex-wrap items-center gap-3 text-ink-muted">
-        <span className="label uppercase">{wd}</span>
+        <span className="label">{wd}</span>
         {day.title && <span>{day.title}</span>}
         {day.location && <span className="flex items-center gap-1"><MapPin size={14} /> {day.location}</span>}
         {day.call_time && <span className="font-mono">call {hm(day.call_time)}{day.wrap_time ? ` → ${hm(day.wrap_time)}` : ""}</span>}
@@ -89,10 +90,10 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
             )}
           </div>
           <form action={addScheduleItem.bind(null, day.id)} className="flex flex-wrap items-end gap-3 border-t border-line p-5 print:hidden">
-            <Field label="Hora" className="w-28 min-w-0 flex-none"><input name="time" type="time" required className="sd-field-input [color-scheme:dark]" /></Field>
+            <Field label="Hora" className="w-28 min-w-0 flex-none"><input name="time" type="time" required className="sd-field-input" /></Field>
             <Field label="O quê" className="flex-[2]"><input name="title" required placeholder="Cena 3 — banda no palco" className="sd-field-input" /></Field>
             <Field label="Detalhe" className="flex-[2]"><input name="details" placeholder="Plano geral + travelling" className="sd-field-input" /></Field>
-            <button className="sd-btn sd-btn-secondary"><Plus size={16} /> Adicionar</button>
+            <SubmitButton className="sd-btn sd-btn-secondary"><Plus size={16} /> Adicionar</SubmitButton>
           </form>
         </Card>
 
@@ -123,7 +124,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
                   <select name="person_id" className="sd-field-input">{people.filter((p) => !inCrew.has(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}{p.role ? ` · ${p.role}` : ""}</option>)}</select>
                 </Field>
                 <Field label="Diária (R$)" className="w-28 min-w-0 flex-none"><input name="rate" inputMode="decimal" placeholder="padrão" className="sd-field-input" /></Field>
-                <button className="sd-btn sd-btn-secondary"><Plus size={16} /></button>
+                <SubmitButton className="sd-btn sd-btn-secondary"><Plus size={16} /></SubmitButton>
               </form>
             ) : (
               <p className="small p-5 text-ink-muted">{people?.length ? "Toda a equipe cadastrada já está nesta diária." : <>Cadastre pessoas em <a href="/equipe" className="underline">Equipe</a>.</>}</p>
@@ -145,7 +146,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
                   <select name="equipment_id" className="sd-field-input">{gear.filter((g) => !inGear.has(g.id)).map((g) => <option key={g.id} value={g.id}>{g.name}{g.owned ? "" : " (alugado)"}</option>)}</select>
                 </Field>
                 <Field label="Custo (R$)" className="w-28 min-w-0 flex-none"><input name="cost" inputMode="decimal" placeholder="padrão" className="sd-field-input" /></Field>
-                <button className="sd-btn sd-btn-secondary"><Plus size={16} /></button>
+                <SubmitButton className="sd-btn sd-btn-secondary"><Plus size={16} /></SubmitButton>
               </form>
             ) : (
               <p className="small p-5 text-ink-muted">{gear?.length ? "Todos os equipamentos já estão nesta diária." : <>Cadastre itens em <a href="/equipamentos" className="underline">Equipamentos</a>.</>}</p>
@@ -164,15 +165,15 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
           <Card title="Dados da diária" className="print:hidden">
             <form action={updateShootDay.bind(null, day.id)} className="flex flex-col gap-4 p-5">
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Data"><input name="date" type="date" required defaultValue={day.date} className="sd-field-input [color-scheme:dark]" /></Field>
+                <Field label="Data"><input name="date" type="date" required defaultValue={day.date} className="sd-field-input" /></Field>
                 <Field label="Nome"><input name="title" defaultValue={day.title ?? ""} className="sd-field-input" /></Field>
-                <Field label="Call"><input name="call_time" type="time" defaultValue={hm(day.call_time)} className="sd-field-input [color-scheme:dark]" /></Field>
-                <Field label="Fim previsto"><input name="wrap_time" type="time" defaultValue={hm(day.wrap_time)} className="sd-field-input [color-scheme:dark]" /></Field>
+                <Field label="Call"><input name="call_time" type="time" defaultValue={hm(day.call_time)} className="sd-field-input" /></Field>
+                <Field label="Fim previsto"><input name="wrap_time" type="time" defaultValue={hm(day.wrap_time)} className="sd-field-input" /></Field>
               </div>
               <Field label="Local"><input name="location" defaultValue={day.location ?? ""} className="sd-field-input" /></Field>
               <Field label="Observações"><textarea name="notes" rows={3} defaultValue={day.notes ?? ""} className="sd-field-input h-auto py-2" /></Field>
               <div className="flex gap-2">
-                <button className="sd-btn sd-btn-secondary">Salvar</button>
+                <SubmitButton className="sd-btn sd-btn-secondary">Salvar</SubmitButton>
                 <button formAction={deleteShootDay.bind(null, day.id, day.projects.id)} formNoValidate className="sd-btn sd-btn-ghost text-erro-ink"><Trash2 size={16} /> Excluir diária</button>
               </div>
             </form>

@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import { requireOrg } from "@/lib/org";
 import { Card, PageHeader } from "@/components/page";
 import { StateForm } from "@/components/state-form";
@@ -17,7 +18,7 @@ export default async function MenuSettings() {
             <p className="small text-ink-muted">Marque o que aparece no menu e use as setas para mudar a ordem.</p>
             <MenuEditor name="side" initial={nav.side} locked={["configuracoes"]} />
             <div className="flex flex-wrap gap-2">
-              <button className="sd-btn sd-btn-primary">Salvar menu</button>
+              <SubmitButton className="sd-btn sd-btn-primary">Salvar menu</SubmitButton>
               <button name="reset" value="side" formNoValidate className="sd-btn sd-btn-ghost">Voltar ao padrão</button>
             </div>
           </StateForm>
@@ -27,7 +28,7 @@ export default async function MenuSettings() {
             <p className="small text-ink-muted">Escolha os {DOCK_SIZE} atalhos da barra, na ordem. Os 2 primeiros ficam à esquerda do botão +, os outros à direita. O resto vai para a página Mais.</p>
             <MenuEditor name="dock" initial={nav.dock} max={DOCK_SIZE} />
             <div className="flex flex-wrap gap-2">
-              <button className="sd-btn sd-btn-primary">Salvar barra</button>
+              <SubmitButton className="sd-btn sd-btn-primary">Salvar barra</SubmitButton>
               <button name="reset" value="dock" formNoValidate className="sd-btn sd-btn-ghost">Voltar ao padrão</button>
             </div>
           </StateForm>

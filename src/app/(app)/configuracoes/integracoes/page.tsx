@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import { CalendarDays } from "lucide-react";
 import { accountLabel, listAccounts, PLATFORM_LABEL, type ZAccount } from "@/lib/zernio";
 import { requireOrg } from "@/lib/org";
@@ -66,8 +67,8 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
                   <p className="small text-ink-muted">Sincronizado {gconn?.synced_at ? new Date(gconn.synced_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }) : "—"}</p>
                 </div>
                 <div className="flex flex-wrap items-start gap-2">
-                  <StateForm action={syncGoogleNow} className="flex flex-col gap-2"><button className="sd-btn sd-btn-secondary sd-btn-sm">Sincronizar</button></StateForm>
-                  <form action={disconnectGoogle}><button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</button></form>
+                  <StateForm action={syncGoogleNow} className="flex flex-col gap-2"><SubmitButton className="sd-btn sd-btn-secondary sd-btn-sm">Sincronizar</SubmitButton></StateForm>
+                  <form action={disconnectGoogle}><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</SubmitButton></form>
                 </div>
               </div>
             ) : (
@@ -92,7 +93,7 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
                   <p className="body-strong">{integ.asaas_env === "production" ? "Conta real" : "Ambiente de testes"} · chave …{integ.asaas_api_key!.slice(-4)}</p>
                   <p className="small text-ink-muted">Cobranças e baixa automática ligadas</p>
                 </div>
-                {admin && <form action={disconnectAsaas}><button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</button></form>}
+                {admin && <form action={disconnectAsaas}><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</SubmitButton></form>}
               </div>
             )}
             {!asaasOn && <><p className="text-ink-muted">Gera cobrança por Pix, boleto ou cartão direto do Financeiro e dá baixa sozinho quando o cliente paga.</p>
@@ -104,7 +105,7 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
             {!admin && <p className="small text-ink-muted">Só o dono ou um admin da produtora conecta o Asaas.</p>}
             {admin && (
               <details className="sd-collapse" open={!asaasOn}>
-              {asaasOn ? <summary className="label cursor-pointer uppercase text-ink-muted">Trocar chave</summary> : <summary hidden />}
+              {asaasOn ? <summary className="label cursor-pointer text-ink-muted">Trocar chave</summary> : <summary hidden />}
               <StateForm action={saveAsaas} className={`flex flex-col gap-4 ${asaasOn ? "pt-3" : ""}`}>
                 <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
                   <Field label="Ambiente">
@@ -117,13 +118,13 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
                     <input name="api_key" type="password" autoComplete="off" className="sd-field-input" />
                   </Field>
                 </div>
-                <button className="sd-btn sd-btn-primary self-start">{asaasOn ? "Atualizar" : "Conectar"}</button>
+                <SubmitButton className="sd-btn sd-btn-primary self-start">{asaasOn ? "Atualizar" : "Conectar"}</SubmitButton>
               </StateForm>
               </details>
             )}
             {admin && asaasOn && integ && (
               <details className="sd-collapse flex flex-col gap-3">
-                <summary className="label cursor-pointer uppercase text-ink-muted">Detalhes técnicos (webhook)</summary>
+                <summary className="label cursor-pointer text-ink-muted">Detalhes técnicos (webhook)</summary>
                 <p className="small text-ink-muted">O SETDESK cria este webhook no Asaas sozinho. Só use estes dados se o suporte pedir.</p>
                 <div className="flex flex-wrap items-center gap-2">
                   <code className="mono-sm rounded-[var(--radius-xs)] bg-surface-sunken px-2 py-1">/api/asaas/{org.id}</code>
@@ -145,10 +146,10 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
               <>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="body-strong">{zAccounts === null ? "Não foi possível ler as redes agora" : zAccounts.length ? `${zAccounts.length} rede(s) conectada(s)` : "Nenhuma rede conectada no Zernio"}</p>
+                    <p className="body-strong">{zAccounts === null ? "Não foi possível ler as redes agora" : zAccounts.length ? zAccounts.length === 1 ? "1 rede conectada" : `${zAccounts.length} redes conectadas` : "Nenhuma rede conectada no Zernio"}</p>
                     <p className="small text-ink-muted">{zAccounts?.length ? zAccounts.map((a) => `${PLATFORM_LABEL[a.platform] ?? a.platform} ${accountLabel(a)}`).join(" · ") : <>Conecte Instagram, TikTok, YouTube… em {ext("https://zernio.com/dashboard", "zernio.com")}</>}</p>
                   </div>
-                  {admin && <form action={disconnectZernio}><button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</button></form>}
+                  {admin && <form action={disconnectZernio}><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</SubmitButton></form>}
                 </div>
                 <p className="small text-ink-muted">Para postar, vá em Portfólio → Publicar nas redes.</p>
               </>
@@ -163,7 +164,7 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
                 {admin ? (
                   <StateForm action={saveZernio} className="flex flex-col gap-4">
                     <Field label="Chave de API do Zernio"><input name="zernio_key" type="password" autoComplete="off" required className="sd-field-input" /></Field>
-                    <button className="sd-btn sd-btn-primary self-start">Conectar</button>
+                    <SubmitButton className="sd-btn sd-btn-primary self-start">Conectar</SubmitButton>
                   </StateForm>
                 ) : <p className="small text-ink-muted">Só o dono ou um admin da produtora conecta o Zernio.</p>}
               </>
@@ -181,7 +182,7 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
                   <p className="body-strong">{g.client.name || "Conector"}</p>
                   <p className="small text-ink-muted">Conectado em {new Date(g.granted_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>
                 </div>
-                <form action={disconnectAi.bind(null, g.client.id)}><button className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</button></form>
+                <form action={disconnectAi.bind(null, g.client.id)}><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Desconectar</SubmitButton></form>
               </div>
             ))}
             <CopyLink path="/api/mcp" label="Copiar endereço do conector" className="sd-btn sd-btn-secondary sd-btn-sm self-start" />

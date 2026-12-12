@@ -1,25 +1,28 @@
 import Link from "next/link";
-import { requestClient, requireOrg } from "@/lib/org";
+import { pendingReviews, requestClient, requireOrg } from "@/lib/org";
 import { todaySP } from "@/lib/dates";
-import { formatBRL } from "@/lib/format";
+import { formatBRL, plural } from "@/lib/format";
 import { COLUMNS, columnIndex, daysUntil, projectTag, shortDate } from "@/lib/stages";
 import { Card, Empty, PageHeader, Row } from "@/components/page";
 import { StatusTag } from "@/components/ui";
 import { InstallCard } from "@/components/pwa";
+import { RollBRL } from "@/components/roll-number";
 
 const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-const DOTS = ["#9CA3AF", "#A78BFA", "#FF4D17", "#FBBF24", "#34D399"];
+const DOTS = ["#8C8C8C", "#6FB3A8", "#FF4D17", "#D9A441", "#6DBF8B"];
 const shiftMonth = (m: string, d: number) => { const [y, mo] = m.split("-").map(Number); return new Date(Date.UTC(y, mo - 1 + d, 1)).toISOString().slice(0, 7); };
 
 export default async function DashboardPage() {
   const supabase = await requestClient();
   // portão (login, produtora, assinatura) e dados na mesma ida: o RLS já limita as queries ao usuário
-  const [, { data: tx }, { data: projects }] = await Promise.all([
+  const today = todaySP();
+  const [, { data: tx }, { data: projects }, { data: shoots }, reviews] = await Promise.all([
     requireOrg(),
     supabase.from("transactions").select("id, kind, status, amount_cents, due_date, paid_at, description, projects(title)").neq("status", "cancelado"),
     supabase.from("projects").select("id, title, stage, due_date, clients(name)").neq("stage", "cancelado"),
+    supabase.from("shoot_days").select("id, title, call_time, location, projects(title)").eq("date", today).order("call_time"),
+    pendingReviews(),
   ]);
-  const today = todaySP();
   const month = today.slice(0, 7);
   const all = tx ?? [];
   const sum = (xs: { amount_cents: number }[]) => xs.reduce((a, t) => a + t.amount_cents, 0);
@@ -44,6 +47,9 @@ export default async function DashboardPage() {
     .filter((t) => t.kind === "receita" && t.status !== "pago" && t.due_date && daysUntil(t.due_date, today) <= 14)
     .sort((a, b) => a.due_date!.localeCompare(b.due_date!))
     .slice(0, 5);
+  const late = active.filter((p) => p.due_date && p.due_date < today);
+  const overdue = all.filter((t) => t.kind === "receita" && t.status !== "pago" && t.due_date && t.due_date < today);
+  const todayLabel = new Date(today + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
   const monthLabel = new Date(month + "-15").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 
   return (
@@ -51,16 +57,50 @@ export default async function DashboardPage() {
       <PageHeader title="Painel" kicker={monthLabel} />
       <InstallCard />
 
+      <Card title="Hoje" aside={<span className="small text-ink-muted">{todayLabel}</span>}>
+        {(shoots ?? []).map((s) => (
+          <Link key={s.id} href={`/diarias/${s.id}`} className="block hover:bg-surface-sunken">
+            <Row>
+              <p className="w-14 shrink-0 font-mono">{s.call_time?.slice(0, 5) ?? "—"}</p>
+              <div className="min-w-0 flex-1">
+                <p className="body-strong truncate">Diária · {s.projects?.title ?? s.title}</p>
+                {s.location && <p className="small truncate text-ink-muted">{s.location}</p>}
+              </div>
+              <span className="sd-tag sd-tag-producao">Captação</span>
+            </Row>
+          </Link>
+        ))}
+        {late.length > 0 && (
+          <Link href="/projetos?f=atrasado" className="block hover:bg-surface-sunken">
+            <Row><p className="body-strong min-w-0 flex-1">{plural(late.length, "projeto com entrega atrasada", "projetos com entrega atrasada")}</p><span className="sd-tag sd-tag-atrasado">Atrasado</span></Row>
+          </Link>
+        )}
+        {reviews > 0 && (
+          <Link href="/revisoes" className="block hover:bg-surface-sunken">
+            <Row><p className="body-strong min-w-0 flex-1">{plural(reviews, "ajuste pedido pelo cliente", "ajustes pedidos pelo cliente")}</p><span className="sd-tag sd-tag-revisao">Revisão</span></Row>
+          </Link>
+        )}
+        {overdue.length > 0 && (
+          <Link href="/financeiro" className="block hover:bg-surface-sunken">
+            <Row>
+              <p className="body-strong min-w-0 flex-1">{plural(overdue.length, "cobrança vencida", "cobranças vencidas")}</p>
+              <span className="font-mono text-erro-ink">{formatBRL(sum(overdue))}</span>
+            </Row>
+          </Link>
+        )}
+        {!shoots?.length && !late.length && !reviews && !overdue.length && <Empty title="Nada pendente hoje">Sem diária marcada, entrega atrasada, ajuste de cliente ou cobrança vencida.</Empty>}
+      </Card>
+
       <section className="sd-hero">
         <div className="flex flex-col gap-6">
           <div className="flex items-center gap-6">
             <div className="sd-ring" style={{ "--p": pct } as React.CSSProperties} role="img" aria-label={`${pct}% do previsto no mês já recebido`}>
               <span className="sd-ring-v">{pct}%</span>
-              <span className="label uppercase text-ink-muted">do mês</span>
+              <span className="label text-ink-muted">do mês</span>
             </div>
             <div className="min-w-0">
-              <p className="label uppercase text-ink-muted">Recebido em {MONTHS[Number(month.slice(5)) - 1]}</p>
-              <p className="sd-hero-value">{formatBRL(recebido)}</p>
+              <p className="label text-ink-muted">Recebido em {MONTHS[Number(month.slice(5)) - 1]}</p>
+              <p className="sd-hero-value"><RollBRL cents={recebido} /></p>
               <p className="small text-ink-muted">de {formatBRL(previsto)} previstos</p>
             </div>
           </div>
@@ -71,7 +111,7 @@ export default async function DashboardPage() {
               { label: "A pagar", v: aPagar, tone: "" },
             ].map((s) => (
               <div key={s.label} className="sd-mini">
-                <span className="label uppercase text-ink-muted">{s.label}</span>
+                <span className="label text-ink-muted">{s.label}</span>
                 <span className={`font-semibold ${s.tone}`}>{formatBRL(s.v)}</span>
               </div>
             ))}
@@ -80,7 +120,7 @@ export default async function DashboardPage() {
 
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="label uppercase text-ink-muted">Últimos 12 meses</p>
+            <p className="label text-ink-muted">Últimos 12 meses</p>
             <p className="font-mono text-xs text-ink-muted">{formatBRL(year)} recebidos</p>
           </div>
           <ol className="sd-bars" aria-label="Recebido por mês">
@@ -96,10 +136,10 @@ export default async function DashboardPage() {
       </section>
 
       <section className="sd-pipeline-strip">
-        <span className="label uppercase text-ink-muted">Pipeline · {active.length} ativos</span>
+        <span className="label text-ink-muted">Pipeline · {active.length} ativos</span>
         <div className="flex flex-wrap gap-x-5 gap-y-2">
           {perColumn.map((c, i) => (
-            <Link key={c.label} href="/projetos" className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted hover:text-ink">
+            <Link key={c.label} href={`/projetos#etapa-${i}`} className="flex items-center gap-2 text-[13px] text-ink-muted hover:text-ink">
               <span className="size-2 rounded-full" style={{ background: DOTS[i] }} aria-hidden />
               <b className="text-ink">{c.n}</b> {c.label}
             </Link>
@@ -126,12 +166,12 @@ export default async function DashboardPage() {
                 </Row>
               </Link>
             );
-          }) : <Empty title="Nenhuma entrega marcada" />}
+          }) : <Empty title="Nenhuma entrega marcada"><Link href="/projetos/novo">Criar projeto</Link></Empty>}
         </Card>
 
         <Card title="A receber · 14 dias" aside={<Link href="/financeiro" className="small text-ink-muted hover:text-ink">Financeiro</Link>}>
           {receivables.length ? receivables.map((t) => {
-            const late = daysUntil(t.due_date!, today) < 0;
+            const isLate = daysUntil(t.due_date!, today) < 0;
             return (
               <Row key={t.id}>
                 <div className="min-w-0 flex-1">
@@ -140,7 +180,7 @@ export default async function DashboardPage() {
                 </div>
                 <div className="text-right">
                   <p className="font-mono">{formatBRL(t.amount_cents)}</p>
-                  <p className={`small ${late ? "text-erro-ink" : "text-alerta-ink"}`}>{late ? "Vencido" : "Pendente"}</p>
+                  <p className={`small ${isLate ? "text-erro-ink" : "text-alerta-ink"}`}>{isLate ? "Vencido" : "Pendente"}</p>
                 </div>
               </Row>
             );

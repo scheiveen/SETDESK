@@ -54,7 +54,7 @@ export function NavList({ reviews, variant, keys, admin = false }: { reviews: nu
             <span className="sd-create-icon"><Icon size={18} strokeWidth={1.75} aria-hidden /></span>
             <span>
               <span className="block font-semibold">{label}</span>
-              <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">{hint}</span>
+              <span className="block text-[12px] text-ink-muted">{hint}</span>
             </span>
           </Link>
         ))}

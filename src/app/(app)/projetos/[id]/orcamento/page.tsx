@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { HScroll } from "@/components/hscroll";
 import { ExternalLink, Plus, Send, Trash2 } from "lucide-react";
@@ -34,7 +35,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
     return (
       <Card>
         <Empty title="Nenhum orçamento ainda">
-          <form action={createQuote.bind(null, id)} className="mt-3"><button className="sd-btn sd-btn-primary"><Plus size={18} /> Criar orçamento</button></form>
+          <form action={createQuote.bind(null, id)} className="mt-3"><SubmitButton className="sd-btn sd-btn-primary"><Plus size={18} /> Criar orçamento</SubmitButton></form>
         </Empty>
       </Card>
     );
@@ -72,7 +73,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
         {items.length ? (
           <HScroll>
           <table className="w-full [&_td.font-mono]:whitespace-nowrap">
-            <thead className="label uppercase text-ink-muted">
+            <thead className="label text-ink-muted">
               <tr className="border-b border-line"><th className="px-5 py-3 text-left">Item</th><th className="px-2 text-right">Qtd</th><th className="px-2 text-right">Unitário</th><th className="px-5 text-right">Total</th>{!locked && <th />}</tr>
             </thead>
             <tbody>
@@ -110,14 +111,14 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
                   </select>
                 </Field>
                 <Field label="Qtd" className="w-20 flex-none"><input name="quantity" inputMode="decimal" defaultValue="1" className="sd-field-input" /></Field>
-                <button className="sd-btn sd-btn-secondary"><Plus size={18} /> Adicionar</button>
+                <SubmitButton className="sd-btn sd-btn-secondary"><Plus size={18} /> Adicionar</SubmitButton>
               </form>
             )}
             <form action={addQuoteItem.bind(null, quote.id)} className="flex flex-wrap items-end gap-3">
               <Field label="Item avulso" className="flex-[3]"><input name="description" required placeholder="Drone (meia diária)" className="sd-field-input" /></Field>
               <Field label="Qtd" className="w-20 flex-none"><input name="quantity" inputMode="decimal" defaultValue="1" className="sd-field-input" /></Field>
               <Field label="Valor (R$)" className="w-32 flex-none"><input name="unit_price" required inputMode="decimal" placeholder="0,00" className="sd-field-input" /></Field>
-              <button className="sd-btn sd-btn-secondary"><Plus size={18} /> Adicionar</button>
+              <SubmitButton className="sd-btn sd-btn-secondary"><Plus size={18} /> Adicionar</SubmitButton>
             </form>
             <p className="small text-ink-muted"><Link href="/orcamentos" className="underline">Gerenciar catálogo</Link></p>
           </div>
@@ -139,10 +140,10 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Desconto (R$)"><input name="discount" inputMode="decimal" defaultValue={reais(quote.discount_cents)} placeholder="0,00" className="sd-field-input" /></Field>
-                <Field label="Válido até"><input name="valid_until" type="date" defaultValue={quote.valid_until ?? ""} className="sd-field-input [color-scheme:dark]" /></Field>
+                <Field label="Válido até"><input name="valid_until" type="date" defaultValue={quote.valid_until ?? ""} className="sd-field-input" /></Field>
               </div>
               <Field label="Observações para o cliente"><textarea name="notes" rows={3} defaultValue={quote.notes ?? ""} className="sd-field-input h-auto py-2" /></Field>
-              {!locked && <button className="sd-btn sd-btn-secondary self-start">Salvar condições</button>}
+              {!locked && <SubmitButton className="sd-btn sd-btn-secondary self-start">Salvar condições</SubmitButton>}
             </fieldset>
           </form>
           <p className="small border-t border-line px-5 py-3 text-ink-muted">
@@ -156,7 +157,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
                   <Field label="Nome" hint="Como aparece para o cliente. Ex.: 40% sinal + 2x no cartão"><input name="name" required maxLength={80} className="sd-field-input" /></Field>
                   <PlanBuilder />
                   <p className="small text-ink-muted">Fica salva em Configurações → Formas de pagamento para usar em outros orçamentos.</p>
-                  <button className="sd-btn sd-btn-primary self-start">Criar e usar neste orçamento</button>
+                  <SubmitButton className="sd-btn sd-btn-primary self-start">Criar e usar neste orçamento</SubmitButton>
                 </StateForm>
               </Modal>
             </div>
@@ -168,7 +169,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
             {!locked && <p className="small text-ink-muted">O cliente recebe uma página com o orçamento, baixa o PDF e aprova ali mesmo com o nome dele. Ao aprovar, as parcelas vão para o Financeiro.</p>}
             {draft && (
               <form action={setQuoteStatus.bind(null, quote.id, "enviado")}>
-                <button className="sd-btn sd-btn-primary w-full justify-center"><Send size={18} /> Marcar como enviado e gerar link</button>
+                <SubmitButton className="sd-btn sd-btn-primary w-full justify-center"><Send size={18} /> Marcar como enviado e gerar link</SubmitButton>
               </form>
             )}
             {!draft && (
@@ -180,7 +181,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
                   <WhatsAppLink phone={project.clients?.phone} message={`Olá! Segue o orçamento de "${project.title}":`} path={path} />
                 </div>
                 {quote.status === "enviado" && (
-                  <form action={setQuoteStatus.bind(null, quote.id, "rascunho")}><button className="sd-btn sd-btn-ghost sd-btn-sm">Voltar para rascunho</button></form>
+                  <form action={setQuoteStatus.bind(null, quote.id, "rascunho")}><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm">Voltar para rascunho</SubmitButton></form>
                 )}
               </>
             )}

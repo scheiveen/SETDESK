@@ -18,7 +18,7 @@ async function InviteView({ params }: { params: PageProps<"/convite/[token]">["p
   return (
     <PublicShell org={i.org_name} logo={i.org_logo}>
       <div>
-        <p className="label uppercase text-ink-muted">Convite</p>
+        <p className="label text-ink-muted">Convite</p>
         <h1 className="title-1 mt-1">Entrar na {i.org_name} no SETDESK</h1>
         <p className="body mt-2 text-ink-muted">Você vai usar o SETDESK da produtora como {i.role === "admin" ? "admin" : "membro"}: projetos, agenda, orçamentos e entregas, tudo junto.</p>
       </div>
