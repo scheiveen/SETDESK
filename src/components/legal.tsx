@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Mail } from "lucide-react";
-import { BackLink } from "@/components/back-link";
+import { ArrowLeft, Mail } from "lucide-react";
 
 // Moldura das páginas legais (privacidade e termos): abertura, índice, seções numeradas com resumo e contato.
 export const CONTACT = "setdesk.app.br@gmail.com";
@@ -10,6 +9,10 @@ export type Section = { id: string; title: string; summary?: string; body: React
 
 export function Contact() {
   return <a href={`mailto:${CONTACT}`}>{CONTACT}</a>;
+}
+
+function BackToLogin({ label }: { label: string }) {
+  return <Link href="/login" className="sd-btn sd-btn-ghost sd-btn-sm self-start print:hidden"><ArrowLeft size={16} aria-hidden /> {label}</Link>;
 }
 
 export function Legal({ kicker, title, intro, sections }: { kicker: string; title: string; intro: React.ReactNode; sections: Section[] }) {
@@ -31,7 +34,7 @@ export function Legal({ kicker, title, intro, sections }: { kicker: string; titl
       </header>
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-10">
-        <BackLink />
+        <BackToLogin label="Voltar ao login" />
         <section className="sd-hero !block -mt-4">
           <p className="label uppercase text-sinal-ink">{kicker}</p>
           <h1 className="mt-3 text-[clamp(2rem,6vw,3.25rem)] font-extrabold leading-[1.05] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>{title}</h1>
@@ -66,7 +69,7 @@ export function Legal({ kicker, title, intro, sections }: { kicker: string; titl
           </div>
           <a href={`mailto:${CONTACT}`} className="sd-btn sd-btn-primary self-start break-all">{CONTACT}</a>
         </section>
-        <BackLink label="Voltar ao login" />
+        <BackToLogin label="Voltar ao login" />
       </main>
 
       <footer className="small border-t border-line px-6 py-6 text-center text-ink-muted">
