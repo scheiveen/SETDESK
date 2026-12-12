@@ -157,3 +157,6 @@ body {
 .sd-sk-card { border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface-raised); }
 @keyframes sd-sk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .sd-sk { animation: none; } }
+
+/* Assinatura: o preço do cartão segue o ciclo escolhido (mensal x anual), sem JS. */
+form:has(input[name="cycle"][value="anual"]:checked) .sd-cyc-m, form:not(:has(input[name="cycle"][value="anual"]:checked)) .sd-cyc-a { display: none; }

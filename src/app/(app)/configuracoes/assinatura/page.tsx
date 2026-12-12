@@ -72,8 +72,10 @@ export default async function SubscriptionSettings() {
                     <input type="radio" name="plan" value={p.id} defaultChecked={p.id === sub?.plan_id} disabled={!isAdmin || (people ?? 0) > p.seats} className="size-4 accent-[var(--sinal)]" />
                   </span>
                   <span className="label text-ink-muted">{p.seats === 1 ? "1 pessoa" : `Até ${p.seats} pessoas`}</span>
-                  <span className="font-mono text-2xl font-semibold">{month ? <>{founder && <s className="mr-2 text-base text-ink-muted">{formatBRL(p.price_month_cents!)}</s>}{formatBRL(month)}<span className="text-sm text-ink-muted">/mês</span></> : <span className="text-base text-ink-muted">Preço a definir</span>}</span>
-                  {year ? <span className="small text-ink-muted">ou {formatBRL(year)}/ano{save ? ` · economize ${formatBRL(save)}` : ""}</span> : null}
+                  <span className="sd-cyc-m font-mono text-2xl font-semibold">{month ? <>{founder && <s className="mr-2 text-base text-ink-muted">{formatBRL(p.price_month_cents!)}</s>}{formatBRL(month)}<span className="text-sm text-ink-muted">/mês</span></> : <span className="text-base text-ink-muted">Preço a definir</span>}</span>
+                  {year ? <span className="sd-cyc-m small text-ink-muted">ou {formatBRL(year)}/ano{save ? ` · economize ${formatBRL(save)}` : ""}</span> : null}
+                  {year ? <span className="sd-cyc-a font-mono text-2xl font-semibold">{founder && p.price_year_cents && <s className="mr-2 text-base text-ink-muted">{formatBRL(p.price_year_cents)}</s>}{formatBRL(year)}<span className="text-sm text-ink-muted">/ano</span></span> : <span className="sd-cyc-a text-base text-ink-muted">Sem opção anual</span>}
+                  {year ? <span className="sd-cyc-a small text-ink-muted">equivale a {formatBRL(Math.round(year / 12))}/mês{save ? <> · <b className="text-croma-ink">economize {formatBRL(save)}</b></> : ""}</span> : null}
                   {(people ?? 0) > p.seats && <span className="small text-erro-ink">Sua produtora tem {people} pessoas</span>}
                   <ul className="flex flex-col gap-1.5 border-t border-line pt-3">
                     {INCLUDED.map((i) => <li key={i} className="small flex items-center gap-2"><Check size={14} className="text-croma-ink" /> {i}</li>)}
