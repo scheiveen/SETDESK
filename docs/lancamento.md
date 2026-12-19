@@ -6,7 +6,7 @@ Tudo já está pronto atrás de uma chave. Na ordem:
    - Ative a chave Pix na conta real do Asaas (sem ela o checkout não gera QR code).
    - Copie a chave da API de produção e rode `sh .env.asaas.sh production`.
    - Publique de novo e clique em **Admin → Assinaturas → Conectar webhook**.
-2. **Abrir os preços**: rodar `supabase/lancamento/abrir-precos.sql` no banco. Antes disso, visitantes não conseguem ler os preços.
+2. **Abrir os preços**: rodar `supabase/lancamento/abrir-precos.sql` no banco. Antes disso, visitantes não conseguem ler os preços. O mesmo arquivo fecha a lista de espera (quem entrasse depois ainda ganharia o preço de fundador).
 3. **Abrir o app**: na Vercel, criar `NEXT_PUBLIC_LAUNCHED=1` em Production e publicar de novo (Redeploy). Para conferir antes, só você vê: o preview da branch `lancamento` já tem essa variável.
 4. **Avisar a lista de espera**: Admin → Lista de espera → Copiar e-mails. Diga que quem criar a conta com **o mesmo e-mail** da lista ganha o preço de fundador (30% a menos enquanto a assinatura estiver ativa).
 

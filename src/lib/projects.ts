@@ -11,7 +11,18 @@ export type BoardProject = {
   tag: Tag;
 };
 
-export async function listProjects(supabase: Awaited<ReturnType<typeof createClient>>): Promise<BoardProject[]> {
+type Supa = Awaited<ReturnType<typeof createClient>>;
+
+// Cliente pelo nome (sem diferenciar maiúsculas); cadastra se não existir. Usado pelo app e pelo conector MCP.
+export async function clientIdByName(supabase: Supa, orgId: string, name: string) {
+  const { data: found } = await supabase.from("clients").select("id").ilike("name", name.replace(/[%_\\]/g, "\\$&")).limit(1).maybeSingle();
+  if (found) return found.id;
+  const { data, error } = await supabase.from("clients").insert({ org_id: orgId, name }).select("id").single();
+  if (error) throw new Error(error.message);
+  return data.id;
+}
+
+export async function listProjects(supabase: Supa): Promise<BoardProject[]> {
   const { data } = await supabase
     .from("projects")
     .select("id, title, kind, stage, due_date, created_at, clients(name), deliverables(approved_at, deliverable_versions(count))")

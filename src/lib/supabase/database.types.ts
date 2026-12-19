@@ -1630,6 +1630,7 @@ export type Database = {
         Args: {
           p_cycle: Database["public"]["Enums"]["billing_cycle"]
           p_plan: string
+          p_secret: string
         }
         Returns: undefined
       }
@@ -1649,7 +1650,7 @@ export type Database = {
         Returns: undefined
       }
       link_asaas_subscription: {
-        Args: { p_customer: string; p_pay_url: string; p_subscription: string }
+        Args: { p_customer: string; p_pay_url: string; p_secret: string; p_subscription: string }
         Returns: undefined
       }
       list_waitlist: {

@@ -97,9 +97,12 @@ export async function syncGoogle(supabase: Supa, orgId: string) {
   // só o recente e o futuro: reenviar todo o histórico a cada sync deixava a sincronização mais lenta a cada mês
   const from = addDays(todaySP(), -30);
   const events = toEvents(cal.shoots.filter((s) => s.date >= from), cal.deadlines.filter((d) => d.date >= from));
-  for (const ev of events) {
-    const put = await gcal(access, "PUT", `/calendars/${calId}/events/${ev.id}`, { ...ev, status: "confirmed" });
-    if (put.status === 404) await gcal(access, "POST", `/calendars/${calId}/events`, ev);
+  // 10 por vez: um por um ficava lento com a agenda cheia; tudo junto esbarra no limite do Google
+  for (let i = 0; i < events.length; i += 10) {
+    await Promise.all(events.slice(i, i + 10).map(async (ev) => {
+      const put = await gcal(access, "PUT", `/calendars/${calId}/events/${ev.id}`, { ...ev, status: "confirmed" });
+      if (put.status === 404) await gcal(access, "POST", `/calendars/${calId}/events`, ev);
+    }));
   }
   // só eventos marcados pelo SETDESK; shortcut: primeira página (até 2500), paginar se passar disso
   const list = await gcal(access, "GET", `/calendars/${calId}/events?maxResults=2500&timeMin=${from}T00:00:00-03:00&privateExtendedProperty=${encodeURIComponent(MARK + "=1")}`);

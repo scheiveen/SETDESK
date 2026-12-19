@@ -55,8 +55,8 @@ export const PLATFORM_HOOK_EVENTS = ["PAYMENT_CREATED", "PAYMENT_RECEIVED", "PAY
 export type AsaasPayment = { id: string; status: string; value: number; dueDate: string; invoiceUrl: string; externalReference?: string };
 type Call = NonNullable<ReturnType<typeof platformAsaas>>["call"];
 
-// O id gravado no banco pode ser trocado pelo dono/admin da produtora (RPC link_asaas_subscription):
-// só usamos o que tem formato de id do Asaas e cujo externalReference é a própria produtora.
+// Segunda conferência (o banco só grava o id pelo servidor): só usamos o que tem formato de id do Asaas
+// e cujo externalReference é a própria produtora.
 const SUB_ID = /^sub_[A-Za-z0-9]+$/;
 export async function ownSubscription(call: Call, subscriptionId: string, orgId: string) {
   if (!SUB_ID.test(subscriptionId)) throw new Error("Assinatura inválida.");

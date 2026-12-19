@@ -5,6 +5,8 @@ import { summarize } from "@/lib/finance";
 import { formatBRL, parseBRL } from "@/lib/format";
 import { addDays, todaySP } from "@/lib/dates";
 import { syncLater } from "@/lib/google";
+import { clientIdByName } from "@/lib/projects";
+import { quoteTotal } from "@/lib/quote";
 
 // Ferramentas do conector MCP (Claude, ChatGPT). Tudo roda com o token da própria pessoa: o RLS limita à produtora dela.
 // Sem apagar, cancelar cobrança ou enviar nada ao cliente: isso fica só dentro do SETDESK.
@@ -189,7 +191,7 @@ export async function callTool(name: string, a: Args, ctx: Ctx): Promise<unknown
         id: p.id, titulo: p.title, tipo: p.kind, etapa: p.stage, prazo: p.due_date, observacoes: p.notes, rodadas_de_revisao: p.review_rounds_included, cliente: p.clients,
         financeiro: { receita: formatBRL(m.receita), recebido: formatBRL(m.recebido), a_receber: formatBRL(m.pendente), vencido: formatBRL(m.atrasado), custos: formatBRL(m.custos), margem: formatBRL(m.margem), margem_pct: m.margemPct },
         diarias: p.shoot_days.map((d) => ({ data: d.date, titulo: d.title, chamada: d.call_time, local: d.location, equipe: d.shoot_crew.map((c) => ({ nome: c.people?.name, funcao: c.role, diaria: formatBRL(c.rate_cents), pago: !!c.paid_at })) })),
-        orcamentos: p.quotes.map((q) => ({ status: q.status, criado_em: q.created_at.slice(0, 10), total: formatBRL(q.quote_items.reduce((s, i) => s + Math.round(i.quantity * i.unit_price_cents), 0) - q.discount_cents), itens: q.quote_items.map((i) => `${i.quantity} × ${i.description} (${formatBRL(i.unit_price_cents)})`) })),
+        orcamentos: p.quotes.map((q) => ({ status: q.status, criado_em: q.created_at.slice(0, 10), total: formatBRL(quoteTotal(q.quote_items, q.discount_cents)), itens: q.quote_items.map((i) => `${i.quantity} × ${i.description} (${formatBRL(i.unit_price_cents)})`) })),
         lancamentos: p.transactions.map((t) => ({ descricao: t.description, tipo: t.kind, status: t.status, valor: formatBRL(t.amount_cents), vencimento: t.due_date, pago_em: t.paid_at?.slice(0, 10) ?? null, categoria: t.category })),
         link: `${origin}/projetos/${p.id}`,
       };
@@ -259,16 +261,7 @@ export async function callTool(name: string, a: Args, ctx: Ctx): Promise<unknown
       const due = date(a, "prazo");
       const stage = pick(a, "etapa", STAGES) ?? "orcamento";
       const clientName = text(a, "cliente");
-      let client_id: string | null = null;
-      if (clientName) {
-        const { data: found } = await db.from("clients").select("id").ilike("name", clientName.replace(/[%_\\]/g, "\\$&")).limit(1).maybeSingle();
-        client_id = found?.id ?? null;
-        if (!client_id) {
-          const { data: created, error } = await db.from("clients").insert({ org_id: orgId, name: clientName }).select("id").single();
-          check(error);
-          client_id = created!.id;
-        }
-      }
+      const client_id = clientName ? await clientIdByName(db, orgId, clientName).catch((e: Error) => check(e)) ?? null : null;
       const { data, error } = await db.from("projects").insert({ org_id: orgId, title, kind, stage, due_date: due, client_id }).select("id").single();
       check(error);
       if (due) syncLater(db, orgId);
@@ -308,8 +301,7 @@ export async function callTool(name: string, a: Args, ctx: Ctx): Promise<unknown
         await db.from("quotes").delete().eq("id", quote!.id); // não deixa orçamento vazio para trás
         check(ins.error);
       }
-      const total = items.reduce((s, it) => s + Math.round(it.quantity * it.unit_price_cents), 0);
-      return { criado: true, status: "rascunho", total: formatBRL(total), link: `${origin}/projetos/${projectId}/orcamento`, aviso: "Revise e envie ao cliente pelo SETDESK." };
+      return { criado: true, status: "rascunho", total: formatBRL(quoteTotal(items, 0)), link: `${origin}/projetos/${projectId}/orcamento`, aviso: "Revise e envie ao cliente pelo SETDESK." };
     }
     default:
       throw new ToolError(`Ferramenta desconhecida: ${name}`);

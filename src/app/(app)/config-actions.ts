@@ -11,6 +11,7 @@ import { parsePage } from "@/lib/public-page";
 import { DEFAULT_DOCK, DEFAULT_SIDE, DOCK_SIZE, parseNav } from "@/lib/nav";
 
 type S = { error?: string; ok?: string };
+const ONLY_ADMIN = "Só o dono ou um admin da produtora altera esses dados.";
 
 export async function saveProfile(_: S, f: FormData): Promise<S> {
   const { supabase, org } = await requireOrg();
@@ -19,11 +20,12 @@ export async function saveProfile(_: S, f: FormData): Promise<S> {
   if (!name) return { error: "Informe o nome da produtora." };
   if (slug && !/^[a-z0-9](-?[a-z0-9])*$/.test(slug)) return { error: "Endereço: só letras minúsculas, números e hífen." };
   if (slug && (slug.length < 3 || slug.length > 40)) return { error: "Endereço: de 3 a 40 caracteres." };
-  const { error } = await supabase.from("organizations").update({
+  const { data, error } = await supabase.from("organizations").update({
     name, slug, bio: optStr(f, "bio"), city: optStr(f, "city"), whatsapp: optPhone(f, "whatsapp"),
     instagram: optStr(f, "instagram")?.replace(/^@/, "") ?? null, public_email: optStr(f, "public_email"),
-  }).eq("id", org.id);
+  }).eq("id", org.id).select("id");
   if (error) return { error: error.code === "23505" ? "Esse endereço já está em uso." : "Não foi possível salvar." };
+  if (!data.length) return { error: ONLY_ADMIN };
   refresh();
   return { ok: "Salvo." };
 }
@@ -31,8 +33,9 @@ export async function saveProfile(_: S, f: FormData): Promise<S> {
 export async function saveBillingReminders(_: S, f: FormData): Promise<S> {
   const { supabase, org } = await requireOrg();
   const on = str(f, "billing_reminders") === "on";
-  const { error } = await supabase.from("organizations").update({ billing_reminders: on }).eq("id", org.id);
+  const { data, error } = await supabase.from("organizations").update({ billing_reminders: on }).eq("id", org.id).select("id");
   if (error) return { error: "Não foi possível salvar." };
+  if (!data.length) return { error: ONLY_ADMIN };
   refresh();
   return { ok: on ? "Lembretes ligados." : "Lembretes desligados." };
 }
@@ -107,8 +110,9 @@ export async function saveLogo(_: S, f: FormData): Promise<S> {
   const { error } = await supabase.storage.from("avatars").upload(path, file, { upsert: true, contentType: file.type });
   if (error) return { error: "Não foi possível enviar o logo." };
   const url = `${supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
-  const { error: e2 } = await supabase.from("organizations").update(docs ? { doc_logo_url: url } : { logo_url: url }).eq("id", org.id);
+  const { data, error: e2 } = await supabase.from("organizations").update(docs ? { doc_logo_url: url } : { logo_url: url }).eq("id", org.id).select("id");
   if (e2) return { error: "Logo enviado, mas não foi possível salvar na produtora." };
+  if (!data.length) return { error: ONLY_ADMIN };
   refresh();
   return { ok: "Logo atualizado." };
 }
@@ -220,12 +224,13 @@ export async function savePublicPage(part: "quote" | "portfolio" | "other", _: S
 // Dados legais e de pagamento: entram nos contratos e na página do orçamento.
 export async function saveLegal(_: S, f: FormData): Promise<S> {
   const { supabase, org } = await requireOrg();
-  const { error } = await supabase.from("organizations").update({
+  const { data, error } = await supabase.from("organizations").update({
     legal_name: optStr(f, "legal_name"), document: optStr(f, "document"), address: optStr(f, "address"),
     legal_rep: optStr(f, "legal_rep"), legal_rep_document: optStr(f, "legal_rep_document"),
     pix_key: optStr(f, "pix_key"), bank_info: optStr(f, "bank_info"),
-  }).eq("id", org.id);
+  }).eq("id", org.id).select("id");
   if (error) return { error: "Não foi possível salvar." };
+  if (!data.length) return { error: ONLY_ADMIN };
   refresh();
   return { ok: "Salvo. Os próximos contratos já saem com esses dados." };
 }

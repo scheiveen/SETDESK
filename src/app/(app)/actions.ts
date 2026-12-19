@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { syncLater } from "@/lib/google";
 import { requireOrg } from "@/lib/org";
+import { clientIdByName } from "@/lib/projects";
 import { parseBRL } from "@/lib/format";
 import { KIND_LABEL, COLUMNS, type Kind, type Stage } from "@/lib/stages";
 
@@ -25,16 +26,7 @@ export async function createProject(form: FormData) {
   )
     throw new Error("Dados inválidos");
 
-  let client_id: string | null = null;
-  if (clientName) {
-    const { data: found } = await supabase.from("clients").select("id").ilike("name", clientName.replace(/[%_\\]/g, "\\$&")).limit(1).maybeSingle();
-    client_id = found?.id ?? null;
-    if (!client_id) {
-      const { data: created, error } = await supabase.from("clients").insert({ org_id: org.id, name: clientName }).select("id").single();
-      if (error) throw new Error(error.message);
-      client_id = created.id;
-    }
-  }
+  const client_id = clientName ? await clientIdByName(supabase, org.id, clientName) : null;
 
   const { data, error } = await supabase
     .from("projects")

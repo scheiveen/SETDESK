@@ -17,14 +17,15 @@ export async function choosePlan(_: S, f: FormData): Promise<S> {
   const { supabase, org, user } = await requireOrg();
   const cycle = str(f, "cycle") === "anual" ? "anual" : "mensal";
   const planId = str(f, "plan");
+  const p_secret = process.env.CRON_SECRET ?? ""; // o banco só aceita mudança de plano vinda do servidor
   const { data: prev } = await supabase.from("subscriptions").select("plan_id, cycle").eq("org_id", org.id).single();
-  const { error } = await supabase.rpc("choose_plan", { p_plan: planId, p_cycle: cycle });
-  if (error) return { error: error.message.includes("só o dono") ? "Só o dono ou um admin da produtora muda o plano." : error.message };
+  const { error } = await supabase.rpc("choose_plan", { p_plan: planId, p_cycle: cycle, p_secret });
+  if (error) return { error: error.message.includes("só o dono") ? "Só o dono ou um admin da produtora muda o plano." : error.message.includes("token") ? "Troca de plano indisponível: falta o CRON_SECRET no servidor ou o cadastro dele no banco." : error.message };
   const pay = platformAsaas();
   if (!pay) { refresh(); return { ok: "Plano escolhido. O pagamento pelo Asaas será liberado em breve." }; }
   // o banco já trocou o plano: se a cobrança não acompanhar, volta ao anterior (plano e valor cobrado nunca divergem)
   const undo = async (r: S) => {
-    if (prev) await supabase.rpc("choose_plan", { p_plan: prev.plan_id, p_cycle: prev.cycle });
+    if (prev) await supabase.rpc("choose_plan", { p_plan: prev.plan_id, p_cycle: prev.cycle, p_secret });
     return r;
   };
 
@@ -60,7 +61,7 @@ export async function choosePlan(_: S, f: FormData): Promise<S> {
     }
     const { data: pending } = await pay.call<{ data: { invoiceUrl: string }[] }>(`/subscriptions/${subscription}/payments?status=PENDING&limit=1`);
     const payUrl = pending[0]?.invoiceUrl ?? "";
-    const { error: linkErr } = await supabase.rpc("link_asaas_subscription", { p_customer: customer, p_subscription: subscription, p_pay_url: payUrl });
+    const { error: linkErr } = await supabase.rpc("link_asaas_subscription", { p_customer: customer, p_subscription: subscription, p_pay_url: payUrl, p_secret });
     if (linkErr) return { error: "A cobrança foi criada, mas não deu para salvar. Tente de novo." };
   } catch (e) {
     return undo({ error: (e as Error).message });

@@ -5,17 +5,23 @@ import { todaySP } from "@/lib/dates";
 import { deliveryExpiryEmail, deliveryWarnWindow, dueWindow, reminderEmail, reminderStage } from "@/lib/cobranca";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { dateSP } from "@/lib/report";
+import { isBlocked } from "@/lib/billing";
 
 type Row = {
+  org_id: string; sub: Parameters<typeof isBlocked>[0] | null;
   id: string; description: string; amount_cents: number; due_date: string; status: string; invoice_url: string | null; created_at: string;
   project_title: string; client_name: string | null; client_email: string | null;
   org_name: string; org_email: string | null; org_whatsapp: string | null; pix_key: string | null; sent: string[];
 };
 
 type Delivery = {
+  org_id: string;
   id: string; title: string; token: string; expires_at: string; project_title: string; client_name: string | null; client_email: string | null;
   org_name: string; org_email: string | null; org_whatsapp: string | null;
 };
+
+// shortcut: teto de e-mails por produtora a cada execução (1 por dia), para conta de teste não virar disparador de spam; subir se uma produtora real passar disso
+const MAX_PER_ORG = 50;
 
 function sameSecret(got: string, expected: string) {
   const a = Buffer.from(got), b = Buffer.from(expected);
@@ -38,12 +44,20 @@ export async function GET(req: Request) {
   const { data, error } = await supabase.rpc("billing_reminder_candidates", { p_secret: secret, p_from: from, p_to: to });
   if (error) return Response.json({ error: error.message.includes("token") ? "segredo não cadastrado no banco" : "erro ao ler cobranças" }, { status: 500 });
 
-  const out = { today, checked: 0, sent: 0, failed: 0, noEmail: 0, planned: [] as { id: string; stage: string }[] };
+  const perOrg = new Map<string, number>();
+  const overCap = (org: string) => {
+    const n = (perOrg.get(org) ?? 0) + 1;
+    perOrg.set(org, n);
+    return n > MAX_PER_ORG;
+  };
+  const out = { today, checked: 0, sent: 0, failed: 0, noEmail: 0, blocked: 0, capped: 0, planned: [] as { id: string; stage: string }[] };
   for (const r of (data ?? []) as unknown as Row[]) {
     out.checked++;
     const stage = reminderStage({ due_date: r.due_date, status: r.status, created_on: dateSP(r.created_at), sent: r.sent }, today);
     if (!stage) continue;
     if (!r.client_email) { out.noEmail++; continue; }
+    if (r.sub && isBlocked(r.sub)) { out.blocked++; continue; } // assinatura bloqueada não dispara e-mail
+    if (overCap(r.org_id)) { out.capped++; continue; }
     out.planned.push({ id: r.id, stage });
     if (dry) continue;
 
@@ -67,11 +81,12 @@ export async function GET(req: Request) {
   // Aviso de link de entrega perto de expirar (um por entrega).
   const w = deliveryWarnWindow(today);
   const { data: dels, error: delErr } = await supabase.rpc("delivery_expiry_candidates", { p_secret: secret, p_from: w.from, p_to: w.to });
-  const deliveries = { checked: 0, sent: 0, failed: 0, noEmail: 0, planned: [] as string[], error: delErr ? "erro ao ler entregas" : undefined };
+  const deliveries = { checked: 0, sent: 0, failed: 0, noEmail: 0, capped: 0, planned: [] as string[], error: delErr ? "erro ao ler entregas" : undefined };
   const base = process.env.APP_URL?.replace(/\/$/, "") ?? new URL(req.url).origin;
   for (const d of (dels ?? []) as unknown as Delivery[]) {
     deliveries.checked++;
     if (!d.client_email) { deliveries.noEmail++; continue; }
+    if (overCap(d.org_id)) { deliveries.capped++; continue; }
     deliveries.planned.push(d.id);
     if (dry) continue;
     const { data: claimed } = await supabase.rpc("delivery_expiry_claim", { p_secret: secret, p_delivery: d.id, p_claim: true });
