@@ -58,7 +58,7 @@ export default async function InstagramAdmin({ searchParams }: PageProps<"/admin
         {lastSync && <span className="small ml-auto text-ink-muted">Atualizado em {new Date(lastSync).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })}</span>}
       </div>
 
-      {error ? <p role="alert" className="rounded-[var(--radius-sm)] bg-erro-soft px-5 py-4 text-erro-ink">{error}</p> : (
+      {error ? <p role="alert" className="rounded-[var(--radius-sm)] bg-erro-soft px-6 py-4 text-erro-ink">{error}</p> : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <Stat label="Posts" value={String(posts.length)} />
@@ -79,9 +79,9 @@ export default async function InstagramAdmin({ searchParams }: PageProps<"/admin
                         : <span className="small absolute inset-0 grid place-items-center text-ink-muted">Capa indisponível</span>}
                       <span className="sd-tag absolute left-3 top-3">{KIND[p.mediaProductType ?? ""] ?? p.mediaType ?? "Post"}</span>
                     </a>
-                    <div className="flex flex-1 flex-col gap-3 p-4">
+                    <div className="flex flex-1 flex-col gap-4 p-4">
                       <p className="small line-clamp-2 text-ink-muted">{p.content || "Sem legenda"}</p>
-                      <dl className="grid grid-cols-3 gap-x-3 gap-y-2">
+                      <dl className="grid grid-cols-3 gap-x-4 gap-y-2">
                         {([["Alcance", a.reach], ["Views", a.views], ["Curtidas", a.likes], ["Coment.", a.comments], ["Salvos", a.saves], ["Compart.", a.shares]] as const).map(([l, v]) => (
                           <div key={l}><dt className="small text-ink-muted">{l}</dt><dd className="body-strong font-mono">{n(v)}</dd></div>
                         ))}

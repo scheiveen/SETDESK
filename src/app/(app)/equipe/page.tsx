@@ -34,7 +34,7 @@ export default async function TeamPage() {
     <div className="flex flex-col gap-8">
       <PageHeader title="Equipe" crumbs={[{ href: "/configuracoes", label: "Configurações" }]} />
       <Card title="Adicionar pessoa">
-        <form action={savePerson.bind(null, null)} className="flex flex-col gap-4 p-5">
+        <form action={savePerson.bind(null, null)} className="flex flex-col gap-4 p-6">
           <PersonFields />
           <p className="small text-ink-muted">Freelancers não contam como usuário: entram aqui para escalar nas diárias e somar no custo do projeto.</p>
           <SubmitButton className="sd-btn sd-btn-secondary self-start"><Plus size={18} strokeWidth={1.75} /> Adicionar</SubmitButton>
@@ -46,7 +46,7 @@ export default async function TeamPage() {
             <EditRow
               key={p.id}
               summary={
-                <div className="sd-row flex items-center gap-3">
+                <div className="sd-row flex items-center gap-4">
                   <Avatar name={p.name} size={32} />
                   <div className="min-w-0 flex-1">
                     <p className="body-strong">{p.name} {p.is_core && <span className="sd-tag ml-2">Núcleo</span>}</p>

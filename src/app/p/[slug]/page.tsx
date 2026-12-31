@@ -45,13 +45,13 @@ async function PortfolioView({ params }: { params: PageProps<"/p/[slug]">["param
   // a ordem (e o que aparece) é a que a produtora escolheu em Configurações › Páginas do cliente
   const sections: Record<string, React.ReactNode> = {
     trabalhos: p.items.length > 0 && (
-          <section className="flex flex-col gap-5">
+          <section className="flex flex-col gap-6">
             <h2 className="label text-sinal-ink">{cfg.worksTitle || "Trabalhos"}</h2>
             <div className="flex flex-col gap-10">
               {p.items.map((i, n) => {
                 const src = embed(i.video_url);
                 return (
-                  <figure key={n} className="flex flex-col gap-3">
+                  <figure key={n} className="flex flex-col gap-4">
                     {src ? <iframe src={src} title={i.title} allow="fullscreen; picture-in-picture" loading="lazy" className="aspect-video w-full rounded-[var(--radius-md)] border border-line bg-black shadow-[var(--shadow-card)]" /> : <a href={i.video_url} className="underline">{i.title}</a>}
                     <figcaption>
                       <p className="body-strong">{i.title}</p>
@@ -65,7 +65,7 @@ async function PortfolioView({ params }: { params: PageProps<"/p/[slug]">["param
         ),
     contato: (
         <section id="contato" className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-raised shadow-[var(--shadow-card)]">
-          <div className="flex flex-col gap-3 bg-sinal p-6 sm:p-8" style={{ color: "var(--on-sinal)" }}>
+          <div className="flex flex-col gap-4 bg-sinal p-6 sm:p-8" style={{ color: "var(--on-sinal)" }}>
             <h2 className="text-[clamp(1.6rem,3.2vw,2.4rem)] font-extrabold leading-[1.08] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>{cfg.ctaTitle || "Vamos fazer seu vídeo?"}</h2>
             <p className="body whitespace-pre-line opacity-85">{cfg.ctaText || `Conte o que você precisa. ${p.name} responde com uma proposta.`}</p>
           </div>
@@ -88,7 +88,7 @@ async function PortfolioView({ params }: { params: PageProps<"/p/[slug]">["param
       <div aria-hidden className="h-1.5 bg-sinal" />
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-6 py-10">
         <header className="sd-hero !block">
-          <div className="flex flex-col items-start gap-5">
+          <div className="flex flex-col items-start gap-6">
             <BrandLogo org={p.name} logo={p.logo} size={84} />
             <div className="min-w-0">
               {p.city && <p className="label text-sinal-ink">{p.city}</p>}

@@ -17,18 +17,18 @@ export default async function ProducerSettings() {
     <div className="flex flex-col gap-8">
       <PageHeader title="Produtora" crumbs={[{ href: "/configuracoes", label: "Configurações" }]} />
       <Card title="Logo">
-        <StateForm action={saveLogo} className="flex flex-wrap items-center gap-6 p-5">
+        <StateForm action={saveLogo} className="flex flex-wrap items-center gap-6 p-6">
           <ImageField name="logo" current={o.logo_url} fallback={o.name[0]?.toUpperCase()} label="Novo logo" hint="JPG, PNG ou WebP, até 2 MB. Quadrado fica melhor. Aparece no menu lateral."
             boxClass="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[24px] bg-sinal text-4xl font-extrabold" boxStyle={{ color: "var(--on-sinal)" }}>
             <SubmitButton className="sd-btn sd-btn-primary self-start">Salvar logo</SubmitButton>
           </ImageField>
         </StateForm>
         {o.logo_url && (
-          <form action={removeLogo} className="border-t border-line p-5">
+          <form action={removeLogo} className="border-t border-line p-6">
             <SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Remover logo</SubmitButton>
           </form>
         )}
-        <StateForm action={saveLogo} className="flex flex-wrap items-center gap-6 border-t border-line p-5">
+        <StateForm action={saveLogo} className="flex flex-wrap items-center gap-6 border-t border-line p-6">
           <input type="hidden" name="target" value="docs" />
           <ImageField name="logo" current={o.doc_logo_url ?? o.logo_url} fallback="Sem logo" label="Logo nos documentos"
             hint={o.doc_logo_url ? "Portfólio, orçamentos, contratos, briefings e entregas usam este logo." : "Portfólio, orçamentos, contratos, briefings e entregas usam o mesmo logo do menu. Se quiser outro só para eles, envie aqui."}
@@ -37,14 +37,14 @@ export default async function ProducerSettings() {
           </ImageField>
         </StateForm>
         {o.doc_logo_url && (
-          <form action={removeLogo} className="border-t border-line p-5">
+          <form action={removeLogo} className="border-t border-line p-6">
             <input type="hidden" name="target" value="docs" />
             <SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm">Voltar a usar o logo do menu</SubmitButton>
           </form>
         )}
       </Card>
       <Card title="Páginas do cliente">
-        <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-6">
           <p className="text-ink-muted">Cores, textos e ordem das seções de orçamentos, contratos, briefings, entregas e portfólio.</p>
           <Link href="/configuracoes/paginas" className="sd-btn sd-btn-secondary sd-btn-sm">Personalizar</Link>
         </div>
@@ -84,7 +84,7 @@ export default async function ProducerSettings() {
 
       {o.slug && (
         <Card title="Portfólio">
-          <div className="flex flex-wrap gap-2 p-5">
+          <div className="flex flex-wrap gap-2 p-6">
             <Link href={`/p/${o.slug}`} target="_blank" className="sd-btn sd-btn-secondary sd-btn-sm"><ExternalLink size={14} /> Abrir portfólio</Link>
             <CopyLink path={`/p/${o.slug}`} label="Copiar link (bio)" className="sd-btn sd-btn-secondary sd-btn-sm" />
           </div>

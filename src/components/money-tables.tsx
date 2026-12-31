@@ -70,7 +70,7 @@ export function TxList({ items, kind, showProject = false, project }: {
                 <form action={setTransactionStatus.bind(null, t.id, "cancelado")}><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon" title="Cancelar" aria-label="Cancelar"><X size={14} /></SubmitButton></form>
               )}
               {!t.external_id && (
-                <form action={deleteTransaction.bind(null, t.id)} className="ml-3"><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon" title="Excluir" aria-label="Excluir"><Trash2 size={14} /></SubmitButton></form>
+                <form action={deleteTransaction.bind(null, t.id)} className="ml-4"><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon" title="Excluir" aria-label="Excluir"><Trash2 size={14} /></SubmitButton></form>
               )}
             </div>
           </Row>

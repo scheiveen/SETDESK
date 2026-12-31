@@ -32,7 +32,7 @@ export function Checkout({ amount, invoiceUrl, pix, defaults }: Props) {
   }, [router]);
 
   const row = (id: "pix" | "card", Icon: typeof QrCode, title: string, hint: string) => (
-    <label className="flex cursor-pointer items-center gap-3 px-4 py-3.5">
+    <label className="flex cursor-pointer items-center gap-4 px-4 py-4">
       <input type="radio" name="method" checked={method === id} onChange={() => setMethod(id)} className="size-4 accent-[var(--sinal)]" />
       <Icon size={18} className="text-ink-muted" />
       <span className="body-strong">{title}</span>
@@ -53,7 +53,7 @@ export function Checkout({ amount, invoiceUrl, pix, defaults }: Props) {
                   {/* eslint-disable-next-line @next/next/no-img-element -- QR em base64 vindo do Asaas */}
                   <img src={`data:image/png;base64,${pix.image}`} alt="QR code Pix" width={200} height={200} className="size-[200px] rounded-[var(--radius-sm)] border border-line bg-white p-2" />
                   <p className="small text-center text-ink-muted">Abra o app do banco, escolha Pix e escaneie o código.<br />Ou use Pix copia e cola:</p>
-                  <div className="flex w-full min-w-0 items-center gap-2 rounded-[var(--radius-sm)] border border-line bg-surface-sunken p-1.5 pl-3">
+                  <div className="flex w-full min-w-0 items-center gap-2 rounded-[var(--radius-sm)] border border-line bg-surface-sunken p-2 pl-4">
                     <code className="min-w-0 flex-1 truncate font-mono text-xs text-ink-muted">{pix.payload}</code>
                     <CopyText text={pix.payload} label="Copiar" className="sd-btn sd-btn-primary sd-btn-sm shrink-0" />
                   </div>
@@ -88,7 +88,7 @@ function CardForm({ amount, defaults }: { amount: string; defaults: Props["defau
         <div className="sd-pay-group">
           <span className="relative block">
             <input name="number" required aria-label="Número do cartão" inputMode="numeric" autoComplete="cc-number" placeholder="1234 1234 1234 1234" value={number} onChange={(e) => setNumber(maskCard(e.target.value))} className="pr-24 font-mono" />
-            {brand && <span className="absolute right-3 top-1/2 -translate-y-1/2 rounded-[var(--radius-xs)] border border-line px-2 py-0.5 text-xs font-semibold">{brand}</span>}
+            {brand && <span className="absolute right-3 top-1/2 -translate-y-1/2 rounded-[var(--radius-xs)] border border-line px-2 py-1 text-xs font-semibold">{brand}</span>}
           </span>
           <span className="grid grid-cols-2">
             <input name="expiry" required aria-label="Validade" inputMode="numeric" autoComplete="cc-exp" placeholder="MM/AA" value={expiry} onChange={(e) => setExpiry(maskExpiry(e.target.value))} className="font-mono" />

@@ -29,7 +29,7 @@ export default async function AsaasTest() {
       <PageHeader title="Admin" kicker="SETDESK" />
       <AdminTabs />
       {!sandbox ? (
-        <Card title="Teste do Asaas"><p className="p-5 small text-ink-muted">Esta página só funciona com a chave do sandbox do Asaas configurada.</p></Card>
+        <Card title="Teste do Asaas"><p className="p-6 small text-ink-muted">Esta página só funciona com a chave do sandbox do Asaas configurada.</p></Card>
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-3">
@@ -38,10 +38,10 @@ export default async function AsaasTest() {
             <Stat label={sub?.status === "ativa" ? "Pago até" : "Teste até"} value={br(sub?.status === "ativa" ? sub.current_period_end : sub?.trial_ends_at ?? null)} />
           </div>
           <Card title={`Roteiro · ${org.name} no sandbox`}>
-            <ol className="flex flex-col gap-3 p-5">
-              {steps.map((s, i) => <li key={i} className="flex gap-3 small"><span className="font-mono text-ink-muted">0{i + 1}</span><span>{s}</span></li>)}
+            <ol className="flex flex-col gap-4 p-6">
+              {steps.map((s, i) => <li key={i} className="flex gap-4 small"><span className="font-mono text-ink-muted">0{i + 1}</span><span>{s}</span></li>)}
             </ol>
-            <div className="flex flex-wrap items-center gap-3 border-t border-line p-5">
+            <div className="flex flex-wrap items-center gap-4 border-t border-line p-6">
               <span className="small min-w-0 flex-1 text-ink-muted">{sub?.asaas_subscription_id ? <>Assinatura no Asaas: <b className="font-mono">{sub.asaas_subscription_id}</b></> : "Nenhuma assinatura criada ainda."}</span>
               {sub?.pay_url && <a href={sub.pay_url} target="_blank" rel="noreferrer" className="sd-btn sd-btn-secondary sd-btn-sm"><ExternalLink size={14} /> Abrir fatura</a>}
             </div>

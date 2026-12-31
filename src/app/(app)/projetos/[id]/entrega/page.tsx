@@ -63,14 +63,14 @@ export default async function DeliveryTab({ params }: PageProps<"/projetos/[id]/
                 <form action={removeDeliveryFile.bind(null, f.id)}><button aria-label={`Remover ${f.label}`} className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon"><Trash2 size={14} /></button></form>
               </Row>
             ))}
-            <form action={addDeliveryFile.bind(null, d.id)} className="flex flex-wrap items-end gap-3 p-5">
+            <form action={addDeliveryFile.bind(null, d.id)} className="flex flex-wrap items-end gap-4 p-6">
               <Field label="Arquivo" className="flex-1"><input name="label" required placeholder="Clipe final 16:9 · ProRes 422" className="sd-field-input" /></Field>
               <Field label="Link (Drive, Dropbox, WeTransfer, Vimeo)" className="flex-[2]"><input name="url" type="url" required placeholder="https://" className="sd-field-input" /></Field>
               <SubmitButton className="sd-btn sd-btn-secondary"><Plus size={16} /> Adicionar</SubmitButton>
             </form>
             <details className="border-t border-line">
-              <summary className="small cursor-pointer px-5 py-3 text-ink-muted">Configurações da entrega</summary>
-              <form action={updateDelivery.bind(null, d.id)} className="flex flex-col gap-4 px-5 pb-5">
+              <summary className="small cursor-pointer px-6 py-4 text-ink-muted">Configurações da entrega</summary>
+              <form action={updateDelivery.bind(null, d.id)} className="flex flex-col gap-4 px-6 pb-6">
                 <DeliveryFields d={d} />
                 <div className="flex gap-2">
                   <SubmitButton className="sd-btn sd-btn-secondary">Salvar</SubmitButton>
@@ -84,7 +84,7 @@ export default async function DeliveryTab({ params }: PageProps<"/projetos/[id]/
 
       <Card title="Nova entrega">
         {!deliveries?.length && <Empty title="Nenhuma entrega ainda">Uma página com a sua marca, todos os formatos finais e prazo de validade.</Empty>}
-        <form action={createDelivery.bind(null, id)} className="flex flex-col gap-4 p-5">
+        <form action={createDelivery.bind(null, id)} className="flex flex-col gap-4 p-6">
           <DeliveryFields />
           <SubmitButton className="sd-btn sd-btn-primary self-start"><Plus size={16} /> Criar entrega</SubmitButton>
         </form>

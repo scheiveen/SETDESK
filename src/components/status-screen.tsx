@@ -22,7 +22,7 @@ export function StatusScreen({ code, rec, title, text, digest, full = true, chil
           <p className="font-mono text-[clamp(28px,9vw,44px)] leading-none tabular-nums text-sinal-ink">{code}</p>
         </div>
       </div>
-      <div className="flex max-w-md flex-col gap-3">
+      <div className="flex max-w-md flex-col gap-4">
         <h1 className="title-1 text-balance">{title}</h1>
         <p className="body text-ink-muted text-pretty">{text}</p>
       </div>

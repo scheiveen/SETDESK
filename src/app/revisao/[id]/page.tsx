@@ -45,7 +45,7 @@ async function Loader({ params }: { params: PageProps<"/revisao/[id]">["params"]
       onComment={addTeamComment}
       onResolve={setCommentResolved}
       newVersion={
-        <form action={addVersion.bind(null, d.id)} className="flex flex-wrap items-end gap-3 rounded-[var(--radius-md)] border border-line bg-surface-raised p-4">
+        <form action={addVersion.bind(null, d.id)} className="flex flex-wrap items-end gap-4 rounded-[var(--radius-md)] border border-line bg-surface-raised p-4">
           <label className="sd-field min-w-0 flex-[2]">
             <span className="sd-field-label">Link da V{next}</span>
             <input name="video_url" type="url" required placeholder="https://vimeo.com/…" className="sd-field-input" />

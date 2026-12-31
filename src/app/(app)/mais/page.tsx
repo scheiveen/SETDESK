@@ -17,7 +17,7 @@ export default async function MorePage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Mais" />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {options.map(({ href, label, hint, Icon, color }) => (
           <Link key={href} href={href} className="sd-option" style={{ "--c": color } as React.CSSProperties}>
             <span className="sd-option-icon"><Icon size={22} strokeWidth={1.75} aria-hidden /></span>

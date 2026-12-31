@@ -23,13 +23,13 @@ async function Head({ params }: { params: LayoutProps<"/projetos/[id]">["params"
         <span className="label">{KIND_LABEL[project.kind]}</span>
         {project.clients?.name && <span>{project.clients.name}</span>}
         {project.due_date && (
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-2">
             <Upload size={16} strokeWidth={1.75} aria-hidden /> Entrega <span className="font-mono text-ink">{shortDate(project.due_date).dm}</span>
             {days !== null && <span className={tag.kind === "atrasado" ? "text-erro-ink" : ""}>· {days > 0 ? `faltam ${days} dias` : days === 0 ? "hoje" : `${-days} dias atrás`}</span>}
           </span>
         )}
       </div>
-      <div className="rounded-[var(--radius-md)] border border-line bg-surface-raised p-5">
+      <div className="rounded-[var(--radius-md)] border border-line bg-surface-raised p-6">
         <Pipeline current={columnIndex(project.stage)} action={moveProject.bind(null, project.id)} />
       </div>
       <Tabs

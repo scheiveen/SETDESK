@@ -49,7 +49,7 @@ export default async function PaySubscription() {
     <main className="sd-pay">
       <section data-theme="ilha" className="sd-pay-sum">
         <div className="sd-pay-in">
-          <Link href={BACK} className="inline-flex items-center gap-3 self-start text-ink-muted hover:text-ink">
+          <Link href={BACK} className="inline-flex items-center gap-4 self-start text-ink-muted hover:text-ink">
             <ArrowLeft size={18} />
             {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
             <img src="/brand/setdesk-logo-horizontal-negativo.svg" alt="SETDESK" width={116} height={14} />
@@ -81,8 +81,8 @@ export default async function PaySubscription() {
             {INCLUDED.map((i) => <li key={i} className="small flex items-center gap-2 text-ink-muted"><Check size={14} className="text-croma-ink" /> {i}</li>)}
           </ul>
 
-          <p className="small mt-auto hidden items-center gap-3 text-ink-muted lg:flex">
-            <span className="inline-flex items-center gap-1.5"><Lock size={13} /> Processado pelo Asaas</span>
+          <p className="small mt-auto hidden items-center gap-4 text-ink-muted lg:flex">
+            <span className="inline-flex items-center gap-2"><Lock size={13} /> Processado pelo Asaas</span>
             <span aria-hidden>·</span><Link href="/termos" className="hover:text-ink">Termos</Link>
             <Link href="/privacidade" className="hover:text-ink">Privacidade</Link>
           </p>
@@ -99,14 +99,14 @@ export default async function PaySubscription() {
               defaults={{ doc: legal?.document ?? "", email: user.email ?? "" }}
             />
           ) : (
-            <div className="flex flex-col items-start gap-3">
+            <div className="flex flex-col items-start gap-4">
               <h1 className="text-xl font-bold">Nenhuma cobrança em aberto</h1>
               <p className="text-ink-muted">Se você acabou de pagar, a confirmação do Asaas pode levar alguns instantes.</p>
               <Link href="/pagar" className="sd-btn sd-btn-secondary">Atualizar</Link>
             </div>
           )}
-          <p className="small flex items-center gap-3 text-ink-muted lg:hidden">
-            <span className="inline-flex items-center gap-1.5"><Lock size={13} /> Processado pelo Asaas</span>
+          <p className="small flex items-center gap-4 text-ink-muted lg:hidden">
+            <span className="inline-flex items-center gap-2"><Lock size={13} /> Processado pelo Asaas</span>
             <span aria-hidden>·</span><Link href="/termos">Termos</Link><Link href="/privacidade">Privacidade</Link>
           </p>
         </div>

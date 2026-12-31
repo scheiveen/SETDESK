@@ -6,7 +6,7 @@ import { acceptInvite } from "./actions";
 export function InviteForm({ token, loggedIn, email }: { token: string; loggedIn: boolean; email?: string }) {
   const [state, run, pending] = useActionState(acceptInvite.bind(null, token), {});
   return (
-    <form action={run} className="flex flex-col gap-3">
+    <form action={run} className="flex flex-col gap-4">
       {loggedIn ? (
         <>
           <p className="small text-ink-muted">Entrando como {email}.</p>
@@ -18,7 +18,7 @@ export function InviteForm({ token, loggedIn, email }: { token: string; loggedIn
           <button disabled={pending} name="has_account" value="1" className="sd-btn sd-btn-secondary">Já tenho conta</button>
         </div>
       )}
-      {state.error && <p role="alert" className="small rounded-[var(--radius-xs)] bg-erro-soft px-3 py-2 text-erro-ink">{state.error}</p>}
+      {state.error && <p role="alert" className="small rounded-[var(--radius-xs)] bg-erro-soft px-4 py-2 text-erro-ink">{state.error}</p>}
     </form>
   );
 }

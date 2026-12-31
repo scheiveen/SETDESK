@@ -33,17 +33,17 @@ async function DeliveryView({ params }: { params: PageProps<"/e/[token]">["param
       <PublicHero kicker={`Entrega · ${d.project_title}`} title={d.title}>
         {d.message && <p className="body-lg mt-4 max-w-2xl whitespace-pre-line">{d.message}</p>}
         {intro && <p className="body mt-4 max-w-2xl whitespace-pre-line text-ink-muted">{intro}</p>}
-        {until && !d.expired && <p className="small mt-3 text-ink-muted">Disponível até {until}. Baixe e guarde uma cópia.</p>}
+        {until && !d.expired && <p className="small mt-4 text-ink-muted">Disponível até {until}. Baixe e guarde uma cópia.</p>}
       </PublicHero>
 
       {d.expired ? (
-        <p className="rounded-[var(--radius-md)] bg-erro-soft px-5 py-4 text-erro-ink">Este link expirou em {until}. Fale com {d.org_name} para liberar de novo.</p>
+        <p className="rounded-[var(--radius-md)] bg-erro-soft px-6 py-4 text-erro-ink">Este link expirou em {until}. Fale com {d.org_name} para liberar de novo.</p>
       ) : d.locked ? (
-        <div className="flex flex-col gap-4 rounded-[var(--radius-md)] border border-line bg-surface-raised p-5">
+        <div className="flex flex-col gap-4 rounded-[var(--radius-md)] border border-line bg-surface-raised p-6">
           <p className="flex items-center gap-2 body-strong"><Lock size={18} /> {d.file_count === 1 ? "1 arquivo liberado" : `${d.file_count} arquivos liberados`} após o pagamento</p>
           <p className="text-ink-muted">Falta {formatBRL(d.pending_cents)}.</p>
           {d.invoices.map((i, n) => (
-            <div key={n} className="flex items-center justify-between gap-3 border-t border-line pt-3">
+            <div key={n} className="flex items-center justify-between gap-4 border-t border-line pt-4">
               <span>{i.description} · <span className="font-mono">{formatBRL(i.amount_cents)}</span></span>
               {i.invoice_url && <a href={i.invoice_url} target="_blank" rel="noreferrer" className="sd-btn sd-btn-primary sd-btn-sm">Pagar</a>}
             </div>
@@ -53,7 +53,7 @@ async function DeliveryView({ params }: { params: PageProps<"/e/[token]">["param
         <ul className="flex flex-col gap-2">
           {d.files.map((f, n) => (
             <li key={n}>
-              <a href={f.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-line bg-surface-raised px-5 py-4 hover:border-line-strong">
+              <a href={f.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-4 rounded-[var(--radius-md)] border border-line bg-surface-raised px-6 py-4 hover:border-line-strong">
                 <span className="body-strong min-w-0 break-words">{f.label}</span>
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sinal" style={{ color: "var(--on-sinal)" }}><Download size={18} /></span>
               </a>

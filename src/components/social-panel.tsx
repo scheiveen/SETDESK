@@ -12,7 +12,7 @@ export async function SocialPanel({ apiKey }: { apiKey: string | null }) {
   if (!apiKey)
     return (
       <Card title="Publicar nas redes">
-        <p className="small p-5 text-ink-muted">Conecte o Zernio em <Link href="/configuracoes/integracoes" className="underline">Configurações → Integrações</Link> para postar e agendar no Instagram, TikTok, YouTube e outras redes daqui.</p>
+        <p className="small p-6 text-ink-muted">Conecte o Zernio em <Link href="/configuracoes/integracoes" className="underline">Configurações → Integrações</Link> para postar e agendar no Instagram, TikTok, YouTube e outras redes daqui.</p>
       </Card>
     );
   const [accounts, posts] = await Promise.all([listAccounts(apiKey).catch(() => null), listPosts(apiKey).catch(() => [])]);
@@ -21,7 +21,7 @@ export async function SocialPanel({ apiKey }: { apiKey: string | null }) {
     <div className="grid items-start gap-6 xl:grid-cols-[3fr_2fr] [&>*]:min-w-0">
       <Card title="Publicar nas redes">
         {!accounts?.length ? (
-          <p className="small p-5 text-ink-muted">Nenhuma rede conectada no Zernio. Conecte em <a href="https://zernio.com/dashboard" target="_blank" rel="noreferrer" className="underline">zernio.com</a> e volte aqui.</p>
+          <p className="small p-6 text-ink-muted">Nenhuma rede conectada no Zernio. Conecte em <a href="https://zernio.com/dashboard" target="_blank" rel="noreferrer" className="underline">zernio.com</a> e volte aqui.</p>
         ) : (
           <StateForm action={publishPost}>
             <fieldset className="flex flex-wrap gap-2">
@@ -33,7 +33,7 @@ export async function SocialPanel({ apiKey }: { apiKey: string | null }) {
                 </label>
               ))}
             </fieldset>
-            <Field label="Texto"><textarea name="content" rows={4} className="sd-field-input h-auto py-3" placeholder="Legenda do post" /></Field>
+            <Field label="Texto"><textarea name="content" rows={4} className="sd-field-input h-auto py-4" placeholder="Legenda do post" /></Field>
             <div className="grid gap-4 md:grid-cols-[2fr_1fr] md:items-start">
               <MediaUpload />
               <Field label="Agendar para" hint="Vazio = publicar agora. Instagram e TikTok exigem mídia."><input name="when" type="datetime-local" className="sd-field-input" /></Field>
@@ -51,7 +51,7 @@ export async function SocialPanel({ apiKey }: { apiKey: string | null }) {
             </div>
             <span className={`sd-tag ${p.status === "published" ? "sd-tag-aprovado" : p.status === "failed" ? "sd-tag-atrasado" : p.status === "scheduled" ? "sd-tag-producao" : ""}`}>{POST_STATUS[p.status] ?? p.status}</span>
           </Row>
-        )) : <p className="small p-5 text-ink-muted">Nenhum post ainda.</p>}
+        )) : <p className="small p-6 text-ink-muted">Nenhum post ainda.</p>}
       </Card>
     </div>
   );

@@ -18,7 +18,7 @@ export default async function BriefingTab({ params }: PageProps<"/projetos/[id]/
       <Card>
         <Empty title="Sem briefing ainda">
           O cliente responde sozinho, por link: objetivo, duração, formatos, prazo, locação, roteiro, locução, trilha e legendas.
-          <form action={createBriefing.bind(null, id)} className="mt-3"><SubmitButton className="sd-btn sd-btn-primary"><Link2 size={16} /> Gerar link de briefing</SubmitButton></form>
+          <form action={createBriefing.bind(null, id)} className="mt-4"><SubmitButton className="sd-btn sd-btn-primary"><Link2 size={16} /> Gerar link de briefing</SubmitButton></form>
         </Empty>
       </Card>
     );
@@ -38,7 +38,7 @@ export default async function BriefingTab({ params }: PageProps<"/projetos/[id]/
       }
     >
       {b.submitted_at ? (
-        <dl className="grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2">
+        <dl className="grid gap-x-8 gap-y-6 p-6 sm:grid-cols-2">
           {QUESTIONS.map((q) => {
             const v = answers[q.key];
             return (

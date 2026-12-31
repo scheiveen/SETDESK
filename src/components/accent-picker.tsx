@@ -14,7 +14,7 @@ export function AccentPicker({ current, preview }: { current: string; preview?: 
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Cor de destaque">
+      <div className="flex flex-wrap gap-4" role="radiogroup" aria-label="Cor de destaque">
         {ACCENTS.map((a) => (
           <label key={a.hex} className="sd-swatch" style={{ background: a.hex, color: onColor(a.hex) }} title={a.name}>
             <input type="radio" name="accent" value={a.hex} checked={pick === a.hex} onChange={() => setPick(a.hex)} className="sr-only" aria-label={a.name} />
@@ -26,7 +26,7 @@ export function AccentPicker({ current, preview }: { current: string; preview?: 
           <input type="color" name="custom" value={custom} onChange={(e) => { setCustom(e.target.value.toUpperCase()); setPick("custom"); }} aria-label="Escolher outra cor" />
         </label>
       </div>
-      {preview ? preview(color) : <div className="flex flex-wrap items-center gap-3">
+      {preview ? preview(color) : <div className="flex flex-wrap items-center gap-4">
         <span className="sd-btn" style={{ background: color, color: onColor(color) }}>Prévia do botão</span>
         <span className="sd-tag" style={{ background: `color-mix(in srgb, ${color} 18%, transparent)`, color }}>Etiqueta</span>
         <span className="small text-ink-muted">Vale para você, em todos os aparelhos.</span>

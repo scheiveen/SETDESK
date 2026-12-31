@@ -62,14 +62,14 @@ export function PriceAssistant({ costs, days, total, kindLabel, history }: Props
 
   return (
     <div className="sd-ai">
-      <div className="flex items-center gap-3 px-5 pt-5">
+      <div className="flex items-center gap-4 px-6 pt-6">
         <span className="sd-ai-orb"><Sparkles size={16} /></span>
         <div className="min-w-0 flex-1">
           <p className="body-strong">Assistente de preço</p>
           <p className="small text-ink-muted">Analisa custos, margem e seu histórico</p>
         </div>
       </div>
-      <div className="grid gap-4 px-5 py-4 sm:grid-cols-2">
+      <div className="grid gap-4 px-6 py-4 sm:grid-cols-2">
         <label className="sd-field min-w-0">
           <span className="sd-field-label">Margem desejada · {margin}%</span>
           <input type="range" min={10} max={70} step={5} value={margin} onChange={(e) => setMargin(Number(e.target.value))} className="accent-[var(--sinal)]" />
@@ -81,12 +81,12 @@ export function PriceAssistant({ costs, days, total, kindLabel, history }: Props
         </label>
       </div>
       {run > 0 && (
-        <div className="flex flex-col gap-2 px-5 pb-2" aria-live="polite">
+        <div className="flex flex-col gap-2 px-6 pb-2" aria-live="polite">
           {visible.map((l, i) => l && <p key={i} className="sd-ai-msg">{l}{!done && i === visible.length - 1 && <span className="sd-ai-caret" />}</p>)}
           {done && tiers.length > 0 && (
             <div className="grid gap-2 pt-2 sm:grid-cols-3">
               {tiers.map(([label, v, hint]) => (
-                <div key={label} className={`rounded-[var(--radius-sm)] border px-3 py-3 ${label === "Recomendado" ? "border-[color-mix(in_srgb,var(--sinal)_50%,var(--line))] bg-sinal-soft" : "border-line"}`}>
+                <div key={label} className={`rounded-[var(--radius-sm)] border px-4 py-4 ${label === "Recomendado" ? "border-[color-mix(in_srgb,var(--sinal)_50%,var(--line))] bg-sinal-soft" : "border-line"}`}>
                   <p className="label text-ink-muted">{label}</p>
                   <p className="mt-1 font-mono text-lg font-semibold">{formatBRL(v)}</p>
                   <p className="small text-ink-muted">{hint}</p>
@@ -96,7 +96,7 @@ export function PriceAssistant({ costs, days, total, kindLabel, history }: Props
           )}
         </div>
       )}
-      <div className="px-5 pb-5 pt-3">
+      <div className="px-6 pb-6 pt-4">
         <button type="button" onClick={analyze} className="sd-btn sd-btn-primary sd-btn-sm">
           {run ? <><RotateCcw size={14} /> Analisar de novo</> : <><Sparkles size={14} /> Analisar preço</>}
         </button>

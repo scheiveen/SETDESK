@@ -61,7 +61,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
           </>
         }
       />
-      <p className="-mt-4 flex flex-wrap items-center gap-3 text-ink-muted">
+      <p className="-mt-4 flex flex-wrap items-center gap-4 text-ink-muted">
         <span className="label">{wd}</span>
         {day.title && <span>{day.title}</span>}
         {day.location && <span className="flex items-center gap-1"><MapPin size={14} /> {day.location}</span>}
@@ -77,7 +77,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
 
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
         <Card title="Cronograma">
-          <div className="px-5 py-2">
+          <div className="px-6 py-2">
             {schedule.length ? (
               schedule.map((s) => (
                 <div key={s.id} className="sd-sched group">
@@ -96,7 +96,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
               <Empty title="Cronograma vazio">Ex.: 06:30 call da equipe técnica, 08:00 cena 3, 12:30 almoço.</Empty>
             )}
           </div>
-          <form action={addScheduleItem.bind(null, day.id)} className="flex flex-wrap items-end gap-3 border-t border-line p-5 print:hidden">
+          <form action={addScheduleItem.bind(null, day.id)} className="flex flex-wrap items-end gap-4 border-t border-line p-6 print:hidden">
             <Field label="Hora" className="w-28 min-w-0 flex-none"><input name="time" type="time" required className="sd-field-input" /></Field>
             <Field label="O quê" className="flex-[2]"><input name="title" required placeholder="Cena 3 — banda no palco" className="sd-field-input" /></Field>
             <Field label="Detalhe" className="flex-[2]"><input name="details" placeholder="Plano geral + travelling" className="sd-field-input" /></Field>
@@ -126,7 +126,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
               </Row>
             ))}
             {people?.some((p) => !inCrew.has(p.id)) ? (
-              <form action={addCrew.bind(null, day.id)} className="flex flex-wrap items-end gap-3 p-5 print:hidden">
+              <form action={addCrew.bind(null, day.id)} className="flex flex-wrap items-end gap-4 p-6 print:hidden">
                 <Field label="Pessoa" className="flex-[2]">
                   <select name="person_id" className="sd-field-input">{people.filter((p) => !inCrew.has(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}{p.role ? ` · ${p.role}` : ""}</option>)}</select>
                 </Field>
@@ -134,7 +134,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
                 <SubmitButton className="sd-btn sd-btn-secondary"><Plus size={16} /></SubmitButton>
               </form>
             ) : (
-              <p className="small p-5 text-ink-muted">{people?.length ? "Toda a equipe cadastrada já está nesta diária." : <>Cadastre pessoas em <a href="/equipe" className="underline">Equipe</a>.</>}</p>
+              <p className="small p-6 text-ink-muted">{people?.length ? "Toda a equipe cadastrada já está nesta diária." : <>Cadastre pessoas em <a href="/equipe" className="underline">Equipe</a>.</>}</p>
             )}
           </Card>
 
@@ -148,7 +148,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
               </Row>
             ))}
             {gear?.some((g) => !inGear.has(g.id)) ? (
-              <form action={addGear.bind(null, day.id)} className="flex flex-wrap items-end gap-3 p-5 print:hidden">
+              <form action={addGear.bind(null, day.id)} className="flex flex-wrap items-end gap-4 p-6 print:hidden">
                 <Field label="Equipamento" className="flex-[2]">
                   <select name="equipment_id" className="sd-field-input">{gear.filter((g) => !inGear.has(g.id)).map((g) => <option key={g.id} value={g.id}>{g.name}{g.owned ? "" : " (alugado)"}</option>)}</select>
                 </Field>
@@ -156,12 +156,12 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
                 <SubmitButton className="sd-btn sd-btn-secondary"><Plus size={16} /></SubmitButton>
               </form>
             ) : (
-              <p className="small p-5 text-ink-muted">{gear?.length ? "Todos os equipamentos já estão nesta diária." : <>Cadastre itens em <a href="/equipamentos" className="underline">Equipamentos</a>.</>}</p>
+              <p className="small p-6 text-ink-muted">{gear?.length ? "Todos os equipamentos já estão nesta diária." : <>Cadastre itens em <a href="/equipamentos" className="underline">Equipamentos</a>.</>}</p>
             )}
           </Card>
 
           <Card title="Custo da diária">
-            <dl className="flex flex-col gap-2 p-5">
+            <dl className="flex flex-col gap-2 p-6">
               <div className="flex justify-between"><dt className="text-ink-muted">Equipe</dt><dd className="font-mono">{formatBRL(crewCost)}</dd></div>
               <div className="flex justify-between"><dt className="text-ink-muted">Equipamento alugado</dt><dd className="font-mono">{formatBRL(gearCost)}</dd></div>
               <div className="flex justify-between border-t border-line pt-2"><dt className="body-strong">Total</dt><dd className="font-mono">{formatBRL(crewCost + gearCost)}</dd></div>
@@ -170,7 +170,7 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
           </Card>
 
           <Card title="Dados da diária" className="print:hidden">
-            <form action={updateShootDay.bind(null, day.id)} className="flex flex-col gap-4 p-5">
+            <form action={updateShootDay.bind(null, day.id)} className="flex flex-col gap-4 p-6">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Data"><input name="date" type="date" required defaultValue={day.date} className="sd-field-input" /></Field>
                 <Field label="Nome"><input name="title" defaultValue={day.title ?? ""} className="sd-field-input" /></Field>

@@ -44,7 +44,7 @@ export function Card({ title, aside, children, className = "" }: {
   return (
     <section className={`rounded-[var(--radius-md)] border border-line bg-surface-raised ${className}`}>
       {title && (
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line px-6 py-4">
           <h2 className="sd-panel-title">{title}</h2>
           {aside}
         </header>
@@ -56,7 +56,7 @@ export function Card({ title, aside, children, className = "" }: {
 
 export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-2 px-5 py-8">
+    <div className="flex flex-col items-start gap-2 px-6 py-8">
       <p className="body-strong">{title}</p>
       {children && <div className="small text-ink-muted [&_a]:text-[var(--accent-ink)] [&_a]:underline [&_a]:underline-offset-2">{children}</div>}
     </div>
@@ -74,13 +74,13 @@ export function Field({ label, hint, className = "", children }: { label: string
 }
 
 export function Row({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`sd-row flex items-center gap-4 border-b border-line px-5 py-4 last:border-b-0 ${className}`}>{children}</div>;
+  return <div className={`sd-row flex items-center gap-4 border-b border-line px-6 py-4 last:border-b-0 ${className}`}>{children}</div>;
 }
 
 export function Stat({ label, value, tone }: { label: string; value: string; tone?: "ok" | "warn" | "bad" }) {
   const color = tone === "ok" ? "text-croma-ink" : tone === "warn" ? "text-alerta-ink" : tone === "bad" ? "text-erro-ink" : "";
   return (
-    <div className="flex flex-col gap-1 rounded-[var(--radius-md)] border border-line bg-surface-raised px-5 py-4">
+    <div className="flex flex-col gap-1 rounded-[var(--radius-md)] border border-line bg-surface-raised px-6 py-4">
       <span className="label text-ink-muted">{label}</span>
       <span className={`sd-stat-value ${color}`}>{value}</span>
     </div>
@@ -100,7 +100,7 @@ export function Big({ cents, text, className = "" }: { cents?: number; text?: st
 // Números de apoio: pequenos e neutros; cor só quando pedem atenção.
 export function Minis({ items }: { items: { label: string; cents: number; bad?: boolean }[] }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(112px,1fr))]">
+    <div className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(112px,1fr))]">
       {items.map((s) => (
         <div key={s.label} className="sd-mini">
           <span className="label text-ink-muted">{s.label}</span>

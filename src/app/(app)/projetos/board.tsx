@@ -38,11 +38,11 @@ export function Board({ projects }: { projects: BoardProject[] }) {
             onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add("is-over"); }}
             onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) e.currentTarget.classList.remove("is-over"); }}
             onDrop={(e) => { e.currentTarget.classList.remove("is-over"); drop(e, col.stages[0]); }}
-            className="sd-col flex min-w-[220px] flex-1 basis-0 flex-col gap-3 self-start rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--surface-raised)_55%,var(--surface))] p-3"
+            className="sd-col flex min-w-[208px] flex-1 basis-0 flex-col gap-2 self-start rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--surface-raised)_55%,var(--surface))] p-2"
           >
-            <header className="flex items-center justify-between px-1 py-2">
+            <header className="flex items-center justify-between p-2">
               <h2 className="label">{col.label}</h2>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
                 <span className="mono-sm text-ink-muted">{cards.length}</span>
                 <Link href={`/projetos/novo?stage=${col.stages[0]}`} aria-label={`Novo projeto em ${col.label}`} className="text-ink-muted hover:text-ink">
                   <Plus size={18} strokeWidth={1.75} />
@@ -55,7 +55,7 @@ export function Board({ projects }: { projects: BoardProject[] }) {
                 href={`/projetos/${p.id}`}
                 draggable
                 onDragStart={(e) => e.dataTransfer.setData("text/project-id", p.id)}
-                className="sd-card sd-card-fluid hover:border-line-strong"
+                className="sd-card sd-card-fluid !p-4 hover:border-line-strong"
               >
                 <div className="sd-card-top">
                   <span className="sd-card-kind whitespace-nowrap">{KIND_LABEL[p.kind]}</span>

@@ -33,7 +33,7 @@ async function ConsentView({ searchParams }: { searchParams: PageProps<"/oauth/c
         {ok ? (
           <>
             <p className="body mt-2 text-ink-muted">Com a conta {data.user.email}, ele vai poder:</p>
-            <ul className="body mt-2 list-disc pl-5 text-ink-muted">
+            <ul className="body mt-2 list-disc pl-6 text-ink-muted">
               <li>ver projetos, clientes, agenda, cobranças e a margem de cada job;</li>
               <li>criar clientes, projetos, diárias e orçamentos em rascunho.</li>
             </ul>

@@ -19,13 +19,13 @@ async function Onboarding() {
       {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
       <img src="/brand/setdesk-icone-app.svg" alt="" width={48} height={48} />
       {invite?.valid && token && (
-        <div className="flex w-full max-w-sm flex-col gap-3 rounded-[var(--radius-md)] border border-line p-5">
+        <div className="flex w-full max-w-sm flex-col gap-4 rounded-[var(--radius-md)] border border-line p-6">
           <p className="body-strong">Você foi convidado para a {invite.org_name}.</p>
           <InviteForm token={token} loggedIn email={email} />
         </div>
       )}
       <h1 className="title-1 text-center">{invite?.valid ? "Ou crie a sua produtora" : "Qual o nome da sua produtora?"}</h1>
-      <form action={createOrganization} className="flex w-full max-w-sm flex-col gap-3">
+      <form action={createOrganization} className="flex w-full max-w-sm flex-col gap-4">
         <input name="name" required aria-label="Nome da produtora" placeholder="Correnteza Filmes" className="sd-field-input" />
         <SubmitButton className="sd-btn sd-btn-primary justify-center">Continuar</SubmitButton>
       </form>

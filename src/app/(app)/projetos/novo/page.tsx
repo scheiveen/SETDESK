@@ -17,7 +17,7 @@ export default async function NewProjectPage({ searchParams }: PageProps<"/proje
       </nav>
       <h1 className="display">Novo projeto</h1>
 
-      <form action={createProject} className="grid gap-5 sm:grid-cols-2">
+      <form action={createProject} className="grid gap-6 sm:grid-cols-2">
         <label className="sd-field sm:col-span-2">
           <span className="sd-field-label">Nome do projeto</span>
           <input name="title" required placeholder="Clipe — Banda Maré" className="sd-field-input" />
@@ -55,7 +55,7 @@ export default async function NewProjectPage({ searchParams }: PageProps<"/proje
           <span className="sd-field-label">Preço da rodada extra (R$)</span>
           <input name="extra_price" inputMode="decimal" placeholder="0,00" className="sd-field-input" />
         </label>
-        <div className="flex gap-3 sm:col-span-2">
+        <div className="flex gap-4 sm:col-span-2">
           <SubmitButton className="sd-btn sd-btn-primary">Criar projeto</SubmitButton>
           <Link href="/projetos" className="sd-btn sd-btn-secondary">Cancelar</Link>
         </div>

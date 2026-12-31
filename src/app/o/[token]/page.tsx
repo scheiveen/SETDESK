@@ -54,7 +54,7 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
   // cada seção pronta; a ordem (e o que aparece) é a que a produtora escolheu em Configurações › Páginas do cliente
   const sections: Record<string, React.ReactNode> = {
     itens: (
-          <section className="flex flex-col gap-3">
+          <section className="flex flex-col gap-4">
             <h2 className="label text-sinal-ink">O que está incluído</h2>
             <ol className="flex flex-col gap-2">
               {q.items.map((i, n) => (
@@ -72,14 +72,14 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
     ),
     observacoes: (
           q.notes && (
-            <section className="rounded-[var(--radius-md)] border-l-4 border-sinal bg-surface-raised px-5 py-4">
+            <section className="rounded-[var(--radius-md)] border-l-4 border-sinal bg-surface-raised px-6 py-4">
               <h2 className="label text-ink-muted">Observações</h2>
               <p className="mt-2 whitespace-pre-line">{q.notes}</p>
             </section>
           )
     ),
     como: (
-          <section className="flex flex-col gap-3 print:hidden">
+          <section className="flex flex-col gap-4 print:hidden">
             <h2 className="label text-sinal-ink">Como funciona</h2>
             <ol className="flex flex-col gap-2">
               {steps.map(({ Icon, t, d }, n) => (
@@ -96,13 +96,13 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
           </section>
     ),
     sobre: (
-          <section className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-line bg-surface-raised p-5">
+          <section className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-line bg-surface-raised p-6">
             {/* eslint-disable-next-line @next/next/no-img-element -- logo da produtora (Supabase Storage) */}
             {q.org.logo && <img src={q.org.logo} alt="" width={64} height={64} className="size-16 shrink-0 rounded-[18px] object-cover" />}
             <div className="min-w-0 flex-1">
               <p className="body-strong">{q.org.name}{q.org.city && <span className="font-normal text-ink-muted"> · {q.org.city}</span>}</p>
               {q.org.bio && <p className="small mt-1 text-ink-muted">{q.org.bio}</p>}
-              <div className="mt-3 flex flex-wrap gap-2 print:hidden">
+              <div className="mt-4 flex flex-wrap gap-2 print:hidden">
                 {q.org.whatsapp && <a href={wa(q.org.whatsapp)} target="_blank" rel="noreferrer" className="sd-btn sd-btn-secondary sd-btn-sm"><MessageCircle size={14} /> Tirar dúvida no WhatsApp</a>}
                 {q.org.slug && <a href={`/p/${q.org.slug}`} target="_blank" className="sd-btn sd-btn-secondary sd-btn-sm"><ExternalLink size={14} /> Ver portfólio</a>}
                 {q.org.instagram && <a href={`https://instagram.com/${q.org.instagram}`} target="_blank" rel="noreferrer" className="sd-btn sd-btn-ghost sd-btn-sm">@{q.org.instagram}</a>}
@@ -113,16 +113,16 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
     ),
     valor: (
           <div className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-raised shadow-[var(--shadow-card)]">
-            <div className="bg-sinal p-5" style={{ color: "var(--on-sinal)" }}>
+            <div className="bg-sinal p-6" style={{ color: "var(--on-sinal)" }}>
               <p className="label opacity-80">Investimento</p>
               {q.discount_cents > 0 && <p className="small mt-2 font-mono line-through opacity-70">{formatBRL(subtotal)}</p>}
               <Big cents={q.total_cents} className="mt-1" />
               {q.discount_cents > 0 && <p className="small mt-1 font-semibold">Desconto de {formatBRL(q.discount_cents)}</p>}
-              <p className="small mt-3 opacity-80">{planName}</p>
+              <p className="small mt-4 opacity-80">{planName}</p>
             </div>
             <ol className="border-t border-line">
               {parts.map((p, n) => (
-                <li key={n} className="flex items-center gap-3 border-b border-line px-5 py-3 last:border-b-0">
+                <li key={n} className="flex items-center gap-4 border-b border-line px-6 py-4 last:border-b-0">
                   <span className="size-2 shrink-0 rounded-full" style={{ background: n === 0 ? "var(--sinal)" : "var(--line-strong, var(--ink-muted))" }} />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold">{p.label}</p>
@@ -133,13 +133,13 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
               ))}
             </ol>
             {(q.org.pix_key || q.org.bank_info) && (
-              <div className="flex flex-col gap-2 border-t border-line px-5 py-4">
+              <div className="flex flex-col gap-2 border-t border-line px-6 py-4">
                 <p className="label text-ink-muted">Dados para pagamento</p>
                 {q.org.pix_key && <div className="flex items-center justify-between gap-2"><span className="small min-w-0 break-all">Pix: <b className="font-mono">{q.org.pix_key}</b></span><CopyText text={q.org.pix_key} label="Copiar" className="sd-btn sd-btn-secondary sd-btn-sm shrink-0 print:hidden" /></div>}
                 {q.org.bank_info && <p className="small text-ink-muted">{q.org.bank_info}</p>}
               </div>
             )}
-            {q.project.extra_round_cents > 0 && <p className="small border-t border-line px-5 py-3 text-ink-muted">Rodada extra de ajuste: {formatBRL(q.project.extra_round_cents)}</p>}
+            {q.project.extra_round_cents > 0 && <p className="small border-t border-line px-6 py-4 text-ink-muted">Rodada extra de ajuste: {formatBRL(q.project.extra_round_cents)}</p>}
           </div>
     ),
     ...Object.fromEntries(cfg.blocks.map((b, i) => [`bloco${i + 1}`, <TextBlock key={i} {...b} />])),
@@ -160,11 +160,11 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
       {cfg.closing && <p className="max-w-2xl whitespace-pre-line leading-relaxed">{cfg.closing}</p>}
 
           {q.status === "aprovado" ? (
-            <p className="rounded-[var(--radius-md)] bg-croma-soft px-5 py-4 text-croma-ink">✓ Aprovado por {q.approved_by} em {new Date(q.approved_at!).toLocaleDateString("pt-BR")}.</p>
+            <p className="rounded-[var(--radius-md)] bg-croma-soft px-6 py-4 text-croma-ink">✓ Aprovado por {q.approved_by} em {new Date(q.approved_at!).toLocaleDateString("pt-BR")}.</p>
           ) : q.status === "recusado" ? (
-            <p className="rounded-[var(--radius-md)] bg-surface-sunken px-5 py-4">Este orçamento foi encerrado.</p>
+            <p className="rounded-[var(--radius-md)] bg-surface-sunken px-6 py-4">Este orçamento foi encerrado.</p>
           ) : expired ? (
-            <p className="rounded-[var(--radius-md)] bg-erro-soft px-5 py-4 text-erro-ink">Este orçamento venceu. Fale com {q.org.name} para atualizar.</p>
+            <p className="rounded-[var(--radius-md)] bg-erro-soft px-6 py-4 text-erro-ink">Este orçamento venceu. Fale com {q.org.name} para atualizar.</p>
           ) : (
             <ApproveForm action={approveQuote.bind(null, token)} label="Aprovar orçamento" note="Ao aprovar, as parcelas são geradas e a produção é agendada." />
           )}

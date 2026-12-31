@@ -12,7 +12,7 @@ export function BriefingForm({ action, initial }: { action: (s: { error?: string
         const v = initial[q.key];
         return (
           <fieldset key={q.key} className="sd-field min-w-0">
-            <legend className="sd-field-label mb-1.5">{q.label}</legend>
+            <legend className="sd-field-label mb-2">{q.label}</legend>
             {q.type === "multi" ? (
               <div className="flex flex-wrap gap-2">
                 {q.options.map((o) => (
@@ -30,7 +30,7 @@ export function BriefingForm({ action, initial }: { action: (s: { error?: string
           </fieldset>
         );
       })}
-      {state.error && <p role="alert" className="small rounded-[var(--radius-xs)] bg-erro-soft px-3 py-2 text-erro-ink">{state.error}</p>}
+      {state.error && <p role="alert" className="small rounded-[var(--radius-xs)] bg-erro-soft px-4 py-2 text-erro-ink">{state.error}</p>}
       <button disabled={pending} className="sd-btn sd-btn-primary self-start"><Send size={16} /> Enviar briefing</button>
     </form>
   );

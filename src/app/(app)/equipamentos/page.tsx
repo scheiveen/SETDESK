@@ -34,7 +34,7 @@ export default async function EquipmentPage() {
     <div className="flex flex-col gap-8">
       <PageHeader title="Equipamentos" crumbs={[{ href: "/configuracoes", label: "Configurações" }]} />
       <Card title="Adicionar equipamento">
-        <form action={saveEquipment.bind(null, null)} className="flex flex-col gap-4 p-5">
+        <form action={saveEquipment.bind(null, null)} className="flex flex-col gap-4 p-6">
           <EquipmentFields />
           <SubmitButton className="sd-btn sd-btn-secondary self-start"><Plus size={18} strokeWidth={1.75} /> Adicionar</SubmitButton>
         </form>
@@ -45,7 +45,7 @@ export default async function EquipmentPage() {
             <EditRow
               key={e.id}
               summary={
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-4">
                   <span className="body-strong flex-1">{e.name}</span>
                   {e.category && <span className="small text-ink-muted">{e.category}</span>}
                   <span className={`sd-tag ${e.owned ? "" : "sd-tag-revisao"}`}>{e.owned ? "Próprio" : "Alugado"}</span>

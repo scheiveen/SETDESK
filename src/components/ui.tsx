@@ -54,7 +54,7 @@ export function Pipeline({ current, action }: { current: number; action?: (stage
           <li key={col.label} className={`sd-pipe-step ${cls}`} aria-current={i === current ? "step" : undefined}>
             {action && i !== current ? (
               <form action={action.bind(null, col.stages[0])} className="contents">
-                <button className="flex flex-col gap-1.5 text-left" title={`Mover para ${col.label}`}>
+                <button className="flex flex-col gap-2 text-left" title={`Mover para ${col.label}`}>
                   {body}
                 </button>
               </form>

@@ -34,7 +34,7 @@ export default async function SubscriptionsAdmin() {
         <StateForm action={savePlanPrices}>
           <div className="grid gap-4 lg:grid-cols-3">
             {(plans ?? []).map((p) => (
-              <div key={p.id} className="flex flex-col gap-3">
+              <div key={p.id} className="flex flex-col gap-4">
                 <input type="hidden" name="id" value={p.id} />
                 <p className="body-strong">{p.name} · {p.seats === 1 ? "1 pessoa" : `até ${p.seats}`}</p>
                 <Field label="Mensal (R$)"><input name={`month_${p.id}`} inputMode="decimal" defaultValue={reais(p.price_month_cents)} placeholder="Ex.: 89,00" className="sd-field-input" /></Field>

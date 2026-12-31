@@ -32,7 +32,7 @@ export function PublicFooter({ org, brand, className = "" }: { org: string; bran
       <p className="flex items-center justify-center gap-2">
         <span>{org}</span><span aria-hidden>·</span>
         {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
-        <span className="flex items-center gap-1.5">Feito com <img src="/brand/setdesk-icone-app.svg" alt="" width={14} height={14} /> SETDESK</span>
+        <span className="flex items-center gap-2">Feito com <img src="/brand/setdesk-icone-app.svg" alt="" width={14} height={14} /> SETDESK</span>
       </p>
     </footer>
   );
@@ -42,7 +42,7 @@ export function PublicFooter({ org, brand, className = "" }: { org: string; bran
 export function TextBlock({ title, text }: { title: string; text: string }) {
   if (!text) return null;
   return (
-    <section className="flex flex-col gap-3 break-inside-avoid">
+    <section className="flex flex-col gap-4 break-inside-avoid">
       {title && <h2 className="label text-sinal-ink">{title}</h2>}
       <p className="max-w-2xl whitespace-pre-line leading-relaxed">{text}</p>
     </section>
@@ -56,7 +56,7 @@ export function PublicShell({ org, logo, brand, wide, children }: { org: string;
     <BrandFrame brand={brand} className="flex min-h-screen flex-col">
       <div aria-hidden className="h-1.5 bg-sinal print:hidden" />
       <header className="border-b border-line print:border-0">
-        <div className={`mx-auto flex w-full ${width} items-center gap-4 px-6 py-5`}>
+        <div className={`mx-auto flex w-full ${width} items-center gap-4 px-6 py-6`}>
           <BrandLogo org={org} logo={logo ?? brand?.logo} />
           <p className="min-w-0 truncate text-xl font-extrabold tracking-[-0.01em]" style={{ fontStretch: "125%" }}>{org}</p>
         </div>
@@ -75,7 +75,7 @@ export function PublicHero({ kicker, title, aside, children }: { kicker: string;
         <p className="label text-sinal-ink">{kicker}</p>
         {aside}
       </div>
-      <h1 className="mt-3 max-w-3xl text-[clamp(1.9rem,5vw,3.25rem)] font-extrabold leading-[1.05] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>{title}</h1>
+      <h1 className="mt-4 max-w-3xl text-[clamp(1.9rem,5vw,3.25rem)] font-extrabold leading-[1.05] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>{title}</h1>
       {children}
     </section>
   );

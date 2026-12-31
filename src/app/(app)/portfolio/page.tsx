@@ -17,7 +17,7 @@ function ItemFields({ i = {} }: { i?: I }) {
       <Field label="Cliente"><input name="client" defaultValue={i.client ?? ""} className="sd-field-input" /></Field>
       <Field label="Ano"><input name="year" inputMode="numeric" defaultValue={i.year ?? ""} className="sd-field-input" /></Field>
       <Field label="Link do vídeo (Vimeo ou YouTube)" className="sm:col-span-3"><input name="video_url" type="url" required defaultValue={i.video_url} className="sd-field-input" /></Field>
-      <label className="flex items-center gap-2 self-end pb-2.5 text-sm"><input type="checkbox" name="published" defaultChecked={i.published ?? true} className="size-4 accent-[var(--sinal)]" /> Publicado</label>
+      <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" name="published" defaultChecked={i.published ?? true} className="size-4 accent-[var(--sinal)]" /> Publicado</label>
     </div>
   );
 }
@@ -43,13 +43,13 @@ export default async function PortfolioAdmin() {
         ) : null}
       />
       {!o?.slug && (
-        <p className="rounded-[var(--radius-md)] bg-alerta-soft px-5 py-4 text-alerta-ink">
+        <p className="rounded-[var(--radius-md)] bg-alerta-soft px-6 py-4 text-alerta-ink">
           Defina o endereço da sua página em <Link href="/configuracoes/produtora" className="underline">Configurações → Produtora</Link> para publicar o portfólio.
         </p>
       )}
       <SocialPanel apiKey={integ?.zernio_api_key ?? null} />
       <Card title="Adicionar vídeo">
-        <form action={savePortfolioItem.bind(null, null)} className="flex flex-col gap-4 p-5">
+        <form action={savePortfolioItem.bind(null, null)} className="flex flex-col gap-4 p-6">
           <ItemFields />
           <SubmitButton className="sd-btn sd-btn-secondary self-start"><Plus size={16} /> Adicionar</SubmitButton>
         </form>
@@ -58,7 +58,7 @@ export default async function PortfolioAdmin() {
         {items?.length ? items.map((i) => (
           <EditRow
             key={i.id}
-            summary={<div className="flex items-center gap-3"><span className="body-strong flex-1">{i.title}</span><span className="small text-ink-muted">{[i.client, i.year].filter(Boolean).join(" · ")}</span>{!i.published && <span className="sd-tag">Oculto</span>}</div>}
+            summary={<div className="flex items-center gap-4"><span className="body-strong flex-1">{i.title}</span><span className="small text-ink-muted">{[i.client, i.year].filter(Boolean).join(" · ")}</span>{!i.published && <span className="sd-tag">Oculto</span>}</div>}
             editForm={<form action={savePortfolioItem.bind(null, i.id)} className="flex flex-col gap-4"><ItemFields i={i} /><SubmitButton className="sd-btn sd-btn-secondary self-start">Salvar</SubmitButton></form>}
             onDelete={deletePortfolioItem.bind(null, i.id)}
           />

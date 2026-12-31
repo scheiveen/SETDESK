@@ -62,7 +62,7 @@ export function LoginScreen({ google, launched }: { google: boolean; launched: b
                 <h1 className="sd-login-title">Sua produtora inteira num lugar</h1>
                 <p className="mt-2 text-[17px] leading-snug text-ink-muted">Orçamento, agenda, revisão e cobrança, sem planilha.</p>
               </div>
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-4">
                 {google && (
                   <button type="button" disabled={off} onClick={() => run("google", signInWithGoogle)} className="sd-login-btn sd-login-btn-main">
                     {spin("google", <GoogleIcon />)} Continuar com Google {badge("google")}

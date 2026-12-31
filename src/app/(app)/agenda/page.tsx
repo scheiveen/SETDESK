@@ -90,7 +90,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
           )
         }
       />
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-4">
         <nav aria-label="Visão da agenda" className="inline-flex rounded-[var(--radius-round)] border border-line bg-surface-sunken p-1">
           {VIEWS.map((x) => (
             <AgendaLink key={x.v} href={agendaHref(x.v, date)} prefetch={x.v === view ? "auto" : true} aria-current={x.v === view ? "page" : undefined} className={`sd-btn sd-btn-sm min-w-18 justify-center ${x.v === view ? "sd-btn-primary" : "sd-btn-ghost text-ink-muted"}`}>{x.label}</AgendaLink>
@@ -105,9 +105,9 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
         <h2 className="body-strong w-full sm:w-auto" aria-live="polite">{label}</h2>
       </div>
       <div className="flex flex-wrap gap-4 small text-ink-muted">
-        <span className="flex items-center gap-1.5"><span className="size-2 bg-sinal" /> Diária</span>
-        <span className="flex items-center gap-1.5"><span className="size-2 bg-croma" /> Entrega</span>
-        {google && <span className="flex items-center gap-1.5"><span className="size-2 bg-[#7FA3D1]" /> Google Calendar</span>}
+        <span className="flex items-center gap-2"><span className="size-2 bg-sinal" /> Diária</span>
+        <span className="flex items-center gap-2"><span className="size-2 bg-croma" /> Entrega</span>
+        {google && <span className="flex items-center gap-2"><span className="size-2 bg-[#7FA3D1]" /> Google Calendar</span>}
       </div>
       {(editing || newDate) && <EventForm ev={editing} date={newDate} back={here} view={view} />}
       {view === "mes" && <MonthGrid days={Array.from({ length: 42 }, (_, i) => addDays(from, i))} month={date.slice(0, 7)} today={today} on={on} novo={google ? novo : null} />}
@@ -124,7 +124,7 @@ function DayNum({ d, today, novo, className = "" }: { d: string; today: string; 
 
 function Chip({ x, wrap = false }: { x: Item; wrap?: boolean }) {
   return (
-    <Link href={x.href} className={`block rounded-[var(--radius-xs)] border-l-2 bg-surface-sunken px-1 py-0.5 text-[10px] sm:px-1.5 sm:text-xs ${wrap ? "break-words" : "truncate"} ${BAR[x.kind]}`}>
+    <Link href={x.href} className={`block rounded-[var(--radius-xs)] border-l-2 bg-surface-sunken px-1 py-1 text-[10px] sm:px-2 sm:text-xs ${wrap ? "break-words" : "truncate"} ${BAR[x.kind]}`}>
       {x.time ? <span className="font-mono">{x.time} </span> : null}{x.title}
     </Link>
   );
@@ -134,7 +134,7 @@ function MonthGrid({ days, month, today, on, novo }: { days: string[]; month: st
   return (
     <Card className="overflow-hidden">
       <div className="grid grid-cols-7 border-b border-line">
-        {WEEKDAYS.map((w) => <div key={w} className="label truncate px-1 py-2 text-center text-ink-muted sm:px-3 sm:text-left">{w}</div>)}
+        {WEEKDAYS.map((w) => <div key={w} className="label truncate px-1 py-2 text-center text-ink-muted sm:px-4 sm:text-left">{w}</div>)}
       </div>
       <div className="grid grid-cols-7">
         {days.map((d) => (
@@ -158,7 +158,7 @@ function Week({ days, today, on, novo }: { days: string[]; today: string; on: (d
         {days.map((d, i) => {
           const list = on(d);
           return (
-            <div key={d} className={`min-w-0 border-b border-line p-3 md:min-h-64 md:border-b-0 md:border-r md:p-2 md:last:border-r-0 ${d === today ? "bg-sinal-soft" : ""}`}>
+            <div key={d} className={`min-w-0 border-b border-line p-4 md:min-h-64 md:border-b-0 md:border-r md:p-2 md:last:border-r-0 ${d === today ? "bg-sinal-soft" : ""}`}>
               <div className="flex items-baseline gap-2">
                 <Link href={agendaHref("dia", d)} title="Ver o dia" className="label text-ink-muted hover:text-ink">{WEEKDAYS[i]}</Link>
                 <DayNum d={d} today={today} novo={novo} />
@@ -193,7 +193,7 @@ function Day({ items, date, novo }: { items: Item[]; date: string; novo: ((d: st
       <ol className="divide-y divide-line">
         {items.map((x) => (
           <li key={x.kind + x.key}>
-            <Link href={x.href} className={`group flex gap-4 border-l-4 px-4 py-3 hover:bg-surface-sunken sm:px-5 ${BAR[x.kind].split(" ")[0]}`}>
+            <Link href={x.href} className={`group flex gap-4 border-l-4 px-4 py-4 hover:bg-surface-sunken sm:px-6 ${BAR[x.kind].split(" ")[0]}`}>
               <span className="w-24 shrink-0 font-mono text-sm sm:w-28">{x.time ? `${x.time}${x.end ? `–${x.end}` : ""}` : <span className="text-ink-muted">Dia inteiro</span>}</span>
               <span className="flex min-w-0 flex-col">
                 <span className="body-strong break-words">{x.title}</span>
@@ -226,7 +226,7 @@ function EventForm({ ev, date, back, view }: { ev?: GEvent; date: string | null;
         </div>
       </StateForm>
       {ev && (
-        <form action={removeAgendaEvent.bind(null, ev.id, back)} className="border-t border-line p-5">
+        <form action={removeAgendaEvent.bind(null, ev.id, back)} className="border-t border-line p-6">
           <SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Apagar do Google Calendar</SubmitButton>
         </form>
       )}

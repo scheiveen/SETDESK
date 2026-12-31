@@ -28,9 +28,9 @@ async function ContractView({ params }: { params: PageProps<"/c/[token]">["param
         {/* recado da produtora: fica fora do texto assinado e não sai na impressão */}
         {intro && <p className="body mt-4 max-w-2xl whitespace-pre-line text-ink-muted print:hidden">{intro}</p>}
       </PublicHero>
-      <article className="whitespace-pre-line rounded-[var(--radius-lg)] border border-line bg-surface-raised px-6 py-7 leading-relaxed shadow-[var(--shadow-card)] sm:px-9 sm:py-9 print:border-0 print:p-0 print:shadow-none">{c.body}</article>
+      <article className="whitespace-pre-line rounded-[var(--radius-lg)] border border-line bg-surface-raised px-6 py-8 leading-relaxed shadow-[var(--shadow-card)] sm:px-10 sm:py-10 print:border-0 print:p-0 print:shadow-none">{c.body}</article>
       {c.signed_at ? (
-        <p className="rounded-[var(--radius-md)] bg-croma-soft px-5 py-4 text-croma-ink">
+        <p className="rounded-[var(--radius-md)] bg-croma-soft px-6 py-4 text-croma-ink">
           Assinado eletronicamente por {c.signed_by_name} em {new Date(c.signed_at).toLocaleString("pt-BR")}.<br />
           <span className="font-mono text-xs break-all">SHA-256: {c.signed_body_hash}</span>
         </p>

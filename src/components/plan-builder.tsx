@@ -16,7 +16,7 @@ export function PlanBuilder() {
       {rows.map((r, i) => (
         <div key={i} className="grid grid-cols-[5.5rem_minmax(0,1fr)_minmax(0,1fr)_2.5rem] items-center gap-2 max-sm:grid-cols-[5rem_minmax(0,1fr)_2.5rem]">
           <label className="relative min-w-0">
-            <input name="pct" inputMode="numeric" value={r.pct} onChange={(e) => set(i, "pct", e.target.value.replace(/\D/g, ""))} aria-label={`Percentual da parcela ${i + 1}`} className="sd-field-input !min-w-0 w-full pr-7 text-right font-mono" />
+            <input name="pct" inputMode="numeric" value={r.pct} onChange={(e) => set(i, "pct", e.target.value.replace(/\D/g, ""))} aria-label={`Percentual da parcela ${i + 1}`} className="sd-field-input !min-w-0 w-full pr-8 text-right font-mono" />
             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted">%</span>
           </label>
           <select name="due" value={r.due} onChange={(e) => set(i, "due", e.target.value)} aria-label={`Vencimento da parcela ${i + 1}`} className="sd-field-input !min-w-0 w-full">

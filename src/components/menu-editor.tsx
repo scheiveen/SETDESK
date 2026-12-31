@@ -21,11 +21,11 @@ export function MenuEditor({ name, initial, max, locked = [], items }: { name: s
     <div className="flex flex-col gap-2">
       <input type="hidden" name={name} value={JSON.stringify(chosen)} />
       {max !== undefined && <p className={`small ${on.size === max ? "text-croma-ink" : "text-ink-muted"}`}>{on.size} de {max} escolhidos</p>}
-      <ol className="flex flex-col gap-1.5">
+      <ol className="flex flex-col gap-2">
         {order.map((k, i) => {
           const Icon = items ? null : NAV_ICONS[k as NavKey], checked = on.has(k), fixed = locked.includes(k);
           return (
-            <li key={k} className={`flex items-center gap-3 rounded-[var(--radius-sm)] border px-3 py-2 ${checked ? "border-line bg-surface-raised" : "border-transparent opacity-60"}`}>
+            <li key={k} className={`flex items-center gap-4 rounded-[var(--radius-sm)] border px-4 py-2 ${checked ? "border-line bg-surface-raised" : "border-transparent opacity-60"}`}>
               <input type="checkbox" checked={checked} disabled={fixed || (!checked && full)} onChange={() => toggle(k)} aria-label={`Mostrar ${navLabel(k)}`} className="size-4 accent-[var(--sinal)]" />
               {Icon && <Icon size={18} strokeWidth={1.75} className="text-ink-muted" aria-hidden />}
               <span className="min-w-0 flex-1 text-sm font-semibold">{navLabel(k)}{fixed && <span className="small font-normal text-ink-muted"> · sempre visível</span>}</span>

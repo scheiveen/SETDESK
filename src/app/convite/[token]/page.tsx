@@ -22,7 +22,7 @@ async function InviteView({ params }: { params: PageProps<"/convite/[token]">["p
         <h1 className="title-1 mt-1">Entrar na {i.org_name} no SETDESK</h1>
         <p className="body mt-2 text-ink-muted">Você vai usar o SETDESK da produtora como {i.role === "admin" ? "admin" : "membro"}: projetos, agenda, orçamentos e entregas, tudo junto.</p>
       </div>
-      {i.valid ? <InviteForm token={token} loggedIn={!!auth?.claims} email={auth?.claims?.email} /> : <p className="body rounded-[var(--radius-xs)] bg-erro-soft px-3 py-2 text-erro-ink">Este convite já foi usado ou venceu. Peça um novo para a produtora.</p>}
+      {i.valid ? <InviteForm token={token} loggedIn={!!auth?.claims} email={auth?.claims?.email} /> : <p className="body rounded-[var(--radius-xs)] bg-erro-soft px-4 py-2 text-erro-ink">Este convite já foi usado ou venceu. Peça um novo para a produtora.</p>}
     </PublicShell>
   );
 }

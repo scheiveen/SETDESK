@@ -15,20 +15,20 @@ export default async function ProfileSettings() {
     <div className="flex flex-col gap-8">
       <PageHeader title="Perfil" crumbs={[{ href: "/configuracoes", label: "Configurações" }]} />
       <Card title="Foto de perfil">
-        <StateForm action={saveAvatar} className="flex flex-wrap items-center gap-6 p-5">
+        <StateForm action={saveAvatar} className="flex flex-wrap items-center gap-6 p-6">
           <ImageField name="avatar" current={avatar ?? null} fallback={(user.email ?? "?")[0].toUpperCase()} label="Nova foto" hint="JPG, PNG ou WebP, até 2 MB. Quadrada fica melhor."
             boxClass="sd-me" boxStyle={{ width: 96, height: 96, fontSize: 38 }}>
             <SubmitButton className="sd-btn sd-btn-primary self-start">Salvar foto</SubmitButton>
           </ImageField>
         </StateForm>
         {avatar && (
-          <form action={removeAvatar} className="border-t border-line p-5">
+          <form action={removeAvatar} className="border-t border-line p-6">
             <SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Remover foto</SubmitButton>
           </form>
         )}
       </Card>
       <Card title="Avisos no celular">
-        <div className="flex flex-col gap-3 p-5">
+        <div className="flex flex-col gap-4 p-6">
           <p className="small text-ink-muted">Receba um aviso quando um pagamento cair, quando o cliente aprovar um orçamento, contrato ou corte, e quando chegar contato novo pelo portfólio. Ligue em cada aparelho que quiser.</p>
           <PushToggle />
         </div>
@@ -40,7 +40,7 @@ export default async function ProfileSettings() {
         </StateForm>
       </Card>
       <Card title="Conta">
-        <div className="flex flex-col gap-1 p-5">
+        <div className="flex flex-col gap-1 p-6">
           <span className="label text-ink-muted">E-mail de acesso</span>
           <span className="font-mono">{user.email}</span>
         </div>

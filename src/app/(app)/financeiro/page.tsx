@@ -55,22 +55,24 @@ export default async function FinancePage({ searchParams }: PageProps<"/financei
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Modal title="Despesa geral (sem projeto)" triggerClass="sd-btn sd-btn-primary" trigger={<><Plus size={18} strokeWidth={1.75} /> Lançar despesa</>}>
-              <form action={addTransaction.bind(null, null, "despesa")} className="flex flex-col gap-4 p-5">
-                <div className="grid grid-cols-2 gap-3">
+              <form action={addTransaction.bind(null, null, "despesa")} className="flex flex-col gap-4 p-6">
+                <div className="grid grid-cols-2 gap-4">
                   <Field label="Descrição" className="col-span-2"><input name="description" required placeholder="Assinatura do software de edição" className="sd-field-input" /></Field>
                   <Field label="Categoria">
                     <select name="category" className="sd-field-input">{CATEGORIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
                   </Field>
                   <Field label="Valor (R$)"><input name="amount" required inputMode="decimal" className="sd-field-input" /></Field>
                   <Field label="Data"><input name="due_date" type="date" defaultValue={today} className="sd-field-input" /></Field>
-                  <label className="flex items-center gap-2 self-end pb-2.5 text-sm"><input type="checkbox" name="paid" defaultChecked className="size-4 accent-[var(--sinal)]" /> Já pago</label>
+                  <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" name="paid" defaultChecked className="size-4 accent-[var(--sinal)]" /> Já pago</label>
                 </div>
                 <SubmitButton className="sd-btn sd-btn-primary self-start"><Plus size={16} /> Lançar</SubmitButton>
               </form>
             </Modal>
+            <div className="flex items-center gap-2">
             <Link href={`/financeiro?m=${shift(month, -1)}`} aria-label="Mês anterior" className="sd-btn sd-btn-secondary sd-btn-icon"><ChevronLeft size={18} /></Link>
             <span className="body-strong w-44 text-center">{monthName(month)}</span>
             <Link href={`/financeiro?m=${shift(month, 1)}`} aria-label="Próximo mês" className="sd-btn sd-btn-secondary sd-btn-icon"><ChevronRight size={18} /></Link>
+            </div>
           </div>
         }
       />
@@ -82,36 +84,36 @@ export default async function FinancePage({ searchParams }: PageProps<"/financei
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="label border-b border-line text-ink-muted">
-                  <th className="px-5 py-3 text-left font-normal">Tipo</th>
-                  <th className="px-3 py-3 text-right font-normal">Recebido</th>
-                  <th className="px-3 py-3 text-right font-normal">Pendente</th>
-                  <th className="px-3 py-3 text-right font-normal">Vencido</th>
-                  <th className="px-3 py-3 text-right font-normal">Receita</th>
-                  <th className="px-3 py-3 text-right font-normal">Custos</th>
-                  <th className="px-5 py-3 text-right font-normal">Margem</th>
+                  <th className="px-6 py-4 text-left font-normal">Tipo</th>
+                  <th className="px-4 py-4 text-right font-normal">Recebido</th>
+                  <th className="px-4 py-4 text-right font-normal">Pendente</th>
+                  <th className="px-4 py-4 text-right font-normal">Vencido</th>
+                  <th className="px-4 py-4 text-right font-normal">Receita</th>
+                  <th className="px-4 py-4 text-right font-normal">Custos</th>
+                  <th className="px-6 py-4 text-right font-normal">Margem</th>
                 </tr>
               </thead>
               <tbody>
                 {rep.byKind.map((k) => (
                   <tr key={k.kind} className="border-b border-line last:border-b-0">
-                    <td className="px-5 py-4"><span className="body-strong">{KIND_LABEL[k.kind as Kind] ?? k.kind}</span> <span className="small text-ink-muted">· {plural(k.projetos, "projeto", "projetos")}</span></td>
-                    <td className="px-3 py-4 text-right font-mono">{formatBRL(k.recebido)}</td>
-                    <td className="px-3 py-4 text-right font-mono">{formatBRL(k.pendente)}</td>
-                    <td className={`px-3 py-4 text-right font-mono ${k.vencido ? "text-erro-ink" : ""}`}>{formatBRL(k.vencido)}</td>
-                    <td className="px-3 py-4 text-right font-mono">{formatBRL(k.receita)}</td>
-                    <td className="px-3 py-4 text-right font-mono text-ink-muted">{formatBRL(k.custos)}</td>
-                    <td className={`px-5 py-4 text-right font-mono ${k.margem < 0 ? "text-erro-ink" : "text-croma-ink"}`}>{formatBRL(k.margem)} · {k.pct ?? "—"}%</td>
+                    <td className="px-6 py-4"><span className="body-strong">{KIND_LABEL[k.kind as Kind] ?? k.kind}</span> <span className="small text-ink-muted">· {plural(k.projetos, "projeto", "projetos")}</span></td>
+                    <td className="px-4 py-4 text-right font-mono">{formatBRL(k.recebido)}</td>
+                    <td className="px-4 py-4 text-right font-mono">{formatBRL(k.pendente)}</td>
+                    <td className={`px-4 py-4 text-right font-mono ${k.vencido ? "text-erro-ink" : ""}`}>{formatBRL(k.vencido)}</td>
+                    <td className="px-4 py-4 text-right font-mono">{formatBRL(k.receita)}</td>
+                    <td className="px-4 py-4 text-right font-mono text-ink-muted">{formatBRL(k.custos)}</td>
+                    <td className={`px-6 py-4 text-right font-mono ${k.margem < 0 ? "text-erro-ink" : "text-croma-ink"}`}>{formatBRL(k.margem)} · {k.pct ?? "—"}%</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </HScroll>
         ) : <Empty title="Sem movimento neste mês">O relatório aparece quando houver parcela ou custo de projeto no mês.</Empty>}
-        <div className="flex flex-col gap-1 border-t border-line px-5 py-4">
+        <div className="flex flex-col gap-1 border-t border-line px-6 py-4">
           <p className="flex flex-wrap justify-between gap-2"><span className="text-ink-muted">Despesas gerais (sem projeto)</span><span className="font-mono">{formatBRL(rep.despesasGerais)}</span></p>
           <p className="flex flex-wrap justify-between gap-2"><span className="body-strong">Resultado do mês</span><span className={`font-mono ${rep.resultado < 0 ? "text-erro-ink" : ""}`}>{formatBRL(rep.resultado)}</span></p>
         </div>
-        <div className="small flex flex-col gap-1 border-t border-line px-5 py-4 text-ink-muted">
+        <div className="small flex flex-col gap-1 border-t border-line px-6 py-4 text-ink-muted">
           <p>Receita = parcelas que vencem no mês. Custos = despesas do projeto lançadas no mês + equipe e aluguel das diárias do mês. Recebido usa a data do pagamento; vencido = em aberto com vencimento já passado.</p>
           {semCusto > 0 && <p>{semCusto === 1 ? "1 projeto com receita no mês ainda não tem custo lançado: a margem dele aparece" : `${semCusto} projetos com receita no mês ainda não têm custo lançado: a margem deles aparece`} cheia até você lançar diárias ou despesas.</p>}
           {rep.semVencimento > 0 && <p>{rep.semVencimento === 1 ? "1 parcela em aberto sem vencimento fica" : `${rep.semVencimento} parcelas em aberto sem vencimento ficam`} fora de pendente e vencido. Defina o vencimento no projeto.</p>}

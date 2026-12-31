@@ -38,16 +38,16 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Integrações" crumbs={[{ href: "/configuracoes", label: "Configurações" }]} />
-      {msg && <p role="status" className={`rounded-[var(--radius-sm)] px-5 py-4 ${msg.tone}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`rounded-[var(--radius-sm)] px-6 py-4 ${msg.tone}`}>{msg.text}</p>}
       
 
       <div className="grid items-start gap-6 xl:grid-cols-2 [&>*]:min-w-0">
         {/* Google Calendar */}
         <Card title={<span className="flex items-center gap-2">{logo("google-calendar.png", "Google Calendar")} Google Calendar</span>} aside={status(googleOn, "Conectado")}>
-          <div className={`flex flex-col p-5 ${googleOn ? "gap-3" : "gap-5"}`}>
+          <div className={`flex flex-col p-6 ${googleOn ? "gap-4" : "gap-6"}`}>
             {!googleOn && <p className="text-ink-muted">Veja seus compromissos do Google na Agenda do SETDESK, crie e edite eventos por aqui, e as diárias e entregas aparecem no seu Google Calendar sozinhas.</p>}
             {!googleConfigured() && process.env.NODE_ENV === "production" ? (
-              <p className="rounded-[var(--radius-sm)] bg-surface-sunken px-4 py-3 text-ink-muted">A conexão com o Google Calendar ainda não está disponível. Volte em breve.</p>
+              <p className="rounded-[var(--radius-sm)] bg-surface-sunken px-4 py-4 text-ink-muted">A conexão com o Google Calendar ainda não está disponível. Volte em breve.</p>
             ) : !googleConfigured() ? (
               <HowTo
                 title="Só para o criador do SETDESK · configuração única (usuários nunca veem isto)"
@@ -61,7 +61,7 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
                 ]}
               />
             ) : googleOn ? (
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="body-strong truncate">{gconn?.email ?? "Conta Google"}</p>
                   <p className="small text-ink-muted">Sincronizado {gconn?.synced_at ? new Date(gconn.synced_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }) : "—"}</p>
@@ -86,9 +86,9 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
 
         {/* Asaas */}
         <Card title={<span className="flex items-center gap-2">{logo("asaas.png", "Asaas")} Cobrança · Asaas</span>} aside={status(asaasOn, integ?.asaas_env === "production" ? "Conectado · produção" : "Conectado · testes")}>
-          <div className={`flex flex-col p-5 ${asaasOn ? "gap-3" : "gap-5"}`}>
+          <div className={`flex flex-col p-6 ${asaasOn ? "gap-4" : "gap-6"}`}>
             {asaasOn && integ && (
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="body-strong">{integ.asaas_env === "production" ? "Conta real" : "Ambiente de testes"} · chave …{integ.asaas_api_key!.slice(-4)}</p>
                   <p className="small text-ink-muted">Cobranças e baixa automática ligadas</p>
@@ -106,7 +106,7 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
             {admin && (
               <details className="sd-collapse" open={!asaasOn}>
               {asaasOn ? <summary className="label cursor-pointer text-ink-muted">Trocar chave</summary> : <summary hidden />}
-              <StateForm action={saveAsaas} className={`flex flex-col gap-4 ${asaasOn ? "pt-3" : ""}`}>
+              <StateForm action={saveAsaas} className={`flex flex-col gap-4 ${asaasOn ? "pt-4" : ""}`}>
                 <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
                   <Field label="Ambiente">
                     <select name="env" defaultValue={integ?.asaas_env ?? "production"} className="sd-field-input">
@@ -123,7 +123,7 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
               </details>
             )}
             {admin && asaasOn && integ && (
-              <details className="sd-collapse flex flex-col gap-3">
+              <details className="sd-collapse flex flex-col gap-4">
                 <summary className="label cursor-pointer text-ink-muted">Detalhes técnicos (webhook)</summary>
                 <p className="small text-ink-muted">O SETDESK cria este webhook no Asaas sozinho. Só use estes dados se o suporte pedir.</p>
                 <div className="flex flex-wrap items-center gap-2">
@@ -141,10 +141,10 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
 
         {/* Zernio */}
         <Card title={<span className="flex items-center gap-2">{logo("zernio.svg", "Zernio")} Redes sociais · Zernio</span>} aside={status(zernioOn, "Conectado")}>
-          <div className={`flex flex-col p-5 ${zernioOn ? "gap-3" : "gap-5"}`}>
+          <div className={`flex flex-col p-6 ${zernioOn ? "gap-4" : "gap-6"}`}>
             {zernioOn ? (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="body-strong">{zAccounts === null ? "Não foi possível ler as redes agora" : zAccounts.length ? zAccounts.length === 1 ? "1 rede conectada" : `${zAccounts.length} redes conectadas` : "Nenhuma rede conectada no Zernio"}</p>
                     <p className="small text-ink-muted">{zAccounts?.length ? zAccounts.map((a) => `${PLATFORM_LABEL[a.platform] ?? a.platform} ${accountLabel(a)}`).join(" · ") : <>Conecte Instagram, TikTok, YouTube… em {ext("https://zernio.com/dashboard", "zernio.com")}</>}</p>
@@ -174,10 +174,10 @@ export default async function IntegrationsSettings({ searchParams }: PageProps<"
 
         {/* Claude e ChatGPT (conector MCP) */}
         <Card title={<span className="flex items-center gap-2">{logo("claude.png", "Claude")}{logo("chatgpt.png", "ChatGPT")} Claude e ChatGPT</span>} aside={status(!!grants?.length, "Conectado")}>
-          <div className="flex flex-col gap-4 p-5">
+          <div className="flex flex-col gap-4 p-6">
             <p className="text-ink-muted">Converse com a sua produtora: “quais cobranças estão vencidas?”, “qual job deu prejuízo?”, “cria um projeto pro cliente X com gravação dia 15”. A IA só consulta e cria (clientes, projetos, diárias e orçamentos em rascunho); ela não apaga nada nem envia nada ao cliente.</p>
             {grants?.map((g) => (
-              <div key={g.client.id} className="flex flex-wrap items-center justify-between gap-3">
+              <div key={g.client.id} className="flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="body-strong">{g.client.name || "Conector"}</p>
                   <p className="small text-ink-muted">Conectado em {new Date(g.granted_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>

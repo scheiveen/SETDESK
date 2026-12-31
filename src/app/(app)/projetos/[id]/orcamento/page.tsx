@@ -35,7 +35,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
     return (
       <Card>
         <Empty title="Nenhum orçamento ainda">
-          <form action={createQuote.bind(null, id)} className="mt-3"><SubmitButton className="sd-btn sd-btn-primary"><Plus size={18} /> Criar orçamento</SubmitButton></form>
+          <form action={createQuote.bind(null, id)} className="mt-4"><SubmitButton className="sd-btn sd-btn-primary"><Plus size={18} /> Criar orçamento</SubmitButton></form>
         </Empty>
       </Card>
     );
@@ -68,23 +68,23 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
   const path = `/o/${quote.public_token}`;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
       <Card title="Itens" aside={<span className={`sd-tag ${locked ? "sd-tag-aprovado" : quote.status === "enviado" ? "sd-tag-revisao" : ""}`}>{QUOTE_STATUS[quote.status]}</span>}>
         {items.length ? (
           <HScroll>
           <table className="w-full [&_td.font-mono]:whitespace-nowrap">
             <thead className="label text-ink-muted">
-              <tr className="border-b border-line"><th className="px-5 py-3 text-left">Item</th><th className="px-2 text-right">Qtd</th><th className="px-2 text-right">Unitário</th><th className="px-5 text-right">Total</th>{!locked && <th />}</tr>
+              <tr className="border-b border-line"><th className="px-6 py-4 text-left">Item</th><th className="px-2 text-right">Qtd</th><th className="px-2 text-right max-sm:hidden">Unitário</th><th className="px-6 text-right">Total</th>{!locked && <th />}</tr>
             </thead>
             <tbody>
               {items.map((i) => (
                 <tr key={i.id} className="border-b border-line">
-                  <td className="px-5 py-3">{i.description}</td>
+                  <td className="px-6 py-4">{i.description}<span className="small block text-ink-muted sm:hidden">{formatBRL(i.unit_price_cents)} cada</span></td>
                   <td className="px-2 text-right font-mono">{String(i.quantity).replace(".", ",")}</td>
-                  <td className="px-2 text-right font-mono">{formatBRL(i.unit_price_cents)}</td>
-                  <td className="px-5 text-right font-mono">{formatBRL(itemTotal(i))}</td>
+                  <td className="px-2 text-right font-mono max-sm:hidden">{formatBRL(i.unit_price_cents)}</td>
+                  <td className="px-6 text-right font-mono">{formatBRL(itemTotal(i))}</td>
                   {!locked && (
-                    <td className="pr-3">
+                    <td className="pr-4">
                       <form action={removeQuoteItem.bind(null, quote.id, i.id)}><button aria-label={`Remover ${i.description}`} className="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon"><Trash2 size={14} /></button></form>
                     </td>
                   )}
@@ -92,8 +92,8 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
               ))}
             </tbody>
             <tfoot>
-              {quote.discount_cents > 0 && <tr><td colSpan={3} className="px-5 pt-3 text-right text-ink-muted">Desconto</td><td className="px-5 pt-3 text-right font-mono">− {formatBRL(quote.discount_cents)}</td></tr>}
-              <tr><td colSpan={3} className="px-5 py-4 text-right body-strong">Total</td><td className="px-5 py-4 text-right font-mono text-xl">{formatBRL(total)}</td></tr>
+              {quote.discount_cents > 0 && <tr><td colSpan={3} className="px-6 pt-4 text-right text-ink-muted">Desconto</td><td className="px-6 pt-4 text-right font-mono">− {formatBRL(quote.discount_cents)}</td></tr>}
+              <tr><td colSpan={3} className="px-6 py-4 text-right body-strong">Total</td><td className="px-6 py-4 text-right font-mono text-xl">{formatBRL(total)}</td></tr>
             </tfoot>
           </table>
           </HScroll>
@@ -102,9 +102,9 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
         )}
 
         {!locked && (
-          <div className="grid gap-4 border-t border-line p-5">
+          <div className="grid gap-4 border-t border-line p-6">
             {!!catalog?.length && (
-              <form action={addQuoteItem.bind(null, quote.id)} className="flex flex-wrap items-end gap-3">
+              <form action={addQuoteItem.bind(null, quote.id)} className="flex flex-wrap items-end gap-4">
                 <Field label="Do catálogo" className="flex-[3]">
                   <select name="catalog_id" required className="sd-field-input">
                     {catalog.map((c) => <option key={c.id} value={c.id}>{c.name} · {c.unit} · {formatBRL(c.price_cents)}</option>)}
@@ -114,7 +114,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
                 <SubmitButton className="sd-btn sd-btn-secondary"><Plus size={18} /> Adicionar</SubmitButton>
               </form>
             )}
-            <form action={addQuoteItem.bind(null, quote.id)} className="flex flex-wrap items-end gap-3">
+            <form action={addQuoteItem.bind(null, quote.id)} className="flex flex-wrap items-end gap-4">
               <Field label="Item avulso" className="flex-[3]"><input name="description" required placeholder="Drone (meia diária)" className="sd-field-input" /></Field>
               <Field label="Qtd" className="w-20 flex-none"><input name="quantity" inputMode="decimal" defaultValue="1" className="sd-field-input" /></Field>
               <Field label="Valor (R$)" className="w-32 flex-none"><input name="unit_price" required inputMode="decimal" placeholder="0,00" className="sd-field-input" /></Field>
@@ -129,7 +129,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
         {!locked && <PriceAssistant {...assistant} />}
 
         <Card title="Condições">
-          <form action={saveQuoteTerms.bind(null, quote.id)} className="flex flex-col gap-4 p-5">
+          <form action={saveQuoteTerms.bind(null, quote.id)} className="flex flex-col gap-4 p-6">
             <fieldset disabled={locked} className="contents">
               <Field label="Pagamento">
                 <select key={custom?.name ?? quote.payment_plan} name="payment_plan" defaultValue={custom ? "keep" : quote.payment_plan} className="sd-field-input">
@@ -146,11 +146,11 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
               {!locked && <SubmitButton className="sd-btn sd-btn-secondary self-start">Salvar condições</SubmitButton>}
             </fieldset>
           </form>
-          <p className="small border-t border-line px-5 py-3 text-ink-muted">
+          <p className="small border-t border-line px-6 py-4 text-ink-muted">
             Inclui {project.review_rounds_included} rodadas de revisão; extra a {formatBRL(project.extra_round_price_cents)}.
           </p>
           {!locked && (
-            <div className="border-t border-line px-5 py-3">
+            <div className="border-t border-line px-6 py-4">
               <Modal title="Nova forma de pagamento" keepOpen triggerClass="sd-btn sd-btn-ghost sd-btn-sm" trigger={<><Plus size={14} /> Criar forma de pagamento</>}>
                 <StateForm action={savePaymentPlan}>
                   <input type="hidden" name="quote_id" value={quote.id} />
@@ -165,7 +165,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
         </Card>
 
         <Card title="Enviar">
-          <div className="flex flex-col gap-3 p-5">
+          <div className="flex flex-col gap-4 p-6">
             {!locked && <p className="small text-ink-muted">O cliente recebe uma página com o orçamento, baixa o PDF e aprova ali mesmo com o nome dele. Ao aprovar, as parcelas vão para o Financeiro.</p>}
             {draft && (
               <form action={setQuoteStatus.bind(null, quote.id, "enviado")}>
@@ -174,7 +174,7 @@ export default async function QuoteTab({ params }: PageProps<"/projetos/[id]/orc
             )}
             {!draft && (
               <>
-                {locked && <p className="small rounded-[var(--radius-xs)] bg-croma-soft px-3 py-2 text-croma-ink">Aprovado por {quote.approved_by} em {new Date(quote.approved_at!).toLocaleDateString("pt-BR")}. As parcelas foram para o Financeiro.</p>}
+                {locked && <p className="small rounded-[var(--radius-xs)] bg-croma-soft px-4 py-2 text-croma-ink">Aprovado por {quote.approved_by} em {new Date(quote.approved_at!).toLocaleDateString("pt-BR")}. As parcelas foram para o Financeiro.</p>}
                 <div className="flex flex-wrap gap-2">
                   <CopyLink path={path} label="Copiar link" className="sd-btn sd-btn-secondary sd-btn-sm" />
                   <Link href={path} target="_blank" className="sd-btn sd-btn-secondary sd-btn-sm"><ExternalLink size={14} /> Ver / PDF</Link>

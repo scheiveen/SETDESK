@@ -68,7 +68,7 @@ export function NavList({ reviews, variant, keys, admin = false }: { reviews: nu
         {create}
         <div className="h-3" />
         {all.map(link)}
-        {admin && <><div className="mx-3 my-2 h-px bg-line" />{link({ href: "/admin", label: "Admin", icon: ShieldCheck })}</>}
+        {admin && <><div className="mx-4 my-2 h-px bg-line" />{link({ href: "/admin", label: "Admin", icon: ShieldCheck })}</>}
       </nav>
     );
   // No celular: os 4 atalhos escolhidos + o botão de criar; o resto fica na página "Mais".

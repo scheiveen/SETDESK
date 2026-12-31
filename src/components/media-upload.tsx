@@ -52,7 +52,7 @@ export function MediaUpload() {
           <input type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm,video/x-m4v" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
         </label>
       ) : (
-        <div className="flex items-center gap-3 rounded-[var(--radius-md)] border border-line p-3">
+        <div className="flex items-center gap-4 rounded-[var(--radius-md)] border border-line p-4">
           <span className="size-16 shrink-0 overflow-hidden rounded-[10px] bg-surface-sunken">
             {state.video
               ? <video src={state.preview} muted preload="metadata" className="size-full object-cover" />

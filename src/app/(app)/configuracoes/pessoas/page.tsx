@@ -27,7 +27,7 @@ export default async function PeopleSettings() {
 
       <Card title="Quem usa o SETDESK" aside={<span className="mono-sm text-ink-muted">{people.length} de {seats ?? 1}</span>}>
         {people.map((m) => (
-          <div key={m.user_id} className="flex items-center gap-3 border-b border-line px-5 py-3 last:border-0">
+          <div key={m.user_id} className="flex items-center gap-4 border-b border-line px-6 py-4 last:border-0">
             <div className="min-w-0 flex-1">
               <p className="body-strong truncate">{m.name || m.email}{m.user_id === user.id && <span className="small text-ink-muted"> · você</span>}</p>
               {m.name && <p className="small truncate text-ink-muted">{m.email}</p>}
@@ -40,15 +40,15 @@ export default async function PeopleSettings() {
             )}
           </div>
         ))}
-        <p className="small border-t border-line px-5 py-3 text-ink-muted">Freelancers chamados por diária não contam aqui: eles ficam em <Link href="/equipe" className="underline">Equipe</Link> e recebem só a ordem do dia.</p>
+        <p className="small border-t border-line px-6 py-4 text-ink-muted">Freelancers chamados por diária não contam aqui: eles ficam em <Link href="/equipe" className="underline">Equipe</Link> e recebem só a ordem do dia.</p>
       </Card>
 
       {isAdmin && (
         <Card title="Convidar">
           {full ? (
-            <p className="body p-5">Seu plano permite {seats} {seats === 1 ? "pessoa" : "pessoas"}. Para chamar mais alguém, <Link href="/configuracoes/assinatura" className="underline">mude o plano</Link>.</p>
+            <p className="body p-6">Seu plano permite {seats} {seats === 1 ? "pessoa" : "pessoas"}. Para chamar mais alguém, <Link href="/configuracoes/assinatura" className="underline">mude o plano</Link>.</p>
           ) : (
-            <StateForm action={createInvite} className="flex flex-wrap items-end gap-3 p-5">
+            <StateForm action={createInvite} className="flex flex-wrap items-end gap-4 p-6">
               <Field label="Papel" className="w-48 flex-none">
                 <select name="role" className="sd-field-input">
                   <option value="member">Membro (usa tudo)</option>
@@ -59,7 +59,7 @@ export default async function PeopleSettings() {
             </StateForm>
           )}
           {(invites ?? []).map((i) => (
-            <div key={i.token} className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-3">
+            <div key={i.token} className="flex flex-wrap items-center gap-4 border-t border-line px-6 py-4">
               <p className="small min-w-0 flex-1 text-ink-muted">Convite de {ROLE[i.role].toLowerCase()} · vale até {new Date(i.expires_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })} · uso único</p>
               <CopyLink path={`/convite/${i.token}`} className="sd-btn sd-btn-secondary sd-btn-sm" />
               <form action={revokeInvite.bind(null, i.token)}><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm">Cancelar</SubmitButton></form>

@@ -13,7 +13,7 @@ const TAG = { rascunho: "", enviado: "sd-tag-revisao", aprovado: "sd-tag-aprovad
 
 function CatalogFields({ c }: { c?: { name: string; unit: string; price_cents: number } }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr]">
+    <div className="grid gap-4 sm:grid-cols-[2fr_1fr_1fr]">
       <Field label="Item"><input name="name" required placeholder="Diária de captação" defaultValue={c?.name} className="sd-field-input" /></Field>
       <Field label="Unidade"><input name="unit" placeholder="diária, minuto final…" defaultValue={c?.unit} className="sd-field-input" /></Field>
       <Field label="Preço (R$)"><input name="price" required inputMode="decimal" defaultValue={c ? reais(c.price_cents) : ""} className="sd-field-input" /></Field>
@@ -49,7 +49,7 @@ export default async function QuotesPage() {
       </Card>
 
       <Card title="Catálogo de itens">
-        <form action={saveCatalogItem.bind(null, null)} className="flex flex-col gap-3 border-b border-line p-5">
+        <form action={saveCatalogItem.bind(null, null)} className="flex flex-col gap-4 border-b border-line p-6">
           <CatalogFields />
           <SubmitButton className="sd-btn sd-btn-secondary self-start"><Plus size={18} /> Adicionar ao catálogo</SubmitButton>
         </form>
@@ -57,8 +57,8 @@ export default async function QuotesPage() {
           catalog.map((c) => (
             <EditRow
               key={c.id}
-              summary={<div className="flex justify-between gap-3"><span className="body-strong">{c.name} <span className="small text-ink-muted">· {c.unit}</span></span><span className="font-mono">{formatBRL(c.price_cents)}</span></div>}
-              editForm={<form action={saveCatalogItem.bind(null, c.id)} className="flex flex-col gap-3"><CatalogFields c={c} /><SubmitButton className="sd-btn sd-btn-secondary self-start">Salvar</SubmitButton></form>}
+              summary={<div className="flex justify-between gap-4"><span className="body-strong">{c.name} <span className="small text-ink-muted">· {c.unit}</span></span><span className="font-mono">{formatBRL(c.price_cents)}</span></div>}
+              editForm={<form action={saveCatalogItem.bind(null, c.id)} className="flex flex-col gap-4"><CatalogFields c={c} /><SubmitButton className="sd-btn sd-btn-secondary self-start">Salvar</SubmitButton></form>}
               onDelete={deleteCatalogItem.bind(null, c.id)}
             />
           ))

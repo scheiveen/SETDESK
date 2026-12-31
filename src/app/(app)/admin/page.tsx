@@ -27,7 +27,7 @@ export default async function AdminHome() {
     <div className="flex flex-col gap-8">
       <PageHeader title="Admin" kicker="SETDESK" />
       <AdminTabs />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Produtoras" value={String(o.length)} />
         <Stat label="Usuários" value={String(u.length)} />
         <Stat label="Receita mensal (MRR)" value={formatBRL(mrr)} tone={mrr ? "ok" : undefined} />

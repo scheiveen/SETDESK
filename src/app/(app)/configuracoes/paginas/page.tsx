@@ -14,7 +14,7 @@ const area = "sd-field-input h-auto py-2";
 
 function Blocks({ blocks }: { blocks: Block[] }) {
   return blocks.map((b, i) => (
-    <fieldset key={i} className="grid gap-3 rounded-[var(--radius-md)] border border-line p-4">
+    <fieldset key={i} className="grid gap-4 rounded-[var(--radius-md)] border border-line p-4">
       <legend className="sd-field-label px-1">Bloco de texto {i + 1}</legend>
       <Field label="Título"><input name={`b${i}t`} defaultValue={b.title} maxLength={80} placeholder="Ex.: O que não está incluído" className="sd-field-input" /></Field>
       <Field label="Texto" hint="Em branco, o bloco não aparece."><textarea name={`b${i}x`} rows={4} maxLength={2000} defaultValue={b.text} className={area} /></Field>

@@ -49,7 +49,7 @@ export default async function ClientPage({ params }: PageProps<"/clientes/[id]">
             {c.phone && <a href={whatsappLink(c.phone, "")} target="_blank" rel="noreferrer" className="sd-btn sd-btn-secondary sd-btn-sm"><MessageCircle size={14} /> WhatsApp</a>}
             {c.email && <a href={`mailto:${c.email}`} className="sd-btn sd-btn-secondary sd-btn-sm"><Mail size={14} /> E-mail</a>}
             <Modal title="Editar cliente" triggerClass="sd-btn sd-btn-secondary sd-btn-sm" trigger={<><Pencil size={14} /> Editar</>}>
-              <form action={saveClient.bind(null, c.id)} className="flex flex-col gap-4 p-5">
+              <form action={saveClient.bind(null, c.id)} className="flex flex-col gap-4 p-6">
                 <ClientFields c={c} />
                 <SubmitButton className="sd-btn sd-btn-primary self-start">Salvar</SubmitButton>
               </form>
@@ -67,7 +67,7 @@ export default async function ClientPage({ params }: PageProps<"/clientes/[id]">
               const mine = byProject(p.id);
               const got = sum(mine.filter((t) => t.status === "pago"));
               return (
-                <Link key={p.id} href={`/projetos/${p.id}`} className="sd-row flex items-center gap-4 border-b border-line px-5 py-4 last:border-b-0 hover:bg-surface-sunken/40">
+                <Link key={p.id} href={`/projetos/${p.id}`} className="sd-row flex items-center gap-4 border-b border-line px-6 py-4 last:border-b-0 hover:bg-surface-sunken/40">
                   <div className="min-w-0 flex-1">
                     <p className="body-strong">{p.title}</p>
                     <p className="small text-ink-muted">{KIND_LABEL[p.kind]} · {COLUMNS[columnIndex(p.stage)]?.label ?? p.stage}{p.due_date ? ` · entrega ${shortDate(p.due_date).dm}` : ""}</p>
@@ -93,7 +93,7 @@ export default async function ClientPage({ params }: PageProps<"/clientes/[id]">
               </div>
             </Row>
           ))}
-          <div className="p-5">
+          <div className="p-6">
             <form action={deleteClient.bind(null, c.id)}><SubmitButton className="sd-btn sd-btn-ghost sd-btn-sm text-erro-ink">Excluir cliente</SubmitButton></form>
           </div>
         </Card>

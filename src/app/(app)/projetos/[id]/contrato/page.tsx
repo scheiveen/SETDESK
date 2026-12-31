@@ -31,9 +31,9 @@ export default async function ContractTab({ params }: PageProps<"/projetos/[id]/
             aside={<span className={`sd-tag ${c.signed_at ? "sd-tag-aprovado" : c.sent_at ? "sd-tag-revisao" : ""}`}>{c.signed_at ? "Assinado" : c.sent_at ? "Aguardando assinatura" : "Rascunho"}</span>}
           >
             {c.sent_at ? (
-              <div className="flex flex-col gap-4 p-5">
+              <div className="flex flex-col gap-4 p-6">
                 {c.signed_at ? (
-                  <p className="small rounded-[var(--radius-xs)] bg-croma-soft px-3 py-2 text-croma-ink">
+                  <p className="small rounded-[var(--radius-xs)] bg-croma-soft px-4 py-2 text-croma-ink">
                     Assinado por {c.signed_by_name} (doc. {c.signed_by_document}) em {new Date(c.signed_at).toLocaleString("pt-BR")}. Código do documento: <span className="font-mono">{c.signed_body_hash?.slice(0, 16)}</span>
                   </p>
                 ) : (
@@ -46,12 +46,12 @@ export default async function ContractTab({ params }: PageProps<"/projetos/[id]/
                 </div>
               </div>
             ) : (
-              <form action={saveContract.bind(null, c.id)} className="flex flex-col gap-4 p-5">
+              <form action={saveContract.bind(null, c.id)} className="flex flex-col gap-4 p-6">
                 <Field label="Título"><input name="title" defaultValue={c.title} className="sd-field-input" /></Field>
                 <Field label="Texto" hint="Edite à vontade antes de enviar. Depois do envio o texto fica travado.">
-                  <textarea name="body" rows={18} defaultValue={c.body} className="sd-field-input h-auto py-3 font-mono text-sm leading-relaxed" />
+                  <textarea name="body" rows={18} defaultValue={c.body} className="sd-field-input h-auto py-4 font-mono text-sm leading-relaxed" />
                 </Field>
-                {pending.length > 0 && <p className="small rounded-[var(--radius-xs)] bg-alerta-soft px-3 py-2 text-alerta-ink">Preencha antes de enviar: {[...new Set(pending)].join(", ")}</p>}
+                {pending.length > 0 && <p className="small rounded-[var(--radius-xs)] bg-alerta-soft px-4 py-2 text-alerta-ink">Preencha antes de enviar: {[...new Set(pending)].join(", ")}</p>}
                 <div className="flex flex-wrap gap-2">
                   <SubmitButton className="sd-btn sd-btn-secondary">Salvar</SubmitButton>
                   <button formAction={sendContract.bind(null, c.id)} disabled={pending.length > 0} className="sd-btn sd-btn-primary"><Send size={16} /> Enviar para assinatura</button>
@@ -65,7 +65,7 @@ export default async function ContractTab({ params }: PageProps<"/projetos/[id]/
 
       <Card title="Novo contrato">
         {!contracts?.length && <Empty title="Nenhum contrato ainda">Comece por um modelo. Os dados do projeto, do cliente e do orçamento já entram preenchidos.</Empty>}
-        <form action={createContract.bind(null, id)} className="flex flex-wrap items-end gap-3 p-5">
+        <form action={createContract.bind(null, id)} className="flex flex-wrap items-end gap-4 p-6">
           <Field label="Modelo" className="flex-1">
             <select name="template" className="sd-field-input">
               {Object.entries(TEMPLATES).map(([k, t]) => <option key={k} value={k}>{t.title}</option>)}
@@ -73,7 +73,7 @@ export default async function ContractTab({ params }: PageProps<"/projetos/[id]/
           </Field>
           <SubmitButton className="sd-btn sd-btn-secondary"><FileText size={16} /> Gerar</SubmitButton>
         </form>
-        <p className="small border-t border-line px-5 py-3 text-ink-muted">Os modelos são ponto de partida. Recomendamos revisão por um advogado.</p>
+        <p className="small border-t border-line px-6 py-4 text-ink-muted">Os modelos são ponto de partida. Recomendamos revisão por um advogado.</p>
       </Card>
     </div>
   );

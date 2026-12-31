@@ -38,7 +38,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projetos/[
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Orçamento" value={quote ? { rascunho: "Rascunho", enviado: "Enviado", aprovado: "Aprovado", recusado: "Recusado" }[quote.status] : "—"} tone={quote?.status === "aprovado" ? "ok" : undefined} />
         <Stat label="Contrato" value={contract?.signed_at ? "Assinado" : contract?.sent_at ? "Enviado" : contract ? "Rascunho" : "—"} tone={contract?.signed_at ? "ok" : undefined} />
         <Stat label="Recebido" value={`${formatBRL(money.recebido)}`} tone={money.atrasado ? "bad" : money.receita && !money.pendente ? "ok" : undefined} />
@@ -60,14 +60,14 @@ export default async function ProjectOverview({ params }: PageProps<"/projetos/[
               <span className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-surface-sunken"><Upload size={18} strokeWidth={1.75} aria-hidden /></span>
               <div className="min-w-0 flex-1">
                 <Link href={`/revisao/${d.id}`} className="body-strong hover:underline">{d.title}</Link>
-                <p className="mono-sm mt-0.5 text-ink-muted">
+                <p className="mono-sm mt-1 text-ink-muted">
                   {d.latest ? `v${d.latest.number} · ${d.round > r ? "rodada extra" : `rodada ${d.round} de ${r}`}${d.open ? ` · ${d.open} ajustes abertos` : ""}` : "aguardando primeira versão"}
                 </p>
               </div>
               <StatusTag tag={d.tag} />
             </Row>
           ))}
-          <form action={createDeliverable.bind(null, project.id)} className="flex items-end gap-3 p-5">
+          <form action={createDeliverable.bind(null, project.id)} className="flex items-end gap-4 p-6">
             <Field label="Novo entregável" className="flex-1"><input name="title" required placeholder="Clipe final 16:9" className="sd-field-input" /></Field>
             <SubmitButton className="sd-btn sd-btn-secondary"><Plus size={18} strokeWidth={1.75} /> Adicionar</SubmitButton>
           </form>
@@ -76,7 +76,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projetos/[
         <div className="flex flex-col gap-6">
           <Card title="Próxima diária">
             {nextDay ? (
-              <Link href={`/diarias/${nextDay.id}`} className="flex items-center gap-4 p-5 hover:bg-surface-sunken/40">
+              <Link href={`/diarias/${nextDay.id}`} className="flex items-center gap-4 p-6 hover:bg-surface-sunken/40">
                 <span className="font-mono text-2xl">{shortDate(nextDay.date).dm}</span>
                 <div><p className="body-strong">{nextDay.title ?? "Diária"}</p><p className="small text-ink-muted">{nextDay.location}</p></div>
               </Link>
@@ -85,7 +85,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projetos/[
             )}
           </Card>
           <Card title="Revisões">
-            <dl className="flex flex-col gap-3 p-5">
+            <dl className="flex flex-col gap-4 p-6">
               <div className="flex justify-between"><dt className="text-ink-muted">Rodadas incluídas</dt><dd className="font-mono">{r}</dd></div>
               <div className="flex justify-between"><dt className="text-ink-muted">Rodada extra</dt><dd className="font-mono">{formatBRL(project.extra_round_price_cents)}</dd></div>
             </dl>

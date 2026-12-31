@@ -177,7 +177,7 @@ export function ReviewRoom(props: Props) {
       }
     >
       <div className={mode === "client" ? "mx-auto flex w-full max-w-4xl flex-col" : "grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_380px]"}>
-        <div className="flex min-w-0 flex-col gap-4 p-6 lg:p-7">
+        <div className="flex min-w-0 flex-col gap-4 p-6 lg:p-8">
           <div className="sd-frame sd-frame-sinal block p-4">
             <span className="sd-frame-c sd-frame-tl" /><span className="sd-frame-c sd-frame-tr" />
             <span className="sd-frame-c sd-frame-bl" /><span className="sd-frame-c sd-frame-br" />
@@ -207,20 +207,20 @@ export function ReviewRoom(props: Props) {
             </div>
           ) : null}
 
-          {version.notes && <p className="small border-l-2 border-sinal pl-3 text-ink-muted">{version.notes}</p>}
+          {version.notes && <p className="small border-l-2 border-sinal pl-4 text-ink-muted">{version.notes}</p>}
           {mode === "team" && !approved && props.newVersion}
         </div>
 
         <aside className={`flex min-h-0 flex-col border-line ${mode === "client" ? "border-t" : "border-l"}`}>
-          <div className="px-5 pt-5">
+          <div className="px-6 pt-6">
             <h2 className="title-3">Comentários</h2>
             {mode === "client" && !approved && (
-              <label className="sd-field mt-3 min-w-0">
+              <label className="sd-field mt-4 min-w-0">
                 <span className="sd-field-label">Seu nome</span>
                 <input ref={nameInput} name="author" maxLength={80} autoComplete="name" className="sd-field-input" />
               </label>
             )}
-            <div className="sd-tabs mt-3" role="tablist">
+            <div className="sd-tabs mt-4" role="tablist">
               {(["open", "done"] as const).map((t) => (
                 <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`sd-tab ${tab === t ? "is-on" : ""}`}>
                   {t === "open" ? "Abertos" : "Resolvidos"}
@@ -231,7 +231,7 @@ export function ReviewRoom(props: Props) {
           </div>
 
           <ul className={mode === "client" ? "" : "min-h-0 flex-1 overflow-y-auto"}>
-            {shown.length === 0 && <li className="small p-5 text-ink-muted">{tab === "open" ? "Nenhum ajuste aberto." : "Nada resolvido ainda."}</li>}
+            {shown.length === 0 && <li className="small p-6 text-ink-muted">{tab === "open" ? "Nenhum ajuste aberto." : "Nada resolvido ainda."}</li>}
             {shown.map((c) => (
               <li key={c.id} className={`sd-cmt ${activeId === c.id ? "is-active" : ""} ${c.resolved ? "is-resolved" : ""}`}>
                 <Avatar name={c.author_name} size={28} />
@@ -265,7 +265,7 @@ export function ReviewRoom(props: Props) {
           </ul>
 
           {canComment ? (
-            <form onSubmit={submit} className="flex flex-col gap-3 border-t border-line p-5">
+            <form onSubmit={submit} className="flex flex-col gap-4 border-t border-line p-6">
               <label className="flex items-center gap-2 text-[13px] font-semibold">
                 Comentar em
                 <input
@@ -291,13 +291,13 @@ export function ReviewRoom(props: Props) {
                 aria-label="Comentário"
                 className="sd-field-input h-auto py-2"
               />
-              {error && <p role="alert" className="small rounded-[var(--radius-xs)] bg-erro-soft px-3 py-2 text-erro-ink">{error}</p>}
+              {error && <p role="alert" className="small rounded-[var(--radius-xs)] bg-erro-soft px-4 py-2 text-erro-ink">{error}</p>}
               <button disabled={pending} className="sd-btn sd-btn-secondary self-end">
                 <MessageSquare size={16} strokeWidth={1.75} /> Comentar
               </button>
             </form>
           ) : (
-            <p className="small border-t border-line p-5 text-ink-muted">
+            <p className="small border-t border-line p-6 text-ink-muted">
               {approved ? "Este corte foi aprovado." : "Comentários só na versão mais recente."}
             </p>
           )}
@@ -328,7 +328,7 @@ function Frame({ props, subtitle, right, children }: { props: Props; subtitle?: 
           </h1>
           <p className="small truncate text-ink-muted">{props.mode === "client" ? `${review.org_name}${subtitle ? ` · ${subtitle}` : ""}` : subtitle}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">{right}</div>
+        <div className="flex flex-wrap items-center gap-4">{right}</div>
       </header>
       {children}
     </>

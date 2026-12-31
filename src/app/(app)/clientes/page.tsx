@@ -30,7 +30,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clientes
 
   const novo = (
     <Modal title="Novo cliente" trigger={<><Plus size={18} strokeWidth={1.75} /> Novo cliente</>}>
-      <form action={saveClient.bind(null, null)} className="flex flex-col gap-4 p-5">
+      <form action={saveClient.bind(null, null)} className="flex flex-col gap-4 p-6">
         <ClientFields />
         <SubmitButton className="sd-btn sd-btn-primary self-start"><Plus size={18} strokeWidth={1.75} /> Adicionar cliente</SubmitButton>
       </form>
@@ -48,7 +48,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clientes
       {!!leads?.length && (
         <Card title="Contatos novos" aside={<span className="sd-nav-count is-alert">{leads.length}</span>}>
           {leads.map((l) => (
-            <div key={l.id} className="flex flex-wrap items-start gap-4 border-b border-line px-5 py-4 last:border-b-0">
+            <div key={l.id} className="flex flex-wrap items-start gap-4 border-b border-line px-6 py-4 last:border-b-0">
               <div className="min-w-0 flex-1">
                 <p className="body-strong">{l.name} <span className="small text-ink-muted">· {timeAgo(l.created_at)}</span></p>
                 <p className="small text-ink-muted">{[l.email, l.phone].filter(Boolean).join(" · ")}</p>
@@ -70,7 +70,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clientes
       <Card title={term ? `Resultados para “${term}” (${count ?? 0})` : `Todos os clientes (${count ?? clients?.length ?? 0})`}>
         {clients?.length ? (
           clients.map((c) => (
-            <Link key={c.id} href={`/clientes/${c.id}`} className="sd-row flex items-center gap-4 border-b border-line px-5 py-4 last:border-b-0 hover:bg-surface-sunken/40">
+            <Link key={c.id} href={`/clientes/${c.id}`} className="sd-row flex items-center gap-4 border-b border-line px-6 py-4 last:border-b-0 hover:bg-surface-sunken/40">
               <div className="min-w-0 flex-1">
                 <p className="body-strong">{c.name}{c.company && <span className="font-normal text-ink-muted"> · {c.company}</span>}</p>
                 <p className="small text-ink-muted">{[c.email, c.phone].filter(Boolean).join(" · ")}</p>
@@ -80,7 +80,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clientes
             </Link>
           ))
         ) : (
-          term ? <Empty title="Nenhum cliente encontrado"><Link href="/clientes">Limpar busca</Link></Empty> : <div className="flex flex-col items-start gap-4 px-5 py-8"><p className="body-strong">Nenhum cliente ainda</p>{novo}</div>
+          term ? <Empty title="Nenhum cliente encontrado"><Link href="/clientes">Limpar busca</Link></Empty> : <div className="flex flex-col items-start gap-4 px-6 py-8"><p className="body-strong">Nenhum cliente ainda</p>{novo}</div>
         )}
         {!!count && count > limit && (
           <div className="p-4 text-center">

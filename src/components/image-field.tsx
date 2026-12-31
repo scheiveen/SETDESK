@@ -16,7 +16,7 @@ export function ImageField({ name, current, fallback, boxClass, boxStyle, label,
         {/* eslint-disable-next-line @next/next/no-img-element -- prévia local ou imagem do Supabase Storage */}
         {src ? <img src={src} alt="" className="size-full object-cover" /> : fallback}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
         <label className="sd-field min-w-0">
           <span className="sd-field-label">{label}</span>
           <input name={name} type="file" accept="image/jpeg,image/png,image/webp" required className="sd-field-input"

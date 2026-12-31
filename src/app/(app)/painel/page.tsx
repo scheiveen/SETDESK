@@ -60,14 +60,14 @@ export default async function DashboardPage() {
           <div>
             <p className="label text-ink-muted">Recebido em {MONTHS[Number(month.slice(5)) - 1]}</p>
             <Big cents={recebido} />
-            <div className="sd-progress mt-3" style={{ "--p": pct } as React.CSSProperties} aria-hidden />
+            <div className="sd-progress mt-4" style={{ "--p": pct } as React.CSSProperties} aria-hidden />
             <p className="small mt-2 text-ink-muted">{pct}% de {formatBRL(previsto)} previstos</p>
           </div>
           <Minis items={[{ label: "Sobrou", cents: recebido - gasto, bad: recebido < gasto }, { label: "A receber", cents: aReceber }, { label: "A pagar", cents: aPagar }]} />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex items-baseline justify-between gap-4">
             <p className="label text-ink-muted">Últimos 12 meses</p>
             <p className="font-mono text-xs text-ink-muted">{formatBRL(year)} recebidos</p>
           </div>
@@ -121,7 +121,7 @@ export default async function DashboardPage() {
 
       <section className="sd-pipeline-strip">
         <span className="label text-ink-muted">Pipeline · {active.length} ativos</span>
-        <div className="flex flex-wrap gap-x-5 gap-y-2">
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
           {perColumn.map((c, i) => (
             <Link key={c.label} href={`/projetos#etapa-${i}`} className="flex items-center gap-2 text-[13px] text-ink-muted hover:text-ink">
               <span className="size-2 rounded-full" style={{ background: DOTS[i] }} aria-hidden />

@@ -42,14 +42,14 @@ export default async function SubscriptionSettings() {
       )}
 
       {isAdmin && sub?.asaas_subscription_id && sub.status !== "ativa" && sub.status !== "cancelada" && (
-        <Link href="/pagar" className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--accent)] bg-surface-raised p-4 hover:bg-surface-sunken">
+        <Link href="/pagar" className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-md)] border border-[var(--accent)] bg-surface-raised p-4 hover:bg-surface-sunken">
           <span><span className="body-strong block">Pagamento pendente</span><span className="small text-ink-muted">Pague por Pix ou cartão para manter a assinatura ativa.</span></span>
           <span className="sd-btn sd-btn-primary">Ir para o pagamento <ArrowRight size={16} /></span>
         </Link>
       )}
 
       {founder && (
-        <p className="rounded-[var(--radius-md)] bg-sinal-soft px-4 py-3 small text-sinal-ink">
+        <p className="rounded-[var(--radius-md)] bg-sinal-soft px-4 py-4 small text-sinal-ink">
           <b>Preço de fundador:</b> por ter entrado na lista de espera, você paga {FOUNDER_OFF}% a menos enquanto a assinatura estiver ativa.
         </p>
       )}
@@ -69,7 +69,7 @@ export default async function SubscriptionSettings() {
               const month = p.price_month_cents && price(p.price_month_cents), year = p.price_year_cents && price(p.price_year_cents);
               const save = yearlySavings(month, year);
               return (
-                <label key={p.id} className="flex cursor-pointer flex-col gap-3 rounded-[var(--radius-lg)] border border-line bg-surface-raised p-5 has-[:checked]:border-[var(--accent)] has-[:checked]:shadow-[0_0_0_1px_var(--accent)]">
+                <label key={p.id} className="flex cursor-pointer flex-col gap-4 rounded-[var(--radius-lg)] border border-line bg-surface-raised p-6 has-[:checked]:border-[var(--accent)] has-[:checked]:shadow-[0_0_0_1px_var(--accent)]">
                   <span className="flex items-center justify-between gap-2">
                     <span className="text-xl font-bold">{p.name}</span>
                     <input type="radio" name="plan" value={p.id} defaultChecked={p.id === sub?.plan_id} disabled={!isAdmin || (people ?? 0) > p.seats} className="size-4 accent-[var(--sinal)]" />
@@ -80,7 +80,7 @@ export default async function SubscriptionSettings() {
                   {year ? <span className="sd-cyc-a font-mono text-2xl font-semibold">{founder && p.price_year_cents && <s className="mr-2 text-base text-ink-muted">{formatBRL(p.price_year_cents)}</s>}{formatBRL(year)}<span className="text-sm text-ink-muted">/ano</span></span> : <span className="sd-cyc-a text-base text-ink-muted">Sem opção anual</span>}
                   {year ? <span className="sd-cyc-a small text-ink-muted">equivale a {formatBRL(Math.round(year / 12))}/mês{save ? <> · <b className="text-croma-ink">economize {formatBRL(save)}</b></> : ""}</span> : null}
                   {(people ?? 0) > p.seats && <span className="small text-erro-ink">Sua produtora tem {people} pessoas</span>}
-                  <ul className="flex flex-col gap-1.5 border-t border-line pt-3">
+                  <ul className="flex flex-col gap-2 border-t border-line pt-4">
                     {INCLUDED.map((i) => <li key={i} className="small flex items-center gap-2"><Check size={14} className="text-croma-ink" /> {i}</li>)}
                   </ul>
                 </label>

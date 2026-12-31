@@ -37,7 +37,7 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/projeto
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2">
           {FILTERS.map(({ key, label }) => (
             <Link
@@ -66,7 +66,7 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/projeto
         <div className="rounded-[var(--radius-md)] border border-line p-10 text-center">
           <p className="title-3">Nenhum projeto ainda</p>
           <p className="small mt-1 text-ink-muted">Crie o primeiro para começar a acompanhar do briefing à entrega.</p>
-          <Link href="/projetos/novo" className="sd-btn sd-btn-primary mt-5"><Plus size={18} strokeWidth={2} /> Novo projeto</Link>
+          <Link href="/projetos/novo" className="sd-btn sd-btn-primary mt-6"><Plus size={18} strokeWidth={2} /> Novo projeto</Link>
         </div>
       )}
     </div>
