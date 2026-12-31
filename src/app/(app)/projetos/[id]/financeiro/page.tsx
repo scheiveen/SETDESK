@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 import { getProjectHead } from "@/lib/project";
 import { projectMoney } from "@/lib/finance";
 import { formatBRL } from "@/lib/format";
-import { Card, Field, Stat } from "@/components/page";
+import { Card, Field, Lead } from "@/components/page";
 import { TxList, type Tx } from "@/components/money-tables";
 import { addTransaction } from "../../../financeiro-actions";
 
@@ -22,12 +22,8 @@ export default async function ProjectFinanceTab({ params }: PageProps<"/projetos
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Receita" value={formatBRL(money.receita)} />
-        <Stat label="Recebido" value={formatBRL(money.recebido)} tone={money.atrasado ? "bad" : undefined} />
-        <Stat label="Custos" value={formatBRL(money.custos)} />
-        <Stat label="Margem real" value={`${formatBRL(money.margem)}${money.margemPct !== null ? ` · ${money.margemPct}%` : ""}`} tone={money.margem < 0 ? "bad" : money.receita ? "ok" : undefined} />
-      </div>
+      <Lead label="Margem real" cents={money.margem} bad={money.margem < 0} hint={money.margemPct === null ? undefined : `${money.margemPct}% da receita`}
+        items={[{ label: "Receita", cents: money.receita }, { label: "Recebido", cents: money.recebido, bad: !!money.atrasado }, { label: "Custos", cents: money.custos }]} />
 
       <Card title="A receber">
         <TxList items={(rec ?? []) as Tx[]} kind="receita" project={project} />

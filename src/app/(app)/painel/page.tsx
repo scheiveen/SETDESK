@@ -3,10 +3,9 @@ import { pendingReviews, requestClient, requireOrg } from "@/lib/org";
 import { todaySP } from "@/lib/dates";
 import { formatBRL, plural } from "@/lib/format";
 import { COLUMNS, columnIndex, daysUntil, projectTag, shortDate } from "@/lib/stages";
-import { Card, Empty, PageHeader, Row } from "@/components/page";
+import { Big, Card, Empty, Minis, PageHeader, Row } from "@/components/page";
 import { StatusTag } from "@/components/ui";
 import { InstallCard } from "@/components/pwa";
-import { RollBRL } from "@/components/roll-number";
 
 const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const DOTS = ["#8C8C8C", "#6FB3A8", "#FF4D17", "#D9A441", "#6DBF8B"];
@@ -55,6 +54,35 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Painel" kicker={monthLabel} />
+
+      <section className="sd-hero">
+        <div className="flex flex-col gap-6">
+          <div>
+            <p className="label text-ink-muted">Recebido em {MONTHS[Number(month.slice(5)) - 1]}</p>
+            <Big cents={recebido} />
+            <div className="sd-progress mt-3" style={{ "--p": pct } as React.CSSProperties} aria-hidden />
+            <p className="small mt-2 text-ink-muted">{pct}% de {formatBRL(previsto)} previstos</p>
+          </div>
+          <Minis items={[{ label: "Sobrou", cents: recebido - gasto, bad: recebido < gasto }, { label: "A receber", cents: aReceber }, { label: "A pagar", cents: aPagar }]} />
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="label text-ink-muted">Últimos 12 meses</p>
+            <p className="font-mono text-xs text-ink-muted">{formatBRL(year)} recebidos</p>
+          </div>
+          <ol className="sd-bars" aria-label="Recebido por mês">
+            {series.map(({ m, v }) => (
+              <li key={m} className={m === month ? "is-now" : ""} title={`${MONTHS[Number(m.slice(5)) - 1]}/${m.slice(2, 4)}: ${formatBRL(v)}`}>
+                <span className="sd-bar" style={{ height: `${Math.max(3, (v / max) * 100)}%` }} />
+                <span className="sd-bar-m">{MONTHS[Number(m.slice(5)) - 1][0]}</span>
+                <span className="sr-only">{formatBRL(v)}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       <InstallCard />
 
       <Card title="Hoje" aside={<span className="small text-ink-muted">{todayLabel}</span>}>
@@ -90,50 +118,6 @@ export default async function DashboardPage() {
         )}
         {!shoots?.length && !late.length && !reviews && !overdue.length && <Empty title="Nada pendente hoje">Sem diária marcada, entrega atrasada, ajuste de cliente ou cobrança vencida.</Empty>}
       </Card>
-
-      <section className="sd-hero">
-        <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-6">
-            <div className="sd-ring" style={{ "--p": pct } as React.CSSProperties} role="img" aria-label={`${pct}% do previsto no mês já recebido`}>
-              <span className="sd-ring-v">{pct}%</span>
-              <span className="label text-ink-muted">do mês</span>
-            </div>
-            <div className="min-w-0">
-              <p className="label text-ink-muted">Recebido em {MONTHS[Number(month.slice(5)) - 1]}</p>
-              <p className="sd-hero-value"><RollBRL cents={recebido} /></p>
-              <p className="small text-ink-muted">de {formatBRL(previsto)} previstos</p>
-            </div>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {[
-              { label: "Sobrou", v: recebido - gasto, tone: recebido - gasto >= 0 ? "text-croma-ink" : "text-erro-ink" },
-              { label: "A receber", v: aReceber, tone: "text-alerta-ink" },
-              { label: "A pagar", v: aPagar, tone: "" },
-            ].map((s) => (
-              <div key={s.label} className="sd-mini">
-                <span className="label text-ink-muted">{s.label}</span>
-                <span className={`font-semibold ${s.tone}`}>{formatBRL(s.v)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="label text-ink-muted">Últimos 12 meses</p>
-            <p className="font-mono text-xs text-ink-muted">{formatBRL(year)} recebidos</p>
-          </div>
-          <ol className="sd-bars" aria-label="Recebido por mês">
-            {series.map(({ m, v }) => (
-              <li key={m} className={m === month ? "is-now" : ""} title={`${MONTHS[Number(m.slice(5)) - 1]}/${m.slice(2, 4)}: ${formatBRL(v)}`}>
-                <span className="sd-bar" style={{ height: `${Math.max(3, (v / max) * 100)}%` }} />
-                <span className="sd-bar-m">{MONTHS[Number(m.slice(5)) - 1][0]}</span>
-                <span className="sr-only">{formatBRL(v)}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
 
       <section className="sd-pipeline-strip">
         <span className="label text-ink-muted">Pipeline · {active.length} ativos</span>

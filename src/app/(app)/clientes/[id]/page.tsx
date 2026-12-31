@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Mail, MessageCircle, Pencil, Plus } from "lucide-react";
 import { requireOrg } from "@/lib/org";
-import { Card, Empty, PageHeader, Row, Stat } from "@/components/page";
+import { Card, Empty, Lead, PageHeader, Row } from "@/components/page";
 import { Modal } from "@/components/modal";
 import { TxList, type Tx } from "@/components/money-tables";
 import { formatBRL } from "@/lib/format";
@@ -58,12 +58,7 @@ export default async function ClientPage({ params }: PageProps<"/clientes/[id]">
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Total contratado" value={formatBRL(total)} />
-        <Stat label="Recebido" value={formatBRL(paid)} tone={paid ? "ok" : undefined} />
-        <Stat label="A receber" value={formatBRL(total - paid - late)} tone={total - paid - late ? "warn" : undefined} />
-        <Stat label="Vencido" value={formatBRL(late)} tone={late ? "bad" : undefined} />
-      </div>
+      <Lead label="Total contratado" cents={total} items={[{ label: "Recebido", cents: paid }, { label: "A receber", cents: total - paid - late }, { label: "Vencido", cents: late, bad: late > 0 }]} />
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="flex min-w-0 flex-col gap-8">

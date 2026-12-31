@@ -68,6 +68,16 @@ function Stats({ n = 4 }: { n?: 3 | 4 }) {
   );
 }
 
+// Número dominante com três de apoio (Lead).
+function LeadNumber() {
+  return (
+    <div className="sd-hero">
+      <div className="flex min-w-0 flex-col gap-2"><Bar className="h-3 w-28" /><Bar className="h-9 w-full sm:h-[72px]" /></div>
+      <div className="grid gap-3 sm:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="sd-mini"><Bar className="h-3 w-16" /><Bar className="h-4 w-20" /></div>)}</div>
+    </div>
+  );
+}
+
 // Abas da área Admin.
 function Tabs({ n = 6 }: { n?: number }) {
   return (
@@ -77,17 +87,14 @@ function Tabs({ n = 6 }: { n?: number }) {
   );
 }
 
-// Painel: cabeçalho com mês, cartão principal (anel + valores + 3 mini + barras de 12 meses), faixa do pipeline e 2 cartões.
+// Painel: cabeçalho com mês, cartão principal (valor + 3 mini + barras de 12 meses), faixa do pipeline e 2 cartões.
 function Dashboard() {
   return (
     <>
       <Header kicker />
       <div className="sd-hero">
         <div className="flex min-w-0 flex-col gap-6">
-          <div className="flex min-w-0 items-center gap-6">
-            <span className="sd-sk size-[88px] shrink-0 sm:size-28" style={{ borderRadius: "50%" }} />
-            <div className="flex min-w-0 flex-1 flex-col gap-2"><Bar className="h-3 w-32" /><Bar className="h-8 w-full sm:h-12 sm:w-64" /><Bar className="h-3 w-36" /></div>
-          </div>
+          <div className="flex min-w-0 flex-col gap-2"><Bar className="h-3 w-32" /><Bar className="h-9 w-full sm:h-[72px]" /><Bar className="h-1.5 w-full" /><Bar className="h-3 w-36" /></div>
           <div className="grid gap-3 sm:grid-cols-3">
             {[0, 1, 2].map((i) => <div key={i} className="sd-mini"><Bar className="h-3 w-16" /><Bar className="h-4 w-20" /></div>)}
           </div>
@@ -147,7 +154,7 @@ function Board() {
   );
 }
 
-// Financeiro: título com mês e setas, 4 números, relatório (tabela) e vencidas.
+// Financeiro: título com mês e setas, número principal, relatório (tabela) e vencidas.
 function Finance() {
   return (
     <>
@@ -155,7 +162,7 @@ function Finance() {
         <Bar className="h-9 w-44 rounded-[12px] lg:h-12 lg:w-56" />
         <Bar className="h-10 w-[272px] rounded-[var(--radius-round)]" />
       </div>
-      <Stats />
+      <LeadNumber />
       <Rows n={4} />
       <Rows n={3} />
     </>
@@ -195,7 +202,7 @@ export function PageSkeleton({ variant = "list" }: { variant?: SkeletonVariant }
       case "clients": return <><Header actions={1} /><Rows n={6} /></>;
       case "two-lists": return <><Header crumbs /><Rows n={4} /><Rows n={3} /></>;
       case "quotes": return <><Header /><Rows n={5} /><Rows n={3} /></>;
-      case "client": return <><Header crumbs /><Form fields={4} cols={4} /><Stats /><div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] [&>*]:min-w-0"><Col><Rows n={3} /><Rows n={3} /></Col><Rows n={4} /></div></>;
+      case "client": return <><Header crumbs /><Form fields={4} cols={4} /><LeadNumber /><div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] [&>*]:min-w-0"><Col><Rows n={3} /><Rows n={3} /></Col><Rows n={4} /></div></>;
       case "new-project": return <><Header crumbs /><Form fields={6} cols={2} /></>;
       case "shoot-day": return <><Header crumbs actions={1} /><Split><Rows n={5} /><Col><Rows n={3} /><Rows n={3} /></Col></Split></>;
       case "settings-form": return <><Header crumbs /><Form fields={2} cols={1} /><Form fields={4} cols={2} /></>;
@@ -209,7 +216,7 @@ export function PageSkeleton({ variant = "list" }: { variant?: SkeletonVariant }
       case "project": return <><Stats /><Split><Rows n={3} /><Col><Rows n={1} /><Rows n={2} /></Col></Split></>;
       case "project-split": return <Split><Rows n={4} /><Form fields={3} cols={1} /></Split>;
       case "project-card": return <><Rows n={3} /><Form fields={2} cols={2} /></>;
-      case "project-finance": return <><Stats /><Rows n={3} /><Rows n={3} /></>;
+      case "project-finance": return <><LeadNumber /><Rows n={3} /><Rows n={3} /></>;
       default: return <><Header /><Rows n={6} /></>;
     }
   })();

@@ -5,7 +5,7 @@ import { requireOrg } from "@/lib/org";
 import { formatBRL } from "@/lib/format";
 import { shortDate } from "@/lib/stages";
 import { whatsappLink } from "@/lib/quote";
-import { Card, Empty, Field, PageHeader, Row } from "@/components/page";
+import { Big, Card, Empty, Field, PageHeader, Row } from "@/components/page";
 import { Avatar } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
 import {
@@ -65,8 +65,15 @@ export default async function ShootDayPage({ params }: PageProps<"/diarias/[id]"
         <span className="label">{wd}</span>
         {day.title && <span>{day.title}</span>}
         {day.location && <span className="flex items-center gap-1"><MapPin size={14} /> {day.location}</span>}
-        {day.call_time && <span className="font-mono">call {hm(day.call_time)}{day.wrap_time ? ` → ${hm(day.wrap_time)}` : ""}</span>}
       </p>
+
+      {day.call_time && (
+        <section className="sd-hero !block">
+          <p className="label text-ink-muted">Call da equipe</p>
+          <Big text={hm(day.call_time)} />
+          {day.wrap_time && <p className="small mt-1 text-ink-muted">Fim previsto às {hm(day.wrap_time)}</p>}
+        </section>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
         <Card title="Cronograma">

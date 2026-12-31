@@ -7,7 +7,7 @@ import { summarize } from "@/lib/finance";
 import { monthReport } from "@/lib/report";
 import { formatBRL, plural } from "@/lib/format";
 import { KIND_LABEL, type Kind } from "@/lib/stages";
-import { Card, Empty, Field, PageHeader, Row, Stat } from "@/components/page";
+import { Card, Empty, Field, PageHeader, Lead, Row } from "@/components/page";
 import { TxList, type Tx } from "@/components/money-tables";
 import { addTransaction } from "../financeiro-actions";
 import { toggleCrewPaid } from "../diaria-actions";
@@ -74,12 +74,7 @@ export default async function FinancePage({ searchParams }: PageProps<"/financei
           </div>
         }
       />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Recebido no mês" value={formatBRL(rep.recebido)} tone={rep.recebido ? "ok" : undefined} />
-        <Stat label="Pendente no mês" value={formatBRL(rep.pendente)} tone={rep.pendente ? "warn" : undefined} />
-        <Stat label="Vencido no mês" value={formatBRL(rep.vencido)} tone={rep.vencido ? "bad" : undefined} />
-        <Stat label="Despesas no mês" value={formatBRL(custosMes)} />
-      </div>
+      <Lead label="Recebido no mês" cents={rep.recebido} items={[{ label: "Pendente", cents: rep.pendente }, { label: "Vencido", cents: rep.vencido, bad: rep.vencido > 0 }, { label: "Despesas", cents: custosMes }]} />
 
       <Card title={`Relatório de ${monthName(month)}`} aside={<span className="small text-ink-muted">margem por tipo de serviço</span>}>
         {rep.byKind.length ? (

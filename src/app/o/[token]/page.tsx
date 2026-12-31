@@ -6,6 +6,7 @@ import { CalendarCheck, Clapperboard, ExternalLink, Film, MessageCircle, PenLine
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL } from "@/lib/format";
 import { BUILTIN_PARTS, type CustomPlan, PLAN_LABEL, dueLabel, itemTotal, splitTotal } from "@/lib/quote";
+import { Big } from "@/components/page";
 import { PublicHero, PublicShell, TextBlock, UUID } from "@/components/public-shell";
 import { parsePage, parseSteps } from "@/lib/public-page";
 import { toBrand } from "@/lib/accent";
@@ -115,7 +116,7 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
             <div className="bg-sinal p-5" style={{ color: "var(--on-sinal)" }}>
               <p className="label opacity-80">Investimento</p>
               {q.discount_cents > 0 && <p className="small mt-2 font-mono line-through opacity-70">{formatBRL(subtotal)}</p>}
-              <p className="sd-hero-value mt-1 !text-[clamp(30px,3vw,40px)] !leading-tight">{formatBRL(q.total_cents)}</p>
+              <Big cents={q.total_cents} className="mt-1" />
               {q.discount_cents > 0 && <p className="small mt-1 font-semibold">Desconto de {formatBRL(q.discount_cents)}</p>}
               <p className="small mt-3 opacity-80">{planName}</p>
             </div>

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { formatBRL } from "@/lib/format";
+import { RollBRL } from "@/components/roll-number";
 
 // Blocos de página compartilhados: mudar a estética aqui muda todas as telas.
 
@@ -82,6 +84,44 @@ export function Stat({ label, value, tone }: { label: string; value: string; ton
       <span className="label text-ink-muted">{label}</span>
       <span className={`sd-stat-value ${color}`}>{value}</span>
     </div>
+  );
+}
+
+// O dado principal da tela: ocupa a largura que tiver, até 72px, sem nunca cortar (--n = quantos caracteres precisam caber).
+export function Big({ cents, text, className = "" }: { cents?: number; text?: string; className?: string }) {
+  const shown = cents === undefined ? text ?? "" : formatBRL(cents);
+  return (
+    <div className={`sd-big ${className}`}>
+      <p className="sd-hero-value" style={{ "--n": shown.length } as React.CSSProperties}>{cents === undefined ? shown : <RollBRL cents={cents} />}</p>
+    </div>
+  );
+}
+
+// Números de apoio: pequenos e neutros; cor só quando pedem atenção.
+export function Minis({ items }: { items: { label: string; cents: number; bad?: boolean }[] }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(112px,1fr))]">
+      {items.map((s) => (
+        <div key={s.label} className="sd-mini">
+          <span className="label text-ink-muted">{s.label}</span>
+          <span className={`font-semibold ${s.bad ? "text-erro-ink" : ""}`}>{formatBRL(s.cents)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Um número dominante e os de apoio ao lado (Financeiro, projeto, cliente).
+export function Lead({ label, cents, hint, bad, items }: { label: string; cents: number; hint?: string; bad?: boolean; items: { label: string; cents: number; bad?: boolean }[] }) {
+  return (
+    <section className="sd-hero">
+      <div>
+        <p className="label text-ink-muted">{label}</p>
+        <Big cents={cents} className={bad ? "text-erro-ink" : ""} />
+        {hint && <p className="small mt-1 text-ink-muted">{hint}</p>}
+      </div>
+      <Minis items={items} />
+    </section>
   );
 }
 
