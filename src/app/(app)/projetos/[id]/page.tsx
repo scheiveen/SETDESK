@@ -77,7 +77,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projetos/[
           <Card title="Próxima diária">
             {nextDay ? (
               <Link href={`/diarias/${nextDay.id}`} className="flex items-center gap-4 p-6 hover:bg-surface-sunken/40">
-                <span className="font-mono text-2xl">{shortDate(nextDay.date).dm}</span>
+                <span className="font-mono text-[28px]">{shortDate(nextDay.date).dm}</span>
                 <div><p className="body-strong">{nextDay.title ?? "Diária"}</p><p className="small text-ink-muted">{nextDay.location}</p></div>
               </Link>
             ) : (

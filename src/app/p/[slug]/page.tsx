@@ -66,7 +66,7 @@ async function PortfolioView({ params }: { params: PageProps<"/p/[slug]">["param
     contato: (
         <section id="contato" className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-raised shadow-[var(--shadow-card)]">
           <div className="flex flex-col gap-4 bg-sinal p-6 sm:p-8" style={{ color: "var(--on-sinal)" }}>
-            <h2 className="text-[clamp(1.6rem,3.2vw,2.4rem)] font-extrabold leading-[1.08] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>{cfg.ctaTitle || "Vamos fazer seu vídeo?"}</h2>
+            <h2 className="text-[28px] font-bold leading-[1.08] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>{cfg.ctaTitle || "Vamos fazer seu vídeo?"}</h2>
             <p className="body whitespace-pre-line opacity-85">{cfg.ctaText || `Conte o que você precisa. ${p.name} responde com uma proposta.`}</p>
           </div>
           <StateForm action={sendLead.bind(null, slug)}>

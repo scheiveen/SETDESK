@@ -266,7 +266,7 @@ export function ReviewRoom(props: Props) {
 
           {canComment ? (
             <form onSubmit={submit} className="flex flex-col gap-4 border-t border-line p-6">
-              <label className="flex items-center gap-2 text-[13px] font-semibold">
+              <label className="flex items-center gap-2 text-sm font-bold">
                 Comentar em
                 <input
                   value={composing || timecode ? timecode : hasTime ? formatTimecode(now) : ""}

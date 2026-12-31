@@ -42,12 +42,12 @@ function Preview({ color, theme, bg, org, logo }: { color: string; theme: "ilha"
       <div className="h-1.5 bg-sinal" />
       <div className="flex items-center gap-4 border-b border-line px-4 py-4">
         <BrandLogo org={org} logo={logo} size={32} />
-        <p className="truncate font-extrabold" style={{ fontStretch: "125%" }}>{org}</p>
+        <p className="truncate font-bold" style={{ fontStretch: "125%" }}>{org}</p>
       </div>
       <div className="flex flex-col gap-4 p-4">
         <div className="sd-hero !block !p-4">
           <p className="label text-sinal-ink">Proposta para Cliente</p>
-          <p className="mt-1 text-xl font-extrabold" style={{ fontStretch: "125%" }}>Filme institucional</p>
+          <p className="mt-1 text-xl font-bold" style={{ fontStretch: "125%" }}>Filme institucional</p>
         </div>
         <div className="flex items-center justify-between gap-4 rounded-[var(--radius-sm)] bg-sinal px-4 py-4" style={{ color: "var(--on-sinal)" }}>
           <span className="label opacity-80">Investimento</span>

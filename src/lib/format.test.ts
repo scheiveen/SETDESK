@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatPhone, formatTimecode, parseTimecode, parseBRL } from "./format.ts";
+import { formatBRL, splitBRL, formatPhone, formatTimecode, parseTimecode, parseBRL } from "./format.ts";
 
 test("timecode", () => {
   assert.equal(formatTimecode(92.7), "1:32");
@@ -34,4 +34,9 @@ test("telefone no padrão (XX) XXXXX-XXXX", () => {
   assert.equal(formatPhone("1199"), "(11) 99");
   assert.equal(formatPhone(""), "");
   assert.equal(formatPhone("+1 415 555 0100 22"), "+1 415 555 0100 22");
+});
+
+test("splitBRL separa moeda, inteiro e centavos", () => {
+  for (const c of [0, 5, 123456, -123456, 1234567890]) assert.equal(splitBRL(c).join(""), formatBRL(c));
+  assert.deepEqual(splitBRL(-123456).slice(1), ["1.234", ",56"]);
 });

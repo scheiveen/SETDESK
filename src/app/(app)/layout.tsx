@@ -52,14 +52,14 @@ async function Shell({ children }: { children: React.ReactNode }) {
             {org.logo_url ? <img src={org.logo_url} alt="" className="size-full object-cover" /> : org.name[0]?.toUpperCase()}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold">{org.name}</p>
-            <p className="text-[12px] text-ink-muted">Produtora</p>
+            <p className="truncate text-sm font-bold">{org.name}</p>
+            <p className="text-xs text-ink-muted">Produtora</p>
           </div>
         </div>
         <NavList variant="side" reviews={reviews} keys={nav.side} admin={admin} />
         <div className="mt-auto flex items-center gap-2 border-t border-line pt-4">
           {me}
-          <p className="min-w-0 flex-1 truncate text-[12px] text-ink-muted">{email}</p>
+          <p className="min-w-0 flex-1 truncate text-xs text-ink-muted">{email}</p>
           <ThemeToggle />
           <SignOut />
         </div>
@@ -76,7 +76,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
             <details className="sd-user">
               <summary aria-label="Sua conta">{me}</summary>
               <div className="sd-user-menu">
-                <p className="truncate px-2 py-2 text-[13px] text-ink-muted">{email}</p>
+                <p className="truncate px-2 py-2 text-sm text-ink-muted">{email}</p>
                 <Link href="/configuracoes/perfil" className="sd-create-item">Perfil</Link>
                 <form action={signOut}><button className="sd-create-item"><LogOut size={17} strokeWidth={1.75} aria-hidden /> Sair</button></form>
               </div>

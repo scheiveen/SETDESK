@@ -124,7 +124,7 @@ function DayNum({ d, today, novo, className = "" }: { d: string; today: string; 
 
 function Chip({ x, wrap = false }: { x: Item; wrap?: boolean }) {
   return (
-    <Link href={x.href} className={`block rounded-[var(--radius-xs)] border-l-2 bg-surface-sunken px-1 py-1 text-[10px] sm:px-2 sm:text-xs ${wrap ? "break-words" : "truncate"} ${BAR[x.kind]}`}>
+    <Link href={x.href} className={`block rounded-[var(--radius-xs)] border-l-2 bg-surface-sunken px-1 py-1 text-xs sm:px-2 sm:text-xs ${wrap ? "break-words" : "truncate"} ${BAR[x.kind]}`}>
       {x.time ? <span className="font-mono">{x.time} </span> : null}{x.title}
     </Link>
   );

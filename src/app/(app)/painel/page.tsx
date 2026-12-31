@@ -123,7 +123,7 @@ export default async function DashboardPage() {
         <span className="label text-ink-muted">Pipeline · {active.length} ativos</span>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {perColumn.map((c, i) => (
-            <Link key={c.label} href={`/projetos#etapa-${i}`} className="flex items-center gap-2 text-[13px] text-ink-muted hover:text-ink">
+            <Link key={c.label} href={`/projetos#etapa-${i}`} className="flex items-center gap-2 text-sm text-ink-muted hover:text-ink">
               <span className="size-2 rounded-full" style={{ background: DOTS[i] }} aria-hidden />
               <b className="text-ink">{c.n}</b> {c.label}
             </Link>
@@ -139,7 +139,7 @@ export default async function DashboardPage() {
               <Link key={p.id} href={`/projetos/${p.id}`} className="block hover:bg-surface-sunken">
                 <Row>
                   <div className="w-14 shrink-0 font-mono">
-                    <p className="text-lg">{d.dm}</p>
+                    <p className="text-xl">{d.dm}</p>
                     <p className="text-xs text-ink-muted">{d.wd}</p>
                   </div>
                   <div className="min-w-0 flex-1">

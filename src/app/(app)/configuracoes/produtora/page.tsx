@@ -19,7 +19,7 @@ export default async function ProducerSettings() {
       <Card title="Logo">
         <StateForm action={saveLogo} className="flex flex-wrap items-center gap-6 p-6">
           <ImageField name="logo" current={o.logo_url} fallback={o.name[0]?.toUpperCase()} label="Novo logo" hint="JPG, PNG ou WebP, até 2 MB. Quadrado fica melhor. Aparece no menu lateral."
-            boxClass="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[24px] bg-sinal text-4xl font-extrabold" boxStyle={{ color: "var(--on-sinal)" }}>
+            boxClass="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[24px] bg-sinal text-5xl font-bold" boxStyle={{ color: "var(--on-sinal)" }}>
             <SubmitButton className="sd-btn sd-btn-primary self-start">Salvar logo</SubmitButton>
           </ImageField>
         </StateForm>

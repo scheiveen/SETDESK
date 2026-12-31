@@ -19,7 +19,7 @@ export function StatusScreen({ code, rec, title, text, digest, full = true, chil
         <div className="flex flex-col items-center gap-4 px-4 py-10">
           <span className="sd-tc-rec"><span className="sd-tc-dot" /> {rec}</span>
           {/* código no formato timecode: 404 → 00:00:04:04 */}
-          <p className="font-mono text-[clamp(28px,9vw,44px)] leading-none tabular-nums text-sinal-ink">{code}</p>
+          <p className="font-mono text-[28px] sm:text-5xl leading-none tabular-nums text-sinal-ink">{code}</p>
         </div>
       </div>
       <div className="flex max-w-md flex-col gap-4">

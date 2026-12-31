@@ -27,6 +27,12 @@ export function parseBRL(input: string): number | null {
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 export const formatBRL = (cents: number) => brl.format(cents / 100);
 
+// "-R$ 1.234,56" -> ["-R$ ", "1.234", ",56"]: a moeda e os centavos aparecem menores que o valor.
+export function splitBRL(cents: number): [string, string, string] {
+  const s = formatBRL(cents), a = s.search(/\d/), b = s.lastIndexOf(",");
+  return [s.slice(0, a), s.slice(a, b), s.slice(b)];
+}
+
 // Data/hora ISO -> "há 12 min", "há 2 h", "ontem", "28/11".
 export function timeAgo(iso: string, now = Date.now()): string {
   const min = Math.floor((now - Date.parse(iso)) / 60_000);

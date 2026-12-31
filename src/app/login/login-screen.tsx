@@ -60,7 +60,7 @@ export function LoginScreen({ google, launched }: { google: boolean; launched: b
             <>
               <div>
                 <h1 className="sd-login-title">Sua produtora inteira num lugar</h1>
-                <p className="mt-2 text-[17px] leading-snug text-ink-muted">Orçamento, agenda, revisão e cobrança, sem planilha.</p>
+                <p className="mt-2 text-base leading-snug text-ink-muted">Orçamento, agenda, revisão e cobrança, sem planilha.</p>
               </div>
               <div className="flex flex-col gap-4">
                 {google && (
@@ -87,7 +87,7 @@ export function LoginScreen({ google, launched }: { google: boolean; launched: b
               <button type="button" onClick={() => go("start")} className="sd-login-back"><ArrowLeft size={18} aria-hidden /> Voltar</button>
               <div>
                 <h1 className="sd-login-title">Qual é o seu e-mail?</h1>
-                <p className="mt-2 text-[17px] leading-snug text-ink-muted">{usePassword ? "Entre com a senha da sua conta." : launched ? "Mandamos um link de acesso. Se não tiver conta, ela é criada." : "Mandamos um link de acesso para entrar."}</p>
+                <p className="mt-2 text-base leading-snug text-ink-muted">{usePassword ? "Entre com a senha da sua conta." : launched ? "Mandamos um link de acesso. Se não tiver conta, ela é criada." : "Mandamos um link de acesso para entrar."}</p>
               </div>
               <input name="email" type="email" required autoFocus autoComplete="email" inputMode="email" defaultValue={email} placeholder="voce@produtora.com" aria-label="E-mail" className="sd-login-input" />
               {usePassword && <input name="password" type="password" required minLength={6} autoComplete="current-password" placeholder="Senha" aria-label="Senha" className="sd-login-input" />}
@@ -101,11 +101,11 @@ export function LoginScreen({ google, launched }: { google: boolean; launched: b
               <button type="button" onClick={() => go("email")} className="sd-login-back"><ArrowLeft size={18} aria-hidden /> Trocar e-mail</button>
               <div>
                 <h1 className="sd-login-title">Confira seu e-mail</h1>
-                <p className="mt-2 text-[17px] leading-snug text-ink-muted">Mandamos um link de acesso para <b className="text-ink">{email}</b>. Abra neste mesmo aparelho. Se o e-mail trouxer um código de 6 números, digite aqui.</p>
+                <p className="mt-2 text-base leading-snug text-ink-muted">Mandamos um link de acesso para <b className="text-ink">{email}</b>. Abra neste mesmo aparelho. Se o e-mail trouxer um código de 6 números, digite aqui.</p>
               </div>
               <input name="code" required inputMode="numeric" pattern="\d{6}" maxLength={6} autoComplete="one-time-code" placeholder="000000" aria-label="Código de 6 números"
                 onChange={(e) => { e.target.value = e.target.value.replace(/\D/g, ""); if (e.target.value.length === 6) e.target.form?.requestSubmit(); }}
-                className="sd-login-input text-center font-mono text-2xl tracking-[0.4em]" />
+                className="sd-login-input text-center font-mono text-[28px] tracking-[0.4em]" />
               <button disabled={off} className="sd-login-btn sd-login-btn-main">{spin("email", null)} Entrar com o código</button>
               <button type="button" disabled={off} onClick={() => run("email", () => sendCode(email))} className="sd-login-link self-center">Mandar de novo</button>
             </form>
@@ -114,7 +114,7 @@ export function LoginScreen({ google, launched }: { google: boolean; launched: b
           <div aria-live="polite" className="min-h-6">
             {!online ? <p role="alert" className="sd-login-msg">Você está sem internet. Conecte para entrar.</p> : error ? <p role="alert" className="sd-login-msg">{error}</p> : null}
           </div>
-          {!launched && step === "start" && <p className="text-center text-[15px] text-ink-muted">Ainda sem acesso? <Link href="/#lista" className="sd-login-link">Entre na lista de espera</Link></p>}
+          {!launched && step === "start" && <p className="text-center text-base text-ink-muted">Ainda sem acesso? <Link href="/#lista" className="sd-login-link">Entre na lista de espera</Link></p>}
         </div>
 
         <p className="sd-login-legal">Ao continuar, você concorda com os <Link href="/termos">Termos de Uso</Link> e a <Link href="/privacidade">Política de Privacidade</Link>.</p>

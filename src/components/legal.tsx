@@ -37,7 +37,7 @@ export function Legal({ kicker, title, intro, sections }: { kicker: string; titl
         <BackToLogin label="Voltar ao login" />
         <section className="sd-hero !block -mt-4">
           <p className="label text-sinal-ink">{kicker}</p>
-          <h1 className="mt-4 text-[clamp(2rem,6vw,3.25rem)] font-extrabold leading-[1.05] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>{title}</h1>
+          <h1 className="mt-4 text-[28px] sm:text-5xl font-bold leading-[1.05] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>{title}</h1>
           <div className="body-lg mt-4 flex flex-col gap-4 text-ink-muted">{intro}</div>
           <p className="label mt-6 text-ink-muted">Atualizado em {UPDATED}</p>
         </section>

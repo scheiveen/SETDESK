@@ -88,7 +88,7 @@ function CardForm({ amount, defaults }: { amount: string; defaults: Props["defau
         <div className="sd-pay-group">
           <span className="relative block">
             <input name="number" required aria-label="Número do cartão" inputMode="numeric" autoComplete="cc-number" placeholder="1234 1234 1234 1234" value={number} onChange={(e) => setNumber(maskCard(e.target.value))} className="pr-24 font-mono" />
-            {brand && <span className="absolute right-3 top-1/2 -translate-y-1/2 rounded-[var(--radius-xs)] border border-line px-2 py-1 text-xs font-semibold">{brand}</span>}
+            {brand && <span className="absolute right-3 top-1/2 -translate-y-1/2 rounded-[var(--radius-xs)] border border-line px-2 py-1 text-xs font-bold">{brand}</span>}
           </span>
           <span className="grid grid-cols-2">
             <input name="expiry" required aria-label="Validade" inputMode="numeric" autoComplete="cc-exp" placeholder="MM/AA" value={expiry} onChange={(e) => setExpiry(maskExpiry(e.target.value))} className="font-mono" />

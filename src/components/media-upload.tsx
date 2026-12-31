@@ -47,7 +47,7 @@ export function MediaUpload() {
       {state.phase === "idle" ? (
         <label className="flex cursor-pointer flex-col items-center gap-2 rounded-[var(--radius-md)] border border-dashed border-line px-4 py-6 text-center hover:border-[var(--accent)]">
           <Upload size={20} className="text-ink-muted" />
-          <span className="text-sm font-semibold">Escolher foto ou vídeo</span>
+          <span className="text-sm font-bold">Escolher foto ou vídeo</span>
           <span className="small text-ink-muted">JPG, PNG, WebP, GIF, MP4, MOV ou WebM · até 5 GB · vai direto para o Zernio</span>
           <input type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm,video/x-m4v" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
         </label>
@@ -60,7 +60,7 @@ export function MediaUpload() {
               : <img src={state.preview} alt="" className="size-full object-cover" />}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{state.name}</p>
+            <p className="truncate text-sm font-bold">{state.name}</p>
             {busy && <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-sunken"><span className="block h-full bg-[var(--accent)] transition-[width]" style={{ width: `${Math.round((state.p ?? 0) * 100)}%` }} /></div>}
             {state.phase === "done" && <p className="small mt-1 flex items-center gap-1 text-croma-ink"><Check size={14} /> Enviado. Pronto para publicar.</p>}
             {state.phase === "error" && <p role="alert" className="small mt-1 text-erro-ink">{state.msg}</p>}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { formatBRL } from "@/lib/format";
+import { formatBRL, splitBRL } from "@/lib/format";
 import { RollBRL } from "@/components/roll-number";
 
 // Blocos de página compartilhados: mudar a estética aqui muda todas as telas.
@@ -87,12 +87,12 @@ export function Stat({ label, value, tone }: { label: string; value: string; ton
   );
 }
 
-// O dado principal da tela: ocupa a largura que tiver, até 72px, sem nunca cortar (--n = quantos caracteres precisam caber).
+// O dado principal da tela: ocupa a largura que tiver, até 72px, sem nunca cortar (--n = quantos caracteres precisam caber; moeda e centavos, menores, contam metade).
 export function Big({ cents, text, className = "" }: { cents?: number; text?: string; className?: string }) {
-  const shown = cents === undefined ? text ?? "" : formatBRL(cents);
+  const n = cents === undefined ? text?.length : splitBRL(cents)[1].length + 3.5;
   return (
     <div className={`sd-big ${className}`}>
-      <p className="sd-hero-value" style={{ "--n": shown.length } as React.CSSProperties}>{cents === undefined ? shown : <RollBRL cents={cents} />}</p>
+      <p className="sd-hero-value" style={{ "--n": n } as React.CSSProperties}>{cents === undefined ? text : <RollBRL cents={cents} />}</p>
     </div>
   );
 }
@@ -104,7 +104,7 @@ export function Minis({ items }: { items: { label: string; cents: number; bad?: 
       {items.map((s) => (
         <div key={s.label} className="sd-mini">
           <span className="label text-ink-muted">{s.label}</span>
-          <span className={`font-semibold ${s.bad ? "text-erro-ink" : ""}`}>{formatBRL(s.cents)}</span>
+          <span className={`font-bold ${s.bad ? "text-erro-ink" : ""}`}>{formatBRL(s.cents)}</span>
         </div>
       ))}
     </div>

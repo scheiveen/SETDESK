@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formatBRL } from "@/lib/format";
+import { splitBRL } from "@/lib/format";
 
 // Valor em reais que rola até o novo número quando muda (ex.: um pagamento cai). Na primeira vez aparece direto.
 export function RollBRL({ cents }: { cents: number }) {
@@ -19,5 +19,6 @@ export function RollBRL({ cents }: { cents: number }) {
     });
     return () => cancelAnimationFrame(raf);
   }, [cents]);
-  return <>{formatBRL(shown)}</>;
+  const [unit, int, dec] = splitBRL(shown);
+  return <><span className="sd-unit">{unit}</span>{int}<span className="sd-unit">{dec}</span></>;
 }

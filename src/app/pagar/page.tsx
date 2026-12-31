@@ -31,7 +31,7 @@ export default async function PaySubscription() {
       <main data-theme="papel" className="grid min-h-dvh place-items-center bg-surface p-6 text-ink">
         <section className="sd-confirm flex max-w-md flex-col items-center gap-4 text-center">
           <CircleCheck size={64} strokeWidth={1.5} className="text-croma-ink" />
-          <h1 className="text-3xl font-bold">Pagamento confirmado</h1>
+          <h1 className="text-[28px] font-bold">Pagamento confirmado</h1>
           <p className="text-ink-muted">Plano <b className="text-ink">{plan?.name}</b> ({sub.cycle}) ativo{sub.current_period_end ? <> até <span className="font-mono text-ink">{fmtDate(sub.current_period_end)}</span></> : null}. O recibo chega no seu e-mail.</p>
           <Link href="/painel" className="sd-btn sd-btn-primary mt-2">Ir para o painel</Link>
         </section>
@@ -58,7 +58,7 @@ export default async function PaySubscription() {
           <div>
             <p className="text-ink-muted">Assinar plano {plan?.name}</p>
             <p className="mt-2 flex items-baseline gap-2">
-              <span className="font-mono text-5xl font-semibold tracking-tight">{formatBRL(total)}</span>
+              <span className="font-mono text-5xl font-bold tracking-tight">{formatBRL(total)}</span>
               <span className="text-ink-muted">por {yearly ? "ano" : "mês"}</span>
             </p>
             {yearly && <p className="small mt-2 text-ink-muted">equivale a <span className="font-mono">{formatBRL(Math.round(total / 12))}</span>/mês</p>}
@@ -73,7 +73,7 @@ export default async function PaySubscription() {
             <div className="flex justify-between gap-4 border-t border-line pt-4"><dt className="text-ink-muted">Subtotal</dt><dd className="font-mono">{formatBRL(total)}</dd></div>
             <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
               <dt className="body-strong">Total{open ? <span className="font-normal text-ink-muted"> · vence {fmtDate(open.dueDate)}</span> : null}</dt>
-              <dd className="font-mono text-lg font-semibold">{formatBRL(total)}</dd>
+              <dd className="font-mono text-xl font-bold">{formatBRL(total)}</dd>
             </div>
           </dl>
 

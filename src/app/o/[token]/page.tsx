@@ -117,7 +117,7 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
               <p className="label opacity-80">Investimento</p>
               {q.discount_cents > 0 && <p className="small mt-2 font-mono line-through opacity-70">{formatBRL(subtotal)}</p>}
               <Big cents={q.total_cents} className="mt-1" />
-              {q.discount_cents > 0 && <p className="small mt-1 font-semibold">Desconto de {formatBRL(q.discount_cents)}</p>}
+              {q.discount_cents > 0 && <p className="small mt-1 font-bold">Desconto de {formatBRL(q.discount_cents)}</p>}
               <p className="small mt-4 opacity-80">{planName}</p>
             </div>
             <ol className="border-t border-line">
@@ -125,7 +125,7 @@ async function QuoteView({ params }: { params: PageProps<"/o/[token]">["params"]
                 <li key={n} className="flex items-center gap-4 border-b border-line px-6 py-4 last:border-b-0">
                   <span className="size-2 shrink-0 rounded-full" style={{ background: n === 0 ? "var(--sinal)" : "var(--line-strong, var(--ink-muted))" }} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold">{p.label}</p>
+                    <p className="text-sm font-bold">{p.label}</p>
                     <p className="small text-ink-muted">{p.due === null && q.project.due_date ? `Na entrega · ${br(q.project.due_date)}` : dueLabel(p.due)}</p>
                   </div>
                   <b className="font-mono text-sm">{formatBRL(p.amount)}</b>

@@ -23,7 +23,7 @@ async function ConsentView({ searchParams }: { searchParams: PageProps<"/oauth/c
         {ok && (
           <div className="mb-6 flex items-center gap-4">
             <ClientLogo name={name} sources={logoSources(data.client.logo_uri, data.redirect_uri)} />
-            <span aria-hidden className="text-2xl text-ink-muted">⇄</span>
+            <span aria-hidden className="text-[28px] text-ink-muted">⇄</span>
             {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
             <img src="/brand/setdesk-icone-app.svg" alt="SETDESK" width={56} height={56} className="size-14" />
           </div>

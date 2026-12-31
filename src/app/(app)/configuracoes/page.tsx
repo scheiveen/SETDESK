@@ -28,7 +28,7 @@ export default async function SettingsPage() {
           <Link key={href} href={href} className="sd-option" style={{ "--c": color } as React.CSSProperties}>
             <span className="sd-option-icon"><Icon size={22} strokeWidth={1.75} aria-hidden /></span>
             <span className="min-w-0 flex-1">
-              <span className="block text-lg font-semibold">{label}</span>
+              <span className="block text-xl font-bold">{label}</span>
               <span className="small block text-ink-muted">{hint}</span>
             </span>
             <ChevronRight size={18} className="text-ink-muted" aria-hidden />

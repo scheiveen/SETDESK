@@ -20,7 +20,7 @@ export function BrandLogo({ org, logo, size = 48 }: { org: string; logo?: string
   const box = { width: size, height: size, borderRadius: size * 0.29 };
   // eslint-disable-next-line @next/next/no-img-element -- logo da produtora (Supabase Storage)
   if (logo) return <img src={logo} alt="" width={size} height={size} style={box} className="shrink-0 object-cover" />;
-  return <span aria-hidden style={{ ...box, color: "var(--on-sinal)", fontSize: size * 0.46 }} className="grid shrink-0 place-items-center bg-sinal font-extrabold">{(org[0] ?? "").toUpperCase()}</span>;
+  return <span aria-hidden style={{ ...box, color: "var(--on-sinal)", fontSize: size * 0.46 }} className="grid shrink-0 place-items-center bg-sinal font-bold">{(org[0] ?? "").toUpperCase()}</span>;
 }
 
 // Rodapé das páginas públicas: o texto livre da produtora (CNPJ, endereço, aviso) e a assinatura.
@@ -58,7 +58,7 @@ export function PublicShell({ org, logo, brand, wide, children }: { org: string;
       <header className="border-b border-line print:border-0">
         <div className={`mx-auto flex w-full ${width} items-center gap-4 px-6 py-6`}>
           <BrandLogo org={org} logo={logo ?? brand?.logo} />
-          <p className="min-w-0 truncate text-xl font-extrabold tracking-[-0.01em]" style={{ fontStretch: "125%" }}>{org}</p>
+          <p className="min-w-0 truncate text-xl font-bold tracking-[-0.01em]" style={{ fontStretch: "125%" }}>{org}</p>
         </div>
       </header>
       <main className={`mx-auto flex w-full ${width} flex-1 flex-col gap-8 px-6 py-10`}>{children}</main>
@@ -75,7 +75,7 @@ export function PublicHero({ kicker, title, aside, children }: { kicker: string;
         <p className="label text-sinal-ink">{kicker}</p>
         {aside}
       </div>
-      <h1 className="mt-4 max-w-3xl text-[clamp(1.9rem,5vw,3.25rem)] font-extrabold leading-[1.05] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>{title}</h1>
+      <h1 className="mt-4 max-w-3xl text-[28px] sm:text-5xl font-bold leading-[1.05] tracking-[-0.02em]" style={{ fontStretch: "125%" }}>{title}</h1>
       {children}
     </section>
   );
