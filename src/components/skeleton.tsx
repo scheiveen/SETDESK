@@ -87,23 +87,22 @@ function Tabs({ n = 6 }: { n?: number }) {
   );
 }
 
-// Painel: cabeçalho com mês, cartão principal (valor + 3 mini + barras de 12 meses), faixa do pipeline e 2 cartões.
+// Painel: abertura com foto (título, valor e 3 apoios), Hoje, barras de 12 meses, faixa do pipeline e 2 cartões.
 function Dashboard() {
   return (
     <>
-      <Header kicker />
-      <div className="sd-hero">
-        <div className="flex min-w-0 flex-col gap-6">
-          <div className="flex min-w-0 flex-col gap-2"><Bar className="h-3 w-32" /><Bar className="h-9 w-full sm:h-[72px]" /><Bar className="h-1.5 w-full" /><Bar className="h-3 w-36" /></div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {[0, 1, 2].map((i) => <div key={i} className="sd-mini"><Bar className="h-3 w-16" /><Bar className="h-4 w-20" /></div>)}
-          </div>
+      <div data-theme="ilha" className="sd-cover">
+        <Header kicker />
+        <div className="sd-cover-data">
+          <div className="flex min-w-0 flex-col gap-2"><Bar className="h-3 w-32" /><Bar className="h-12 w-full sm:h-[72px]" /><Bar className="h-2 w-full" /><Bar className="h-3 w-36" /></div>
+          <div className="grid gap-4 sm:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="sd-mini"><Bar className="h-3 w-16" /><Bar className="h-4 w-20" /></div>)}</div>
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex items-baseline justify-between gap-4"><Bar className="h-3 w-28" /><Bar className="h-3 w-24" /></div>
-          <div className="sd-bars" aria-hidden>
-            {Array.from({ length: 12 }, (_, i) => <span key={i} className="flex h-full flex-col items-center justify-end gap-2"><span className="sd-sk block w-full max-w-[30px]" style={{ height: `${20 + ((i * 37) % 70)}%` }} /><Bar className="h-2.5 w-2" /></span>)}
-          </div>
+      </div>
+      <Rows n={4} />
+      <div className="sd-sk-card min-w-0 overflow-hidden">
+        <div className="border-b border-line px-6 py-4"><Bar className="h-4 w-36" /></div>
+        <div className="sd-bars m-6" aria-hidden>
+          {Array.from({ length: 12 }, (_, i) => <span key={i} className="flex h-full flex-col items-center justify-end gap-2"><span className="sd-sk block w-full max-w-[30px]" style={{ height: `${20 + ((i * 37) % 70)}%` }} /><Bar className="h-2 w-2" /></span>)}
         </div>
       </div>
       <div className="sd-pipeline-strip"><Bar className="h-3 w-36" /><div className="flex min-w-0 flex-wrap gap-x-6 gap-y-2">{[0, 1, 2, 3, 4].map((i) => <Bar key={i} className="h-3 w-20" />)}</div></div>

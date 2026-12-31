@@ -53,10 +53,9 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Painel" kicker={monthLabel} />
-
-      <section className="sd-hero">
-        <div className="flex flex-col gap-6">
+      <section data-theme="ilha" className="sd-cover">
+        <PageHeader title="Painel" kicker={monthLabel} />
+        <div className="sd-cover-data">
           <div>
             <p className="label text-ink-muted">Recebido em {MONTHS[Number(month.slice(5)) - 1]}</p>
             <Big cents={recebido} />
@@ -64,22 +63,6 @@ export default async function DashboardPage() {
             <p className="small mt-2 text-ink-muted">{pct}% de {formatBRL(previsto)} previstos</p>
           </div>
           <Minis items={[{ label: "Sobrou", cents: recebido - gasto, bad: recebido < gasto }, { label: "A receber", cents: aReceber }, { label: "A pagar", cents: aPagar }]} />
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex items-baseline justify-between gap-4">
-            <p className="label text-ink-muted">Últimos 12 meses</p>
-            <p className="font-mono text-xs text-ink-muted">{formatBRL(year)} recebidos</p>
-          </div>
-          <ol className="sd-bars" aria-label="Recebido por mês">
-            {series.map(({ m, v }) => (
-              <li key={m} className={m === month ? "is-now" : ""} title={`${MONTHS[Number(m.slice(5)) - 1]}/${m.slice(2, 4)}: ${formatBRL(v)}`}>
-                <span className="sd-bar" style={{ height: `${Math.max(3, (v / max) * 100)}%` }} />
-                <span className="sd-bar-m">{MONTHS[Number(m.slice(5)) - 1][0]}</span>
-                <span className="sr-only">{formatBRL(v)}</span>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
@@ -117,6 +100,20 @@ export default async function DashboardPage() {
           </Link>
         )}
         {!shoots?.length && !late.length && !reviews && !overdue.length && <Empty title="Nada pendente hoje">Sem diária marcada, entrega atrasada, ajuste de cliente ou cobrança vencida.</Empty>}
+      </Card>
+
+      <Card title="Últimos 12 meses" aside={<span className="small text-ink-muted">{formatBRL(year)} recebidos</span>}>
+        <div className="p-6">
+          <ol className="sd-bars" aria-label="Recebido por mês">
+            {series.map(({ m, v }) => (
+              <li key={m} className={m === month ? "is-now" : ""} title={`${MONTHS[Number(m.slice(5)) - 1]}/${m.slice(2, 4)}: ${formatBRL(v)}`}>
+                <span className="sd-bar" style={{ height: `${Math.max(3, (v / max) * 100)}%` }} />
+                <span className="sd-bar-m">{MONTHS[Number(m.slice(5)) - 1][0]}</span>
+                <span className="sr-only">{formatBRL(v)}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </Card>
 
       <section className="sd-pipeline-strip">

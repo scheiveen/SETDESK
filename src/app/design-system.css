@@ -369,6 +369,15 @@ html[data-theme="papel"] main { --accent-ink: var(--sinal-ink); }
 .sd-option:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .sd-option-icon { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: var(--radius-sm); color: var(--ink); background: var(--surface-sunken); }
 .sd-hero > * { min-width: 0; }
+
+/* Abertura do Painel: foto do set de ponta a ponta (anula o respiro do <main>), sempre escura nos dois temas.
+   O escurecimento é só o necessário para o texto passar de 4,5:1 sobre a foto. */
+.sd-cover { --ink-muted: #D6D0C4; --line: rgba(255,255,255,0.24); display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: 480px; margin: -24px -16px 0; padding: 24px 16px 32px; color: var(--ink);
+  background: linear-gradient(rgba(10,10,10,0.72), rgba(10,10,10,0.72)), url("/lp/bg-estudio.webp") 52% center / cover #0E0B09; }
+.sd-cover .sd-kicker { background: rgba(10,10,10,0.6); }
+.sd-cover-data { display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 640px; }
+@media (min-width: 1024px) { .sd-cover { margin: -40px -40px 0; padding: 40px;
+  background: linear-gradient(90deg, rgba(10,10,10,0.9), rgba(10,10,10,0.78) 50%, rgba(10,10,10,0) 85%), url("/lp/bg-estudio.webp") right 40% / cover #0E0B09; } }
 /* 0.68em = largura média de um caractere nesta fonte: o valor enche a coluna e para em 72px */
 .sd-unit { font-size: 0.45em; font-weight: 400; letter-spacing: 0; color: var(--ink-muted); }
 .text-erro-ink .sd-unit, .bg-sinal .sd-unit { color: inherit; }
