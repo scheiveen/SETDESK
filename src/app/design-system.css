@@ -409,6 +409,10 @@ body { overscroll-behavior-y: none; }
 .sd-create-menu { bottom: calc(96px + env(safe-area-inset-bottom)); }
 @media (max-width: 1023px) { body:has(.sd-dock) main { padding-bottom: calc(120px + env(safe-area-inset-bottom)) !important; } }
 @media (display-mode: standalone) { .sd-hide-installed { display: none !important; } }
+/* "Nova versão: atualizar": acima da barra no celular, canto inferior direito no computador */
+.sd-update { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 39; transform: translateX(-50%); }
+.sd-update .sd-btn { height: 48px; white-space: nowrap; box-shadow: var(--shadow-lift); }
+@media (min-width: 1024px) { .sd-update { left: auto; right: 40px; bottom: 32px; transform: none; } }
 .sd-install { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface-raised); }
 .sd-install[hidden] { display: none; }
 @media (min-width: 1024px) { .sd-install { display: none !important; } }

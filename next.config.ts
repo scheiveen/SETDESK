@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
       ...["/lp/:path*", "/brand/:path*", "/pwa/:path*"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] })),
     ];
   },
+  // commit do build, gravado no app e em /api/versao: é assim que o app aberto sabe que saiu versão nova
+  env: { APP_VERSION: process.env.VERCEL_GIT_COMMIT_SHA ?? "" },
   cacheComponents: true,
   // foto de perfil vai por server action (até 2 MB + cabeçalhos do multipart)
   experimental: { serverActions: { bodySizeLimit: "3mb" } },

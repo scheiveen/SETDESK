@@ -6,6 +6,7 @@ import { isPlatformAdmin, pendingReviews, requireOrg } from "@/lib/org";
 import { NavList } from "@/components/nav-list";
 import { parseNav } from "@/lib/nav";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { UpdateButton } from "@/components/update-button";
 import { Loader } from "@/components/loader";
 import { UserAvatar } from "@/components/user-avatar";
 import { accentCss } from "@/lib/accent";
@@ -88,6 +89,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
+      <UpdateButton />
       <NavList variant="dock" reviews={reviews} keys={nav.dock} />
     </div>
   );
